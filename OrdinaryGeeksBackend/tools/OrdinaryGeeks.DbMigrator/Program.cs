@@ -80,9 +80,10 @@ internal static class Program
 
         // Identity bits so the importer can use UserManager<ApplicationUser>
         // to create users with the same password-hash format as the web host.
+        // No token providers — the migrator never generates email-confirmation
+        // or password-reset tokens; imported users go through the API for that.
         builder.Services.AddIdentityCore<ApplicationUser>()
-            .AddEntityFrameworkStores<AppDbContext>()
-            .AddDefaultTokenProviders();
+            .AddEntityFrameworkStores<AppDbContext>();
 
         var host = builder.Build();
         var logger = host.Services.GetRequiredService<ILoggerFactory>()

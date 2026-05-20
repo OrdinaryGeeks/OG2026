@@ -67,6 +67,13 @@ dependencies:
   # Wakelock to keep device awake
   wakelock_plus: ^1.1.0
 
+  # Token / settings persistence for ApiService.
+  shared_preferences: ^2.2.0
+
+  # http client used directly by admin_users_screen.dart (and an info-level
+  # depend_on_referenced_packages lint elsewhere flags this same fact).
+  http: ^1.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -233,12 +233,12 @@ NutritionFacts _nutritionFromJson(Map<String, dynamic> j) => NutritionFacts(
       totalFatG: (j['totalFatG'] as num?)?.toDouble(),
       saturatedFatG: (j['saturatedFatG'] as num?)?.toDouble(),
       transFatG: (j['transFatG'] as num?)?.toDouble(),
-      polyFatG: (j['polyFatG'] as num?)?.toDouble(),
-      monoFatG: (j['monoFatG'] as num?)?.toDouble(),
+      polyunsaturatedFatG: (j['polyFatG'] as num?)?.toDouble(),
+      monounsaturatedFatG: (j['monoFatG'] as num?)?.toDouble(),
       cholesterolMg: (j['cholesterolMg'] as num?)?.toDouble(),
       sodiumMg: (j['sodiumMg'] as num?)?.toDouble(),
       totalCarbsG: (j['totalCarbsG'] as num?)?.toDouble(),
-      fiberG: (j['fiberG'] as num?)?.toDouble(),
+      dietaryFiberG: (j['fiberG'] as num?)?.toDouble(),
       totalSugarsG: (j['totalSugarsG'] as num?)?.toDouble(),
       addedSugarsG: (j['addedSugarsG'] as num?)?.toDouble(),
       proteinG: (j['proteinG'] as num?)?.toDouble(),
@@ -247,5 +247,7 @@ NutritionFacts _nutritionFromJson(Map<String, dynamic> j) => NutritionFacts(
       vegan: (j['vegan'] as bool?) ?? false,
       vegetarian: (j['vegetarian'] as bool?) ?? false,
       organic: (j['organic'] as bool?) ?? false,
-      customTags: j['customTags'] as String? ?? '',
+      customTags: ((j['customTags'] as List<dynamic>?) ?? const [])
+          .map((e) => e.toString())
+          .toList(),
     );

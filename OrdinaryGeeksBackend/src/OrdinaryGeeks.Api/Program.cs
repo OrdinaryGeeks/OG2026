@@ -24,6 +24,10 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "OrdinaryGeeks API", Version = "v1" });
+    // Six sections each carry their own RegisterRequest/LoginRequest/etc.
+    // Default schemaId uses Type.Name, which collides across sections. Use
+    // the full type name so a DTO's section is preserved in the OpenAPI doc.
+    c.CustomSchemaIds(t => t.FullName?.Replace("+", "."));
     var jwtScheme = new OpenApiSecurityScheme
     {
         In = ParameterLocation.Header,

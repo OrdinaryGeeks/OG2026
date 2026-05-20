@@ -13,6 +13,9 @@ class AdminUsersScreen extends StatefulWidget {
 
   @override
   State<AdminUsersScreen> createState() => _AdminUsersScreenState();
+
+  static String _normalize(String url) =>
+      url.endsWith('/') ? url.substring(0, url.length - 1) : url;
 }
 
 class _AdminUsersScreenState extends State<AdminUsersScreen> {
@@ -34,7 +37,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     final api = ApiService.instance;
     try {
       final resp = await http.get(
-        Uri.parse('${_normalize(api.baseUrl)}/api/admin/users'),
+        Uri.parse('${AdminUsersScreen._normalize(api.baseUrl)}/api/admin/users'),
         headers: {
           'Authorization': 'Bearer ${api.auth!.token}',
           'Accept': 'application/json',
@@ -54,9 +57,6 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       setState(() => _error = e.toString());
     }
   }
-
-  static String _normalize(String url) =>
-      url.endsWith('/') ? url.substring(0, url.length - 1) : url;
 
   @override
   Widget build(BuildContext context) {
@@ -350,8 +350,8 @@ class _AdminFoodItem {
         brand: j['brand'] as String? ?? '',
         servingSize: (j['servingSize'] as num?)?.toDouble() ?? 1,
         servingUnit: j['servingUnit'] as String? ?? 'serving',
-        calories: ((j['nutrition'] as Map<String, dynamic>?) ?? {})['calories']
-            as num?,
+        calories: (((j['nutrition'] as Map<String, dynamic>?) ?? {})['calories']
+            as num?)?.toDouble(),
         promotedToGlobal: (j['promotedToGlobal'] as bool?) ?? false,
       );
 }

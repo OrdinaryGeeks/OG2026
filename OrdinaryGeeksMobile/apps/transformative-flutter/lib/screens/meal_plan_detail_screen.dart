@@ -501,8 +501,8 @@ class _MealPlanDetailScreenState extends State<MealPlanDetailScreen> {
                       bg: Colors.orange.shade100, dense: true),
                   _miniChip('F ${(n.totalFatG ?? 0).round()}g',
                       bg: Colors.blue.shade100, dense: true),
-                  if (n.fiberG != null && n.fiberG! > 0)
-                    _miniChip('Fiber ${n.fiberG!.round()}g',
+                  if (n.dietaryFiberG != null && n.dietaryFiberG! > 0)
+                    _miniChip('Fiber ${n.dietaryFiberG!.round()}g',
                         bg: Colors.purple.shade50, dense: true),
                 ],
               )

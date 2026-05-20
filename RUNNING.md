@@ -213,7 +213,7 @@ The TLife app is in `apps/transformative-flutter`. It's the most fully-featured 
 ```bash
 cd OrdinaryGeeksMobile
 dart pub global activate melos
-melos bootstrap          # pub get for every package + every app
+dart pub global run melos bootstrap          # pub get for every package + every app
 ```
 
 ### 2. Generate platform directories (one-time per fresh checkout)
@@ -221,8 +221,10 @@ melos bootstrap          # pub get for every package + every app
 The repo intentionally doesn't commit `android/` and `ios/` folders. If they're missing:
 
 ```bash
-bash tools/gen_platform_dirs.sh
+bash tools/gen_platform_dirs.sh This doesnt work
 ```
+
+& "C:\Program Files\Git\bin\bash.exe" .\tools\gen_platform_dirs.sh  This is the fix and that & is important
 
 ### 3. Configure the backend URL
 

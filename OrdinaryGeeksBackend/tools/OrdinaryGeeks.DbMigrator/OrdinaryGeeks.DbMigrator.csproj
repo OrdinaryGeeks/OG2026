@@ -21,6 +21,8 @@
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Share the API's User Secrets store (same Winhost DB, same Jwt config). -->
+    <UserSecretsId>46e7062f-3694-4f82-a97b-2debd0adff0d</UserSecretsId>
   </PropertyGroup>
 
 </Project>
