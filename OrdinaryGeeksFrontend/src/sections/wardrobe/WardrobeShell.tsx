@@ -35,7 +35,14 @@ export function WardrobeShell() {
         <CssBaseline />
         <AppBar position="static" color="default" elevation={0}>
           <Toolbar variant="dense">
-            <Typography variant="h6" sx={{ flexGrow: 1 }}>Wardrobe</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexGrow: 1 }}>
+              <img
+                src="/images/wardrobestyleyourself.png"
+                alt="Wardrobe"
+                style={{ height: 32, width: 'auto', display: 'block' }}
+              />
+              <Typography variant="h6">Wardrobe</Typography>
+            </Box>
             <Box display="flex" gap={2}>
               <Link to="clothing" style={{ color: 'inherit' }}>Clothing</Link>
               <Link to="catalogues" style={{ color: 'inherit' }}>Catalogues</Link>

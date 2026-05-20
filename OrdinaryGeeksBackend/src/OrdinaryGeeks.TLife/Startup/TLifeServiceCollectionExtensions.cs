@@ -15,6 +15,7 @@ public static class TLifeServiceCollectionExtensions
             o.UseSqlServer(cfg.GetConnectionString("Default"),
                 sql => sql.MigrationsHistoryTable("__EFMigrationsHistory_TLife")));
         services.AddScoped<JwtTokenService>();
+        services.AddScoped<UsdaSeederService>();
         // Section seeders run once on first startup via StartupTasksService.
         // Each is idempotent against its own check table — re-runs are no-ops.
         services.AddTransient<IStartupTask, SteepleSeeder>();

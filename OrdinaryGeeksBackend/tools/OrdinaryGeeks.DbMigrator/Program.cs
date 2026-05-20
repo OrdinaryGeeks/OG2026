@@ -55,7 +55,15 @@ internal static class Program
                 return PrintHelp();
             case "migrate":
             case "import-atelier-users":
+            case "seed-usda":
                 break;
+            case "prepare-usda":
+                // Pure file-to-file pipeline — never touches the DB, so we
+                // run it before any of the EF/Identity wiring below.
+                return await new PrepareUsdaCommand(
+                    LoggerFactory.Create(b => b.AddSimpleConsole())
+                        .CreateLogger("PrepareUsda"))
+                    .RunAsync(rest);
             default:
                 Console.Error.WriteLine($"Unknown command '{command}'.");
                 PrintHelp();
@@ -95,6 +103,7 @@ internal static class Program
             {
                 "migrate" => await new MigrateCommand(host.Services, logger).RunAsync(rest),
                 "import-atelier-users" => await new AtelierUserImportCommand(host.Services, logger).RunAsync(rest),
+                "seed-usda" => await new SeedUsdaCommand(host.Services, logger).RunAsync(rest),
                 _ => throw new InvalidOperationException($"Unreachable: command '{command}' should have been filtered above."),
             };
         }
@@ -120,10 +129,17 @@ internal static class Program
               migrate                          Apply pending EF migrations for all 6 contexts.
               import-atelier-users [--dry-run] Import legacy atelier.Users into AspNetUsers.
                                                --dry-run reads + plans without writing.
+              prepare-usda --input <dir>       Convert a raw USDA Branded Foods CSV bundle
+                            [--output <path>]  (unzipped from fdc.nal.usda.gov) into the
+                            [--max N]          curated CSV vendored under data/usda/.
+                                               Default --max 20000.
+              seed-usda    [--csv <path>]      Upsert the vendored curated CSV into the
+                                               TLife GlobalFoodItems table.
               help                             Show this message.
 
             Configuration:
-              ConnectionStrings:Default        SQL Server connection (required).
+              ConnectionStrings:Default        SQL Server connection (required for migrate /
+                                               import-atelier-users / seed-usda).
               AtelierUserImport:ConnectionString
                                                Optional separate source DB. If unset, the
                                                importer queries the same DB as Default.

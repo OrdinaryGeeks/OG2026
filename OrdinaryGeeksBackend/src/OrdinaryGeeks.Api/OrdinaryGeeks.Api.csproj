@@ -32,6 +32,12 @@
       <Link>contracts\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Curated USDA Branded Foods CSV used by the seed-usda admin endpoint
+         and CLI to populate GlobalFoodItems. See data/usda/README.md. -->
+    <Content Include="..\..\data\usda\branded_foods_curated.csv">
+      <Link>data\usda\branded_foods_curated.csv</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

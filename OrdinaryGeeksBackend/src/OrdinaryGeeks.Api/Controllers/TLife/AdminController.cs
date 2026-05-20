@@ -22,11 +22,19 @@ public class AdminController : ControllerBase
 {
     private readonly TLifeDbContext _db;
     private readonly UserManager<ApplicationUser> _userMgr;
+    private readonly UsdaSeederService _usdaSeeder;
+    private readonly IWebHostEnvironment _env;
 
-    public AdminController(TLifeDbContext db, UserManager<ApplicationUser> userMgr)
+    public AdminController(
+        TLifeDbContext db,
+        UserManager<ApplicationUser> userMgr,
+        UsdaSeederService usdaSeeder,
+        IWebHostEnvironment env)
     {
         _db = db;
         _userMgr = userMgr;
+        _usdaSeeder = usdaSeeder;
+        _env = env;
     }
 
     private string CurrentUserId =>
@@ -283,6 +291,23 @@ public class AdminController : ControllerBase
             }
         }
         await _db.SaveChangesAsync();
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Loads the vendored USDA Branded Foods CSV
+    /// (<c>data/usda/branded_foods_curated.csv</c>, copied to the API's
+    /// content root at build time) and upserts each row into
+    /// <see cref="GlobalFoodItem"/>. Long-running — first import of a
+    /// ~20k-row CSV takes a couple of minutes.
+    /// </summary>
+    [HttpPost("global-foods/seed-usda")]
+    public async Task<ActionResult<BulkImportResult>> SeedUsda(
+        CancellationToken ct)
+    {
+        var csvPath = Path.Combine(_env.ContentRootPath,
+            "data", "usda", "branded_foods_curated.csv");
+        var result = await _usdaSeeder.RunAsync(csvPath, CurrentUserId, ct);
         return Ok(result);
     }
 

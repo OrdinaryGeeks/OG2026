@@ -19,7 +19,14 @@ export function AtelierShell() {
         <CssBaseline />
         <AppBar position="static" color="default" elevation={0}>
           <Toolbar variant="dense">
-            <Typography variant="h6" sx={{ flexGrow: 1 }}>Atelier</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexGrow: 1 }}>
+              <img
+                src="/images/atelier.png"
+                alt="Atelier"
+                style={{ height: 32, width: 'auto', display: 'block' }}
+              />
+              <Typography variant="h6">Atelier</Typography>
+            </Box>
             <Box display="flex" gap={2}>
               <Link to="vendors" style={{ color: 'inherit' }}>Vendors</Link>
               <Link to="me/bookings" style={{ color: 'inherit' }}>My bookings</Link>

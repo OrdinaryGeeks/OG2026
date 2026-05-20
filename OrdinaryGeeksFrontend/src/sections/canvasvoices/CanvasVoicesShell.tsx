@@ -16,7 +16,14 @@ export function CanvasVoicesShell() {
         <CssBaseline />
         <AppBar position="static" color="default" elevation={0}>
           <Toolbar variant="dense">
-            <Typography variant="h6" sx={{ flexGrow: 1 }}>Canvas Voices</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexGrow: 1 }}>
+              <img
+                src="/images/canvasvoice.png"
+                alt="Canvas Voices"
+                style={{ height: 32, width: 'auto', display: 'block' }}
+              />
+              <Typography variant="h6">Canvas Voices</Typography>
+            </Box>
             <Box display="flex" gap={2}>
               <Link to="groups" style={{ color: 'inherit' }}>Groups</Link>
               <Link to="me/checkins" style={{ color: 'inherit' }}>My check-ins</Link>

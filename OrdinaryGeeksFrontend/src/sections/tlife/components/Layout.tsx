@@ -1,5 +1,5 @@
 import {
-  AppBar, Box, Drawer, IconButton, List, ListItemButton, ListItemIcon,
+  AppBar, Box, Button, Drawer, IconButton, List, ListItemButton, ListItemIcon,
   ListItemText, Menu, MenuItem, Toolbar, Typography, Avatar, Divider,
 } from '@mui/material';
 import {
@@ -39,6 +39,17 @@ const items: NavItem[] = [
     icon: <GridOn />, adminOnly: true },
 ];
 
+// Subset shown as horizontal pills in the AppBar so the four most-used
+// destinations (covering the body/community/spirit/mind pillars) are one
+// click away on desktop without opening the drawer.
+const primaryNav: NavItem[] = [
+  { label: 'Workouts', path: '/tlife/workouts', icon: <FitnessCenter /> },
+  { label: 'Meal Plans', path: '/tlife/meal-plans', icon: <EventNote /> },
+  { label: 'Community', path: '/tlife/groups', icon: <Groups /> },
+  { label: 'Steeple', path: '/tlife/steeple', icon: <ChurchOutlined /> },
+  { label: 'Mind', path: '/tlife/mind', icon: <Psychology /> },
+];
+
 export function Layout({ children }: { children: ReactNode }) {
   const { auth, isAdmin, signOut } = useAuth();
   const nav = useNavigate();
@@ -63,9 +74,71 @@ export function Layout({ children }: { children: ReactNode }) {
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 600 }}>
-            Transformative Life
-          </Typography>
+          <Box
+            onClick={() => nav('/tlife')}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              cursor: 'pointer',
+              mr: 3,
+            }}
+          >
+            <Box
+              component="img"
+              src="/images/transformationworkoutlife.png"
+              alt="TransformativeLife"
+              sx={{
+                height: 40,
+                width: 40,
+                borderRadius: '50%',
+                objectFit: 'cover',
+                bgcolor: 'common.white',
+                p: '2px',
+              }}
+            />
+            <Typography variant="h6" sx={{ fontWeight: 600 }}>
+              Transformative Life
+            </Typography>
+          </Box>
+
+          {/* Horizontal quick-nav so the top destinations are always one
+              click away even when the drawer is collapsed. Hidden on small
+              screens where the drawer is the primary nav anyway. */}
+          <Box
+            sx={{
+              flexGrow: 1,
+              display: { xs: 'none', md: 'flex' },
+              gap: 0.5,
+              ml: 1,
+            }}
+          >
+            {primaryNav.map((it) => (
+              <Button
+                key={it.path}
+                color="inherit"
+                onClick={() => nav(it.path)}
+                sx={{
+                  textTransform: 'none',
+                  fontWeight:
+                    loc.pathname === it.path
+                      || (it.path !== '/tlife' && loc.pathname.startsWith(it.path))
+                      ? 700 : 400,
+                  borderBottom:
+                    loc.pathname === it.path
+                      || (it.path !== '/tlife' && loc.pathname.startsWith(it.path))
+                      ? '2px solid currentColor'
+                      : '2px solid transparent',
+                  borderRadius: 0,
+                  px: 1.25,
+                }}
+              >
+                {it.label}
+              </Button>
+            ))}
+          </Box>
+          <Box sx={{ flexGrow: { xs: 1, md: 0 } }} />
+
           <IconButton color="inherit"
             onClick={(e) => setMenuAnchor(e.currentTarget)}>
             <Avatar sx={{ width: 32, height: 32, bgcolor: 'secondary.main' }}>

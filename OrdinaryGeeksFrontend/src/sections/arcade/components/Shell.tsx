@@ -25,7 +25,14 @@ export function Shell() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="title">ArcadeForge</div>
+        <div className="title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <img
+            src="/images/OrdinaryGeeksArcade.png"
+            alt="OrdinaryGeeks Arcade"
+            style={{ height: 32, width: 'auto', display: 'block' }}
+          />
+          <span>ArcadeForge</span>
+        </div>
         {isAdmin && <span className="muted">Admin</span>}
         <div className="spacer" />
         {user && <span className="muted">{user.displayName}</span>}
