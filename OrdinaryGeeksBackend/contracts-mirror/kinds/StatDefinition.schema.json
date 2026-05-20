@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/StatDefinition.schema.json",
+  "title": "StatDefinition",
+  "description": "A single stat (HP, Mana, Sanity, Faith, etc.).",
+  "type": "object",
+  "required": [
+    "displayName",
+    "min",
+    "max",
+    "default"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "displayName": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "abbreviation": {
+      "type": "string",
+      "maxLength": 8
+    },
+    "min": {
+      "type": "number"
+    },
+    "max": {
+      "type": "number"
+    },
+    "default": {
+      "type": "number"
+    },
+    "regenPerSec": {
+      "type": "number",
+      "default": 0
+    },
+    "isResource": {
+      "type": "boolean",
+      "default": false,
+      "description": "Resources (mana, stamina) are spent by skills. Non-resources are passive."
+    },
+    "uiColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "Hex color for HUD bars."
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

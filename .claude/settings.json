@@ -1,0 +1,47 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet sln *)",
+      "Bash(dotnet build *)",
+      "Bash(npm create *)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "Bash(flutter pub *)",
+      "Bash(dart analyze *)",
+      "Bash(cp /c/MayProjects/ArcadeForge/ArcadeForge/backend/src/ArcadeForge.Domain/Common/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Arcade/Domain/Common/)",
+      "Bash(cp /c/MayProjects/ArcadeForge/ArcadeForge/backend/src/ArcadeForge.Domain/Entities/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Arcade/Domain/Entities/)",
+      "Bash(cp /c/MayProjects/ArcadeForge/ArcadeForge/backend/src/ArcadeForge.Infrastructure/Persistence/Configurations/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Arcade/Persistence/Configurations/)",
+      "Bash(cp /c/MayProjects/ArcadeForge/ArcadeForge/backend/src/ArcadeForge.Infrastructure/Validation/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Arcade/Services/Validation/)",
+      "Bash(cp /c/MayProjects/ArcadeForge/ArcadeForge/backend/src/ArcadeForge.Api/Controllers/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Api/Controllers/Arcade/)",
+      "Bash(sed -i -e 's|namespace OrdinaryGeeks\\\\.Api\\\\.Hubs|namespace OrdinaryGeeks.Arcade.Hubs|g' /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Arcade/Hubs/ChatHub.cs)",
+      "Bash(sed -i -e 's|using OrdinaryGeeks\\\\.Api\\\\.Hubs|using OrdinaryGeeks.Arcade.Hubs|g' /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Arcade/Services/SocialEventDispatcher.cs)",
+      "Bash(sed -i \"s|const V1 = '/api/v1'|const V1 = '/api/arcade/v1'|\" /c/MayProjects/OrdinaryGeeksFrontend/src/sections/arcade/api/endpoints.ts)",
+      "Bash(sed -i \"s|/api/v1/games|/api/arcade/v1/games|\" /c/MayProjects/OrdinaryGeeksFrontend/src/sections/arcade/pages/GamesListPage.tsx)",
+      "Bash(npm list *)",
+      "Bash(sed -i -e 's|: IdentityDbContext<ApplicationUser>|: DbContext|' -e 's|using Microsoft\\\\.AspNetCore\\\\.Identity\\\\.EntityFrameworkCore;||' -e 's|using OrdinaryGeeks\\\\.Shared\\\\.Identity;||' /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.PriceProof/Persistence/PriceProofDbContext.cs)",
+      "Bash(sed -i 's|base.OnModelCreating\\(b\\);|base.OnModelCreating\\(b\\);\\\\n        b.HasDefaultSchema\\(\"priceproof\"\\);|' /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.PriceProof/Persistence/PriceProofDbContext.cs)",
+      "Bash(cp /c/MayProjects/priceproof/PriceProof-Phase3/PriceProof/src/PriceProof.Core/Util/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.PriceProof/Util/)",
+      "Bash(sed -i -e 's|namespace PriceProof\\\\.Core\\\\.Util|namespace OrdinaryGeeks.PriceProof.Util|g' /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.PriceProof/Util/*.cs)",
+      "Bash(cp /c/MayProjects/Atelier/atelier_backend/Atelier.Api/Models/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Atelier/Domain/)",
+      "Bash(cp /c/MayProjects/Atelier/atelier_backend/Atelier.Api/Data/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Atelier/Persistence/)",
+      "Bash(cp /c/MayProjects/Atelier/atelier_backend/Atelier.Api/Services/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Atelier/Services/)",
+      "Bash(cp /c/MayProjects/Atelier/atelier_backend/Atelier.Api/Dtos/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Atelier/Dtos/)",
+      "Bash(cp /c/MayProjects/Atelier/atelier_backend/Atelier.Api/Controllers/*.cs /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Api/Controllers/Atelier/)",
+      "Bash(python -c ' *)",
+      "Bash(cd /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Atelier/Domain && ls && pwd)",
+      "Read(//c/c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Atelier/**)",
+      "Bash(sed -i -e 's|Guid ClientId|string ClientId|g' -e 's|Guid Id, string Email|string Id, string Email|g' -e 's|Guid OwnerId|string OwnerId|g' /c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Atelier/Dtos/Dtos.cs)",
+      "Bash(DST=/c/MayProjects/OrdinaryGeeksBackend/src/OrdinaryGeeks.Api/Controllers/Atelier *)",
+      "Bash(cp -r /c/MayProjects/Atelier/atelier_flutter/client_app/. /c/MayProjects/OrdinaryGeeksMobile/apps/atelier/client_app/)",
+      "Bash(cp -r /c/MayProjects/Atelier/atelier_flutter/vendor_app/. /c/MayProjects/OrdinaryGeeksMobile/apps/atelier/vendor_app/)",
+      "Bash(cp -r /c/MayProjects/priceproof/PriceProof-Phase3/PriceProof/flutter_app/. /c/MayProjects/OrdinaryGeeksMobile/apps/priceproof/)",
+      "Bash(cp -r /c/MayProjects/TransformativeWorkoutLife/transformative-flutter/. /c/MayProjects/OrdinaryGeeksMobile/apps/transformative-flutter/)",
+      "Bash([ -f $DST_BASE/transformative-flutter/lib/pubspec.yaml ])",
+      "Bash(bash bootstrap.sh)"
+    ],
+    "additionalDirectories": [
+      "C:\\MayProjects\\OrdinaryGeeksBackend\\src\\OrdinaryGeeks.Api\\Controllers\\Atelier"
+    ]
+  }
+}

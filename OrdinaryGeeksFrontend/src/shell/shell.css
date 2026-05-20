@@ -1,0 +1,48 @@
+.og-navbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  background: #1a1a1a;
+  color: #fafafa;
+  border-bottom: 1px solid #333;
+}
+
+.og-navbar-brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.og-navbar-links {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+}
+
+.og-navbar-auth {
+  display: flex;
+  gap: 12px;
+}
+
+.og-navbar-link {
+  color: #ccc;
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.og-navbar-link:hover {
+  color: #fff;
+  background: #2a2a2a;
+}
+
+.og-navbar-link.active {
+  color: #fff;
+  background: #333;
+}
+
+.og-shell-main {
+  padding: 24px;
+}

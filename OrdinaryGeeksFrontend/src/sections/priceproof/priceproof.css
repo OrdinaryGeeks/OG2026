@@ -1,0 +1,77 @@
+.priceproof-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+.pp-subnav {
+  display: flex;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 24px;
+}
+
+.pp-subnav a {
+  color: #555;
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.pp-subnav a:hover {
+  color: #111;
+  background: #f5f5f5;
+}
+
+.pp-card {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 16px;
+  background: #fff;
+  margin-bottom: 12px;
+}
+
+.pp-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.pp-muted {
+  color: #777;
+  font-size: 0.9em;
+}
+
+.pp-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 1em;
+}
+
+.pp-button {
+  padding: 8px 16px;
+  border: 1px solid #333;
+  background: #333;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pp-button:hover {
+  background: #555;
+}
+
+.pp-button.secondary {
+  background: transparent;
+  color: #333;
+}
+
+.pp-error {
+  color: #c33;
+  padding: 8px 12px;
+  background: #fee;
+  border-radius: 4px;
+}

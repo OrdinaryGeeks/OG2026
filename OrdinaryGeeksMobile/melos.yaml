@@ -1,0 +1,22 @@
+name: ordinarygeeks_mobile
+
+packages:
+  - packages/**
+  - apps/**
+
+scripts:
+  analyze:
+    description: Run dart analyze across all packages
+    run: melos exec -- "dart analyze ."
+
+  test:
+    description: Run flutter test across all packages
+    run: melos exec --flutter -- "flutter test"
+
+  format:
+    description: Format dart code
+    run: melos exec -- "dart format --set-exit-if-changed ."
+
+  pub-get:
+    description: Run flutter pub get across all packages
+    run: melos exec --flutter -- "flutter pub get"

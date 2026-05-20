@@ -1,0 +1,31 @@
+name: wardrobe
+description: A wardrobe management app to catalog, tag, and plan outfits.
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '^3.11.5'
+
+dependencies:
+  ordinarygeeks_auth:
+    path: ../../packages/ordinarygeeks_auth
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  image_picker: ^1.0.4
+  path_provider: ^2.1.1
+  sqflite: ^2.3.0
+  uuid: ^4.1.0
+  table_calendar: ^3.0.9
+  provider: ^6.1.1
+  http: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true

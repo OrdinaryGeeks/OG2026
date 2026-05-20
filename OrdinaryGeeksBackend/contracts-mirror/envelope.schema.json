@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/envelope.schema.json",
+  "title": "ArcadeForge Data Envelope v1",
+  "description": "Every JSON file produced by the React admin and consumed by the Unity client uses this envelope. The 'data' field's shape is determined by 'kind' and validated against the matching schema in ./kinds/.",
+  "type": "object",
+  "required": ["$schema", "kind", "id", "version", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "arcadeforge.v1",
+      "description": "Schema family version. Bumped only on breaking envelope changes."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "MapDefinition",
+        "EntityDefinition",
+        "BuildingDefinition",
+        "PlacementDefinition",
+        "PointOfInterest",
+        "StatDefinition",
+        "ClassDefinition",
+        "SkillDefinition",
+        "DamageType",
+        "ArmorType",
+        "LevelCurve",
+        "LootTable",
+        "ItemDefinition",
+        "QuestDefinition",
+        "RandomRangeDefinition",
+        "DescriptionTemplate",
+        "ChallengeDefinition",
+        "BonusDefinition",
+        "HudDefinition",
+        "InputProfile",
+        "GameManifest",
+        "CampaignDefinition",
+        "ScalingRubric",
+        "DialogueTree"
+      ],
+      "description": "Discriminator. Determines which kind-schema validates the 'data' field."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_:.-]+$",
+      "description": "Stable identifier. Either a slug ('three-worlds:map-001') or a GUID. Unique within (gameId, kind)."
+    },
+    "gameId": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Owning game's slug. NULL = cross-game (challenges, leaderboards, shared assets)."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Per-record version. Bumped on every save. Used for optimistic concurrency."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 256,
+      "description": "Human-readable display name. Optional but recommended."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 64 },
+      "maxItems": 32,
+      "uniqueItems": true,
+      "description": "Free-form labels for filtering (e.g. 'dungeon', 'final', 'boss')."
+    },
+    "data": {
+      "type": "object",
+      "description": "Kind-specific payload. Validated against the matching schema in ./kinds/{kind}.schema.json."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC. Server-set on insert."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC. Server-set on every update."
+    }
+  },
+  "examples": [
+    {
+      "$schema": "arcadeforge.v1",
+      "kind": "MapDefinition",
+      "id": "three-worlds:map-holy-mountain",
+      "gameId": "three-worlds",
+      "version": 1,
+      "name": "Holy Mountain",
+      "tags": ["dungeon", "final"],
+      "data": {
+        "kind": "dungeon",
+        "width": 32,
+        "height": 32,
+        "tiles": [],
+        "pois": []
+      },
+      "createdAt": "2026-04-29T12:00:00Z",
+      "updatedAt": "2026-04-29T12:00:00Z"
+    }
+  ]
+}

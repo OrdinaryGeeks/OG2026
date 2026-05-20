@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/LevelCurve.schema.json",
+  "title": "LevelCurve",
+  "description": "XP-required-per-level curve. Stored as keyframes; Unity rebuilds an AnimationCurve on load.",
+  "type": "object",
+  "required": [
+    "maxLevel",
+    "keyframes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "maxLevel": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999
+    },
+    "keyframes": {
+      "type": "array",
+      "minItems": 2,
+      "description": "AnimationCurve keyframes. time = level (1..maxLevel), value = cumulative XP required to reach that level.",
+      "items": {
+        "type": "object",
+        "required": [
+          "time",
+          "value"
+        ],
+        "properties": {
+          "time": {
+            "type": "number",
+            "minimum": 0
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0
+          },
+          "inTangent": {
+            "type": "number",
+            "default": 0
+          },
+          "outTangent": {
+            "type": "number",
+            "default": 0
+          }
+        }
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

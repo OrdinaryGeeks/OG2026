@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OrdinaryGeeks.Shared\OrdinaryGeeks.Shared.csproj" />
+    <ProjectReference Include="..\..\src\OrdinaryGeeks.Arcade\OrdinaryGeeks.Arcade.csproj" />
+    <ProjectReference Include="..\..\src\OrdinaryGeeks.Atelier\OrdinaryGeeks.Atelier.csproj" />
+    <ProjectReference Include="..\..\src\OrdinaryGeeks.TLife\OrdinaryGeeks.TLife.csproj" />
+    <ProjectReference Include="..\..\src\OrdinaryGeeks.PriceProof\OrdinaryGeeks.PriceProof.csproj" />
+    <ProjectReference Include="..\..\src\OrdinaryGeeks.CanvasVoices\OrdinaryGeeks.CanvasVoices.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Hosting + Configuration so the runner reads appsettings the same way the web host does. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

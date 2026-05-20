@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/PlacementDefinition.schema.json",
+  "title": "PlacementDefinition",
+  "description": "List of building/prop placements for a given map. WorldBuilder consumes these at scene load.",
+  "type": "object",
+  "required": [
+    "mapId",
+    "placements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "mapId": {
+      "type": "string",
+      "description": "MapDefinition id this set of placements belongs to."
+    },
+    "placements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "buildingId",
+          "x",
+          "y",
+          "z"
+        ],
+        "properties": {
+          "buildingId": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "rotationDeg": {
+            "type": "number",
+            "default": 0
+          },
+          "scale": {
+            "type": "number",
+            "default": 1.0
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

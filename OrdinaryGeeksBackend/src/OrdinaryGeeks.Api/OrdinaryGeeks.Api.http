@@ -1,0 +1,6 @@
+@OrdinaryGeeks.Api_HostAddress = http://localhost:5272
+
+GET {{OrdinaryGeeks.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/ChallengeDefinition.schema.json",
+  "title": "ChallengeDefinition",
+  "description": "Cross-game challenge. Envelope's gameId is null; this 'scope' lists which games count.",
+  "type": "object",
+  "required": [
+    "scope",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "scope": {
+      "type": "array",
+      "minItems": 1,
+      "description": "List of game slugs that count toward this challenge. ['*'] means all games.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Same shape as quest steps but evaluated server-side.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "eventCount",
+              "eventOnce",
+              "stat",
+              "custom"
+            ]
+          },
+          "eventKey": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "predicate": {
+            "type": "object",
+            "description": "Free-form JSON predicate evaluated server-side.",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "rewardBonusIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rewardXp": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "expiresAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Optional UTC expiry. Null = perpetual."
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

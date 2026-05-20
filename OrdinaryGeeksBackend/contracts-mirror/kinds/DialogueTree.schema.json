@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/DialogueTree.schema.json",
+  "title": "DialogueTree",
+  "description": "Branching dialogue. Choices may carry conditions and side-effect events.",
+  "type": "object",
+  "required": [
+    "rootNodeId",
+    "nodes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "rootNodeId": {
+      "type": "string"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "speakerId",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "speakerId": {
+            "type": "string",
+            "description": "Entity id of the speaker, or 'player' for player choices, or 'narrator'."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                "nextNodeId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Null = end of dialogue."
+                },
+                "condition": {
+                  "type": "string",
+                  "description": "Optional predicate (e.g. 'quest:foo:active', 'worldOpen:spirit', 'stat:faith:>=:5'). Evaluated by DialogueConditionEvaluator."
+                },
+                "sideEffectEvent": {
+                  "type": "string",
+                  "description": "Optional EventBus event to fire when this choice is taken."
+                },
+                "sideEffectPayload": {
+                  "type": "object",
+                  "description": "Optional payload for the side-effect event.",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "autoAdvanceToNodeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "If set and choices is empty/missing, dialogue auto-advances to this node."
+          },
+          "onEnterEvent": {
+            "type": "string",
+            "description": "Optional EventBus event fired when this node is entered."
+          }
+        }
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

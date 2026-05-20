@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/QuestDefinition.schema.json",
+  "title": "QuestDefinition",
+  "description": "Multi-step quest. Steps advance via EventBus events. Rewards fire on terminal step.",
+  "type": "object",
+  "required": [
+    "name",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "prereqQuestIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "All prereqs must be completed before this quest is offerable."
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "talkTo",
+              "kill",
+              "reach",
+              "collect",
+              "useSkill",
+              "custom"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "description": "Entity id, item id, location id, skill id depending on type."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "nextStepIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Successor step ids. Empty = terminal step (triggers rewards)."
+          },
+          "customEventKey": {
+            "type": "string",
+            "description": "When type='custom', the EventBus key that completes this step."
+          }
+        }
+      }
+    },
+    "rewardLootTableId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rewardXp": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "rewardBonusIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rewardUnlocksQuestIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "isRepeatable": {
+      "type": "boolean",
+      "default": false
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

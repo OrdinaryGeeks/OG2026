@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>46e7062f-3694-4f82-a97b-2debd0adff0d</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OrdinaryGeeks.Shared\OrdinaryGeeks.Shared.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.Arcade\OrdinaryGeeks.Arcade.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.Atelier\OrdinaryGeeks.Atelier.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.TLife\OrdinaryGeeks.TLife.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.PriceProof\OrdinaryGeeks.PriceProof.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.CanvasVoices\OrdinaryGeeks.CanvasVoices.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Mirror the arcade JSON schemas so EnvelopeValidator and SchemasController can read them at runtime. -->
+    <Content Include="..\..\contracts-mirror\**\*.json">
+      <Link>contracts\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

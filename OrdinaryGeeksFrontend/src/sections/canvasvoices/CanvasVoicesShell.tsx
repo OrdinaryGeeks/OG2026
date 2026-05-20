@@ -1,0 +1,38 @@
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { AppBar, Box, Container, CssBaseline, StyledEngineProvider, ThemeProvider, Toolbar, Typography, createTheme } from '@mui/material';
+import { GroupsPage } from './pages/GroupsPage';
+import { GroupDetailPage } from './pages/GroupDetailPage';
+import { CheckInsPage } from './pages/CheckInsPage';
+
+const cvTheme = createTheme({
+  palette: { primary: { main: '#2e7d32' }, secondary: { main: '#558b2f' } },
+  shape: { borderRadius: 8 },
+});
+
+export function CanvasVoicesShell() {
+  return (
+    <StyledEngineProvider injectFirst>
+      <ThemeProvider theme={cvTheme}>
+        <CssBaseline />
+        <AppBar position="static" color="default" elevation={0}>
+          <Toolbar variant="dense">
+            <Typography variant="h6" sx={{ flexGrow: 1 }}>Canvas Voices</Typography>
+            <Box display="flex" gap={2}>
+              <Link to="groups" style={{ color: 'inherit' }}>Groups</Link>
+              <Link to="me/checkins" style={{ color: 'inherit' }}>My check-ins</Link>
+            </Box>
+          </Toolbar>
+        </AppBar>
+        <Container sx={{ pt: 3 }}>
+          <Routes>
+            <Route index element={<Navigate to="groups" replace />} />
+            <Route path="groups" element={<GroupsPage />} />
+            <Route path="groups/:id" element={<GroupDetailPage />} />
+            <Route path="me/checkins" element={<CheckInsPage />} />
+            <Route path="*" element={<Navigate to="groups" replace />} />
+          </Routes>
+        </Container>
+      </ThemeProvider>
+    </StyledEngineProvider>
+  );
+}

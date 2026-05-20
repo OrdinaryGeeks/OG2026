@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/ScalingRubric.schema.json",
+  "title": "ScalingRubric",
+  "description": "Three AnimationCurves controlling enemy/loot scaling along three axes. The rubric outputs a multiplier; final = byGameTime * byPlayerLevel * byZoneLevel by default.",
+  "type": "object",
+  "required": [
+    "byGameTime",
+    "byPlayerLevel",
+    "byZoneLevel"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "combineMode": {
+      "type": "string",
+      "enum": [
+        "multiply",
+        "add",
+        "max"
+      ],
+      "default": "multiply",
+      "description": "How the three axes are combined into a final multiplier."
+    },
+    "byGameTime": {
+      "$ref": "#/$defs/curve"
+    },
+    "byPlayerLevel": {
+      "$ref": "#/$defs/curve"
+    },
+    "byZoneLevel": {
+      "$ref": "#/$defs/curve"
+    },
+    "appliesTo": {
+      "type": "object",
+      "description": "Which numeric fields the multiplier applies to.",
+      "properties": {
+        "enemyHp": {
+          "type": "boolean",
+          "default": true
+        },
+        "enemyDamage": {
+          "type": "boolean",
+          "default": true
+        },
+        "lootDropRate": {
+          "type": "boolean",
+          "default": true
+        },
+        "lootTier": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "curve": {
+      "type": "object",
+      "required": [
+        "keyframes"
+      ],
+      "properties": {
+        "keyframes": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "time",
+              "value"
+            ],
+            "properties": {
+              "time": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "inTangent": {
+                "type": "number",
+                "default": 0
+              },
+              "outTangent": {
+                "type": "number",
+                "default": 0
+              }
+            }
+          }
+        },
+        "preWrap": {
+          "type": "string",
+          "enum": [
+            "clamp",
+            "loop",
+            "pingpong"
+          ],
+          "default": "clamp"
+        },
+        "postWrap": {
+          "type": "string",
+          "enum": [
+            "clamp",
+            "loop",
+            "pingpong"
+          ],
+          "default": "clamp"
+        }
+      }
+    }
+  }
+}

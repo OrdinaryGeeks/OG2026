@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/MapDefinition.schema.json",
+  "title": "MapDefinition",
+  "description": "World map, region map, or dungeon map. 2D tile grid plus POIs.",
+  "type": "object",
+  "required": [
+    "kind",
+    "width",
+    "height",
+    "tiles",
+    "pois"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "world",
+        "region",
+        "dungeon"
+      ],
+      "description": "Map scope. 'dungeon' maps may set parentMapId."
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1024
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1024
+    },
+    "parentMapId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "If kind='dungeon', the world/region map this attaches to."
+    },
+    "tileSet": {
+      "type": "string",
+      "description": "Identifier for the tile sprite/texture set. Resolved client-side.",
+      "default": "default"
+    },
+    "tiles": {
+      "type": "array",
+      "description": "Row-major tile array. Length must equal width * height.",
+      "items": {
+        "type": "object",
+        "required": [
+          "t"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "t": {
+            "type": "string",
+            "description": "Tile type key: floor, wall, water, lava, void, door, stairsUp, stairsDown, custom:*"
+          },
+          "h": {
+            "type": "number",
+            "description": "Optional height/elevation. 0 if omitted."
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "Pathfinding block. Defaults from tile type if omitted."
+          }
+        }
+      }
+    },
+    "pois": {
+      "type": "array",
+      "description": "Points of interest. EntitySpawner reads these filtered by tag.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number",
+            "default": 0
+          },
+          "icon": {
+            "type": "string",
+            "description": "Map icon key"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "triggerEventName": {
+            "type": "string",
+            "description": "EventBus event raised when player enters trigger volume."
+          },
+          "triggerRadius": {
+            "type": "number",
+            "minimum": 0,
+            "default": 1.0
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "Free-form tags. Common: 'spawn:<entityId>', 'enter:<mapId>', 'quest:<questId>'."
+          }
+        }
+      }
+    },
+    "ambient": {
+      "type": "object",
+      "description": "Optional ambient settings (music, lighting tint, weather).",
+      "additionalProperties": true
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

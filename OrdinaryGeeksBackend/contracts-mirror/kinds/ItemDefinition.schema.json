@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/ItemDefinition.schema.json",
+  "title": "ItemDefinition",
+  "description": "An inventory item: weapon, armor, consumable, quest item, currency, or material.",
+  "type": "object",
+  "required": [
+    "displayName",
+    "category"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "displayName": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "weapon",
+        "armor",
+        "consumable",
+        "questItem",
+        "currency",
+        "material",
+        "misc"
+      ]
+    },
+    "iconRef": {
+      "type": "string"
+    },
+    "modelRef": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fbx",
+            "assetBundle",
+            "prefab"
+          ],
+          "default": "fbx"
+        }
+      }
+    },
+    "stackable": {
+      "type": "boolean",
+      "default": false
+    },
+    "maxStack": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "rarity": {
+      "type": "string",
+      "enum": [
+        "common",
+        "uncommon",
+        "rare",
+        "epic",
+        "legendary",
+        "unique"
+      ],
+      "default": "common"
+    },
+    "value": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Vendor base price."
+    },
+    "statBonuses": {
+      "type": "object",
+      "description": "Map of statId -> flat bonus (when equipped or consumed).",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "useEffect": {
+      "type": "object",
+      "description": "Effect on use/consume.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "heal",
+            "buff",
+            "skillCast",
+            "custom"
+          ]
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "armorTypeId": {
+      "type": "string",
+      "description": "Required if category='armor'."
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

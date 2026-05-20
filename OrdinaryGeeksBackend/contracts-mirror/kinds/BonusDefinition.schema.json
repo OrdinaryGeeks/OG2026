@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/BonusDefinition.schema.json",
+  "title": "BonusDefinition",
+  "description": "A reward bonus. References one or more BonusEffect entries; effects are applied/removed by BonusController.",
+  "type": "object",
+  "required": [
+    "displayName",
+    "effects"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "displayName": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "iconRef": {
+      "type": "string"
+    },
+    "duration": {
+      "type": "number",
+      "description": "Seconds. 0 or negative = permanent.",
+      "default": 0
+    },
+    "stacking": {
+      "type": "string",
+      "enum": [
+        "replace",
+        "stack",
+        "ignore"
+      ],
+      "default": "replace",
+      "description": "Behavior when granted while an instance is already active."
+    },
+    "effects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "statBonus",
+              "speedBonus",
+              "unlockSkill",
+              "grantSkill",
+              "custom"
+            ]
+          },
+          "statId": {
+            "type": "string",
+            "description": "For statBonus."
+          },
+          "amount": {
+            "type": "number",
+            "description": "For statBonus / speedBonus."
+          },
+          "isPercent": {
+            "type": "boolean",
+            "default": false
+          },
+          "skillId": {
+            "type": "string",
+            "description": "For unlockSkill / grantSkill."
+          },
+          "config": {
+            "type": "object",
+            "description": "For kind='custom'.",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

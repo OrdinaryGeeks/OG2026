@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/SkillDefinition.schema.json",
+  "title": "SkillDefinition",
+  "description": "A skill or attack. Damage spec covers single/linear/area/splash; shielding spec covers area absorb.",
+  "type": "object",
+  "required": [
+    "displayName",
+    "cost",
+    "cooldown"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "displayName": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "iconRef": {
+      "type": "string"
+    },
+    "cost": {
+      "type": "object",
+      "required": [
+        "statId",
+        "amount"
+      ],
+      "properties": {
+        "statId": {
+          "type": "string",
+          "description": "Resource stat id (e.g. 'mana')."
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "cooldown": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Seconds."
+    },
+    "range": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "castTime": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0
+    },
+    "animationKey": {
+      "type": "string"
+    },
+    "projectileRef": {
+      "type": "string"
+    },
+    "damage": {
+      "type": "object",
+      "description": "Optional. Skills can be utility-only (no damage).",
+      "required": [
+        "amount",
+        "damageTypeId",
+        "shape"
+      ],
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "damageTypeId": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "single",
+            "linear",
+            "area",
+            "splash"
+          ]
+        },
+        "shapeParams": {
+          "type": "object",
+          "description": "Shape-specific params. linear:{length,width}, area:{radius}, splash:{radius,falloffCurve}, single:{}.",
+          "properties": {
+            "radius": {
+              "type": "number",
+              "minimum": 0
+            },
+            "length": {
+              "type": "number",
+              "minimum": 0
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0
+            },
+            "falloffCurve": {
+              "type": "string",
+              "enum": [
+                "none",
+                "linear",
+                "quadratic"
+              ],
+              "default": "none"
+            }
+          }
+        }
+      }
+    },
+    "shielding": {
+      "type": "object",
+      "description": "Optional. Defensive variant.",
+      "required": [
+        "shape",
+        "absorbAmount"
+      ],
+      "properties": {
+        "shape": {
+          "type": "string",
+          "enum": [
+            "single",
+            "area"
+          ]
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "absorbAmount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "duration": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "prerequisites": {
+      "type": "array",
+      "description": "Other skill envelopeIds that must be unlocked before this skill can be granted. Used by ClassDefinition's skill-tree view to render edges; the runtime treats prerequisites as authoring metadata, not a hard gate (use bonus/grant logic for actual gating).",
+      "items": {
+        "type": "string"
+      }
+    },
+    "percentModifiers": {
+      "type": "object",
+      "description": "Optional buff/debuff multipliers that apply while the skill's effect is active. The runtime interprets these (the framework's combat system multiplies/reduces damage by these factors). All values default to identity (1.0 for multipliers, 0.0 for reductions). Use this for 'reduce incoming damage by 80%' or 'triple outgoing damage' effects that don't fit the absolute-amount shape of `damage` and `shielding`.",
+      "additionalProperties": false,
+      "properties": {
+        "incomingDamageReduction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fraction (0.0..1.0) of incoming damage absorbed while active. 0.8 = take 20% of damage."
+        },
+        "outgoingDamageMultiplier": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Multiplier on damage the player deals while active. 1.0 = no change, 3.0 = triple damage."
+        },
+        "incomingHealMultiplier": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Multiplier on healing received while active. 1.0 = no change."
+        },
+        "durationSec": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How long the modifiers persist after cast. If absent, the runtime uses shielding.duration or a game-defined default."
+        }
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/HudDefinition.schema.json",
+  "title": "HudDefinition",
+  "description": "Configurable HUD layout. List of widget placements.",
+  "type": "object",
+  "required": [
+    "widgets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "canvasResolution": {
+      "type": "object",
+      "description": "Reference resolution the layout was authored for. Default 1920x1080.",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "default": 1920
+        },
+        "height": {
+          "type": "integer",
+          "default": 1080
+        }
+      }
+    },
+    "widgets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "widgetKind",
+          "anchor",
+          "offset",
+          "size"
+        ],
+        "properties": {
+          "widgetKind": {
+            "type": "string",
+            "enum": [
+              "Health",
+              "Resource",
+              "Radar",
+              "Minimap",
+              "Chat",
+              "QuestLog",
+              "Hotbar",
+              "Custom"
+            ]
+          },
+          "anchor": {
+            "type": "string",
+            "enum": [
+              "topLeft",
+              "topCenter",
+              "topRight",
+              "middleLeft",
+              "middleCenter",
+              "middleRight",
+              "bottomLeft",
+              "bottomCenter",
+              "bottomRight"
+            ]
+          },
+          "offset": {
+            "type": "object",
+            "required": [
+              "x",
+              "y"
+            ],
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            }
+          },
+          "size": {
+            "type": "object",
+            "required": [
+              "width",
+              "height"
+            ],
+            "properties": {
+              "width": {
+                "type": "number",
+                "minimum": 0
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "configJson": {
+            "type": "object",
+            "description": "Widget-specific config (e.g. Radar: range/zoom; Hotbar: slot count).",
+            "additionalProperties": true
+          },
+          "visibilityCondition": {
+            "type": "string",
+            "description": "Optional predicate (e.g. 'inCombat', 'hasQuest:foo')."
+          }
+        }
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

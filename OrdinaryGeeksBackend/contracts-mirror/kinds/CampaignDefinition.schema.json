@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/CampaignDefinition.schema.json",
+  "title": "CampaignDefinition",
+  "description": "Multi-chapter campaign. CampaignRunner advances chapters when triggers fire.",
+  "type": "object",
+  "required": [
+    "chapters"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "narrativeText"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "narrativeText": {
+            "type": "string",
+            "maxLength": 8192
+          },
+          "triggerCondition": {
+            "type": "object",
+            "description": "What advances the campaign to this chapter.",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "questCompleted",
+                  "eventFired",
+                  "mapEntered",
+                  "playerLevel",
+                  "custom"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "description": "Quest id, event key, map id, level number, or custom predicate."
+              }
+            }
+          },
+          "mapId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Map to load when chapter starts."
+          },
+          "scalingRubricId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "perWorldMessages": {
+            "type": "array",
+            "description": "Optional per-world flavor text (for multi-world campaigns).",
+            "items": {
+              "type": "object",
+              "required": [
+                "worldKey",
+                "message"
+              ],
+              "properties": {
+                "worldKey": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              }
+            }
+          },
+          "perPlayerInCoop": {
+            "type": "boolean",
+            "default": true,
+            "description": "If true and game is MP-coop, this chapter is tracked per-player so late joiners see chapters they personally have not seen."
+          }
+        }
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

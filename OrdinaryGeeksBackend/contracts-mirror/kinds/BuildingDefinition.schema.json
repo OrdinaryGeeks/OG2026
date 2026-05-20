@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/BuildingDefinition.schema.json",
+  "title": "BuildingDefinition",
+  "description": "A placeable building or large prop with footprint and interactable points.",
+  "type": "object",
+  "required": [
+    "displayName",
+    "modelRef",
+    "footprint"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "displayName": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "modelRef": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fbx",
+            "assetBundle",
+            "prefab"
+          ],
+          "default": "fbx"
+        }
+      }
+    },
+    "footprint": {
+      "type": "object",
+      "required": [
+        "width",
+        "depth"
+      ],
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "depth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "interactables": {
+      "type": "array",
+      "description": "Local-space points the player can interact with (doors, signs, NPCs inside).",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "z"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "door",
+              "container",
+              "npc",
+              "sign",
+              "trigger",
+              "custom"
+            ]
+          },
+          "triggerEventName": {
+            "type": "string"
+          },
+          "config": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}

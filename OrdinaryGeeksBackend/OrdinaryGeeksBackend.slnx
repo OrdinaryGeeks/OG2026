@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OrdinaryGeeks.Api/OrdinaryGeeks.Api.csproj" />
+    <Project Path="src/OrdinaryGeeks.Arcade/OrdinaryGeeks.Arcade.csproj" />
+    <Project Path="src/OrdinaryGeeks.Atelier/OrdinaryGeeks.Atelier.csproj" />
+    <Project Path="src/OrdinaryGeeks.PriceProof/OrdinaryGeeks.PriceProof.csproj" />
+    <Project Path="src/OrdinaryGeeks.Shared/OrdinaryGeeks.Shared.csproj" />
+    <Project Path="src/OrdinaryGeeks.TLife/OrdinaryGeeks.TLife.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/OrdinaryGeeks.DbMigrator/OrdinaryGeeks.DbMigrator.csproj" />
+  </Folder>
+</Solution>

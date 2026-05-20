@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arcadeforge.local/schemas/kinds/DamageType.schema.json",
+  "title": "DamageType",
+  "description": "A damage element (fire, ice, holy, physical, etc.). Mitigation is computed via the DamageType x ArmorType matrix.",
+  "type": "object",
+  "required": [
+    "displayName"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "displayName": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "uiColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "vfxKey": {
+      "type": "string",
+      "description": "Effect prefab key for hit feedback."
+    },
+    "matrix": {
+      "type": "object",
+      "description": "Map of armorTypeId -> multiplier. 0=immune, 1=normal, >1=weak. Missing entries default to 1.",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "xExtensions": {
+      "type": "object",
+      "description": "Free-form game-specific extensions. The framework treats this as an opaque bag; games agree on its shape with their runtime. Use when an envelope kind is missing a field your game needs and you don't want to fork the schema or ship a sibling envelope. Stays outside the core fields so schema upgrades don't conflict.",
+      "additionalProperties": true
+    }
+  }
+}
