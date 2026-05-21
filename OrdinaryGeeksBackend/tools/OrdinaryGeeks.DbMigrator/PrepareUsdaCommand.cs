@@ -54,12 +54,20 @@ internal sealed class PrepareUsdaCommand
             inputDir, outputPath, maxRows);
 
         var descriptions = await LoadBrandedDescriptionsAsync(foodCsv);
-        _log.LogInformation("prepare-usda: {Count} branded foods read from food.csv",
+        _log.LogInformation("prepare-usda: {Count} food rows read from food.csv",
             descriptions.Count);
+        if (descriptions.Count == 0)
+            throw new InvalidDataException(
+                $"food.csv at '{foodCsv}' yielded zero usable rows. Check that the file " +
+                "has 'fdc_id' and 'description' columns and isn't empty.");
 
         var rows = await LoadBrandedFoodsAsync(brandedCsv, descriptions);
         _log.LogInformation("prepare-usda: {Count} rows joined with branded_food.csv",
             rows.Count);
+        if (rows.Count == 0)
+            throw new InvalidDataException(
+                $"branded_food.csv at '{brandedCsv}' shared no fdc_id values with food.csv. " +
+                "Make sure both files come from the same USDA dataset download.");
 
         var nutrientUnits = await LoadNutrientUnitsAsync(nutrientCsv);
         await StreamFoodNutrientsAsync(foodNutrientCsv, rows, nutrientUnits);
@@ -120,27 +128,32 @@ internal sealed class PrepareUsdaCommand
 
     /// <summary>
     /// food.csv columns (header order varies by vintage, so we read by name):
-    /// <c>fdc_id,data_type,description,food_category_id,publication_date</c>.
-    /// We keep only rows with <c>data_type='branded_food'</c>.
+    /// <c>fdc_id,data_type,description[,...]</c>. We keep every row — the join
+    /// with branded_food.csv in the next step naturally restricts the set to
+    /// branded foods, so filtering on <c>data_type</c> here is redundant and
+    /// historically brittle (the branded-only download in some vintages omits
+    /// the column or uses a different value, which silently drops every row).
     /// </summary>
     private static async Task<Dictionary<int, string>> LoadBrandedDescriptionsAsync(string path)
     {
         var result = new Dictionary<int, string>(capacity: 400_000);
         await using var fs = File.OpenRead(path);
         using var reader = new StreamReader(fs);
-        var idx = ReadHeader(reader,
-            "fdc_id", "data_type", "description");
+        var idx = ReadHeader(reader, "fdc_id", "description");
+        var descCol = idx["description"];
         string? line;
         while ((line = reader.ReadLine()) != null)
         {
+            // Descriptions occasionally span multiple lines when a long
+            // product name is quoted with an embedded newline.
+            while (HasUnbalancedQuotes(line!) && reader.Peek() != -1)
+                line += "\n" + reader.ReadLine();
+
             var f = SplitCsv(line);
-            if (f.Count <= idx["description"]) continue;
-            if (!string.Equals(f[idx["data_type"]], "branded_food",
-                    StringComparison.OrdinalIgnoreCase))
-                continue;
+            if (f.Count <= descCol) continue;
             if (!int.TryParse(f[idx["fdc_id"]], out var fdcId)) continue;
 
-            var desc = f[idx["description"]].Trim();
+            var desc = f[descCol].Trim();
             if (desc.Length == 0) continue;
             result[fdcId] = desc;
         }
@@ -229,11 +242,12 @@ internal sealed class PrepareUsdaCommand
         using var reader = new StreamReader(fs, bufferSize: 1 << 20);
         var idx = ReadHeader(reader, "fdc_id", "nutrient_id", "amount");
         var processed = 0L;
+        var applied = 0L;
         string? line;
         while ((line = reader.ReadLine()) != null)
         {
             if (++processed % 1_000_000 == 0)
-                Console.WriteLine($"  food_nutrient: {processed:N0} rows scanned");
+                Console.WriteLine($"  food_nutrient: {processed:N0} rows scanned, {applied:N0} applied");
 
             var f = SplitCsvFast(line, idx["fdc_id"], idx["nutrient_id"], idx["amount"]);
             if (f == null) continue;
@@ -244,8 +258,14 @@ internal sealed class PrepareUsdaCommand
             if (amt == null) continue;
 
             ApplyNutrient(row, nutrientId, amt.Value, nutrientUnits);
+            applied++;
         }
-        Console.WriteLine($"  food_nutrient: {processed:N0} rows scanned (done)");
+        Console.WriteLine($"  food_nutrient: {processed:N0} rows scanned (done), {applied:N0} applied");
+        if (applied == 0)
+            throw new InvalidDataException(
+                "food_nutrient.csv contributed zero nutrient values. fdc_id values in this " +
+                "file did not match any rows from branded_food.csv — usually means the files " +
+                "are from different USDA dataset downloads.");
     }
 
     private static void ApplyNutrient(
@@ -407,7 +427,10 @@ internal sealed class PrepareUsdaCommand
     /// <summary>
     /// Tight three-field projection for the hot streaming loop. Avoids
     /// building a <c>List&lt;string&gt;</c> for every row of
-    /// <c>food_nutrient.csv</c>.
+    /// <c>food_nutrient.csv</c>. USDA quotes every value in this file
+    /// (<c>"2715335","1003","3.0",...</c>), so we strip surrounding quotes
+    /// before returning — without this, <c>int.TryParse</c> failed on every
+    /// row and zero nutrient values made it through.
     /// </summary>
     private static (string fdc, string nut, string amt)? SplitCsvFast(
         string line, int fdcIdx, int nutIdx, int amtIdx)
@@ -424,9 +447,9 @@ internal sealed class PrepareUsdaCommand
             if (!inQuotes && c == '"') { inQuotes = true; continue; }
             if (!inQuotes && c == ',')
             {
-                if (col == fdcIdx) fdc = line.Substring(start, i - start);
-                else if (col == nutIdx) nut = line.Substring(start, i - start);
-                else if (col == amtIdx) amt = line.Substring(start, i - start);
+                if (col == fdcIdx) fdc = Unquote(line, start, i);
+                else if (col == nutIdx) nut = Unquote(line, start, i);
+                else if (col == amtIdx) amt = Unquote(line, start, i);
                 start = i + 1;
                 col++;
                 if (col > maxIdx) break;
@@ -434,6 +457,18 @@ internal sealed class PrepareUsdaCommand
         }
         if (fdc == null || nut == null || amt == null) return null;
         return (fdc, nut, amt);
+    }
+
+    /// <summary>
+    /// Returns <c>line[start..end]</c> with one leading and one trailing
+    /// double-quote removed if present. Cheaper than building a substring
+    /// and calling <c>Trim('"')</c> on the hot path.
+    /// </summary>
+    private static string Unquote(string line, int start, int end)
+    {
+        if (end > start && line[start] == '"') start++;
+        if (end > start && line[end - 1] == '"') end--;
+        return line.Substring(start, end - start);
     }
 
     private static List<string> SplitCsv(string line)

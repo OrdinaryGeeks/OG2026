@@ -17,7 +17,7 @@ class ApiClient {
   }
 
   Future<List<ItemResponse>> searchItems({String? q, String? barcode}) async {
-    final uri = Uri.parse('${ApiConfig.baseUrl}/api/items/search')
+    final uri = Uri.parse('${ApiConfig.baseUrl}/api/priceproof/items/search')
         .replace(queryParameters: {
       if (q != null && q.isNotEmpty) 'q': q,
       if (barcode != null && barcode.isNotEmpty) 'barcode': barcode,
@@ -30,7 +30,7 @@ class ApiClient {
 
   Future<ItemResponse> createItem(CreateItemRequest req) async {
     final res = await http.post(
-      Uri.parse('${ApiConfig.baseUrl}/api/items'),
+      Uri.parse('${ApiConfig.baseUrl}/api/priceproof/items'),
       headers: _headers,
       body: jsonEncode(req.toJson()),
     );
@@ -63,7 +63,7 @@ class ApiClient {
   // ----- Watchlist -----
   Future<List<WatchlistEntry>> getWatchlist() async {
     final res = await http.get(
-      Uri.parse('${ApiConfig.baseUrl}/api/watchlist'),
+      Uri.parse('${ApiConfig.baseUrl}/api/priceproof/watchlist'),
       headers: _headers,
     );
     _ensureOk(res);
@@ -79,7 +79,7 @@ class ApiClient {
     bool alertOnFakeSale = false,
   }) async {
     final res = await http.post(
-      Uri.parse('${ApiConfig.baseUrl}/api/watchlist'),
+      Uri.parse('${ApiConfig.baseUrl}/api/priceproof/watchlist'),
       headers: _headers,
       body: jsonEncode({
         'itemId': itemId,
@@ -96,7 +96,7 @@ class ApiClient {
 
   Future<void> removeFromWatchlist(int watchlistId) async {
     final res = await http.delete(
-      Uri.parse('${ApiConfig.baseUrl}/api/watchlist/$watchlistId'),
+      Uri.parse('${ApiConfig.baseUrl}/api/priceproof/watchlist/$watchlistId'),
       headers: _headers,
     );
     _ensureOk(res);
@@ -105,7 +105,7 @@ class ApiClient {
   // ----- Notifications -----
   Future<List<NotificationItem>> getNotifications({int take = 50}) async {
     final res = await http.get(
-      Uri.parse('${ApiConfig.baseUrl}/api/notifications?take=$take'),
+      Uri.parse('${ApiConfig.baseUrl}/api/priceproof/notifications?take=$take'),
       headers: _headers,
     );
     _ensureOk(res);

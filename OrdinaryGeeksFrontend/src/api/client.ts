@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useAuthStore } from '../auth/authStore';
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE ?? 'http://localhost:5080',
+  baseURL: import.meta.env.VITE_API_BASE ?? '',
 });
 
 api.interceptors.request.use((config) => {

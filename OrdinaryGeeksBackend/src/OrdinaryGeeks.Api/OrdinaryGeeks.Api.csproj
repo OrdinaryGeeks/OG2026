@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>46e7062f-3694-4f82-a97b-2debd0adff0d</UserSecretsId>
+    <SpaRoot>..\..\..\OrdinaryGeeksFrontend</SpaRoot>
+    <!-- Stop MSBuild from sweeping node_modules into the publish output. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)\node_modules\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -39,5 +42,25 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+
+  <!-- Build the React frontend during `dotnet publish` and stage the
+       Vite output under wwwroot/ in the publish folder. Skipped on
+       plain Debug builds so `dotnet run` does not require node. -->
+  <Target Name="PublishSpa" AfterTargets="ComputeFilesToPublish">
+    <Message Importance="high" Text="Installing SPA dependencies..." />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm install" />
+    <Message Importance="high" Text="Building SPA (vite build)..." />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm run build" />
+
+    <ItemGroup>
+      <_SpaDistFiles Include="$(SpaRoot)\dist\**\*" />
+      <ResolvedFileToPublish Include="@(_SpaDistFiles->'%(FullPath)')"
+                             Exclude="@(ResolvedFileToPublish)">
+        <RelativePath>wwwroot\%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 
 </Project>

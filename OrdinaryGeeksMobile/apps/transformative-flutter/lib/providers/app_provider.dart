@@ -65,7 +65,16 @@ class AppProvider extends ChangeNotifier {
     await _load(date);
   }
 
-  Future<void> reload() => _load(_selectedDate);
+  /// Full refresh from local DB — used after cloud sync brings new data in.
+  /// Reloads day-scoped data plus the food library and meal-name suggestions
+  /// so the meal-picker autocomplete and library sheet see the new rows
+  /// without needing an app restart.
+  Future<void> reload() async {
+    await _load(_selectedDate);
+    _foodLibrary = await _db.getAllFoodItems();
+    _mealNameSuggestions = await _db.getDistinctMealNames();
+    notifyListeners();
+  }
 
   Future<void> _load(DateTime date) async {
     isLoading = true;

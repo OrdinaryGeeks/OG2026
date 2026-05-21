@@ -13,7 +13,7 @@ import 'screens/bookings.dart';
 
 const _apiBase = String.fromEnvironment(
   'ATELIER_API',
-  defaultValue: 'http://10.0.2.2:5050',
+  defaultValue: 'https://www.ordinarygeeks.com',
 );
 
 /// Set --dart-define=ATELIER_FIREBASE=true once you've added your

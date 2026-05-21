@@ -75,12 +75,25 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseSerilogRequestLogging();
+
+// Serve the built React SPA from wwwroot. The Vite build (see the
+// OrdinaryGeeksFrontend npm-build target in this csproj) drops its
+// output here during `dotnet publish`, so the API and SPA ship as
+// one IIS site.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/arcade/chat");
 app.MapHub<GroupChatHub>("/hubs/tlife/group-chat");
+
+// Any unmatched non-API request hands back index.html so React Router
+// can resolve the path on the client. API/hub routes are matched above
+// and won't fall through.
+app.MapFallbackToFile("index.html");
 
 app.Run();
 

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'config.dart';
 import 'providers/app_provider.dart';
 import 'screens/home_screen.dart';
 import 'services/api_service.dart';
@@ -12,7 +13,7 @@ void main() async {
     sqfliteFfiInit();
   }
   // Restore any saved cloud-API auth + base URL.
-  await ApiService.instance.init();
+  await ApiService.instance.init(defaultBaseUrl: AppConfig.apiBaseUrl);
   runApp(
     ChangeNotifierProvider(
       create: (_) => AppProvider()..initialize(),

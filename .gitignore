@@ -23,6 +23,10 @@ secrets/
 .env.*
 !.env.example
 
+# Web Deploy / publish profiles often carry credentials. Never commit.
+*.publishsettings
+*.pubxml.user
+
 # ─────────────────────────────────────────────────────────────────────────────
 # OS
 # ─────────────────────────────────────────────────────────────────────────────
@@ -84,6 +88,10 @@ packages/
 *.vsp
 *.vspx
 *.sap
+# Any environment-specific appsettings is treated as secret-bearing by
+# default. Whitelist Development which currently only holds log levels.
+appsettings.*.json
+!appsettings.Development.json
 appsettings.*.local.json
 
 # ─────────────────────────────────────────────────────────────────────────────

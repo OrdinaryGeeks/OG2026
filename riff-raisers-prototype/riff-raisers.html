@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Riff Raisers — 2D Prototype</title>
+<link rel="stylesheet" href="riff-raisers.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <div id="intro-card" class="overlay">
+      <h1 id="chapter-title"></h1>
+      <p id="chapter-text"></p>
+      <button id="intro-start">Begin</button>
+    </div>
+    <div id="dialogue" class="overlay hidden">
+      <div class="speaker" id="dlg-speaker"></div>
+      <p id="dlg-text"></p>
+      <ul id="dlg-choices"></ul>
+    </div>
+    <div id="end-card" class="overlay hidden">
+      <h1>Chapter Complete</h1>
+      <p id="end-loot"></p>
+      <button id="end-replay">Play Again</button>
+    </div>
+    <div id="warn" class="warn hidden"></div>
+  </div>
+  <script src="riff-raisers.js"></script>
+</body>
+</html>

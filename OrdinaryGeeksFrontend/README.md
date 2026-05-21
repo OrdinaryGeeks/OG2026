@@ -49,7 +49,7 @@ The Community nav item, Steeple nav item, Mental Challenges nav item, and (admin
 
 | Var | Default | Notes |
 |---|---|---|
-| `VITE_API_BASE` | `http://localhost:5080` | Consolidated backend URL. Vite's dev server also proxies `/api/*` and `/hubs/*` to this host. |
+| `VITE_API_BASE` | _(empty — same origin)_ | Override only when hosting the SPA on a different origin from the API. Default is empty so requests are relative: in prod the SPA is served from the API's `wwwroot` (same origin); in dev Vite proxies `/api/*` and `/hubs/*` to `http://localhost:5080`. |
 
 ## Build & dev
 

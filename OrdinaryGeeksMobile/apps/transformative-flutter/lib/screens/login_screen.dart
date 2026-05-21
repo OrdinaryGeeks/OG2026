@@ -20,6 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _isRegister = false;
   bool _busy = false;
+  bool _showAdvanced = false;
   String? _error;
 
   @override
@@ -116,24 +117,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // API URL
-              TextFormField(
-                controller: _baseUrl,
-                decoration: const InputDecoration(
-                  labelText: 'API Base URL',
-                  hintText: 'https://api.yoursite.com',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.dns),
-                ),
-                keyboardType: TextInputType.url,
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? 'Required'
-                    : (Uri.tryParse(v.trim())?.hasAbsolutePath ?? false)
-                        ? null
-                        : 'Enter a full URL',
-              ),
-              const SizedBox(height: 12),
 
               if (_isRegister) ...[
                 TextFormField(
@@ -234,6 +217,40 @@ class _LoginScreenState extends State<LoginScreen> {
                     ? 'Already have an account? Sign in'
                     : "Don't have an account? Create one"),
               ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () =>
+                        setState(() => _showAdvanced = !_showAdvanced),
+                icon: Icon(_showAdvanced
+                    ? Icons.expand_less
+                    : Icons.expand_more),
+                label: const Text('Advanced'),
+              ),
+              if (_showAdvanced) ...[
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _baseUrl,
+                  decoration: const InputDecoration(
+                    labelText: 'API Base URL',
+                    hintText: 'https://api.yoursite.com',
+                    helperText:
+                        'Only change this if pointing at a staging or '
+                        'self-hosted server.',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.dns),
+                  ),
+                  keyboardType: TextInputType.url,
+                  validator: (v) {
+                    if (!_showAdvanced) return null;
+                    if (v == null || v.trim().isEmpty) return 'Required';
+                    return (Uri.tryParse(v.trim())?.hasAbsolutePath ?? false)
+                        ? null
+                        : 'Enter a full URL';
+                  },
+                ),
+              ],
             ],
           ),
         ),

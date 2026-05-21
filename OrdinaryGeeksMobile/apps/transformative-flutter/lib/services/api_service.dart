@@ -114,7 +114,10 @@ class ApiService extends ChangeNotifier {
   AuthInfo? _auth;
   og.AuthClient? _authClient;
   static const _prefsKey = 'tlife_auth_v1';
-  static const _baseUrlKey = 'tlife_api_base_url_v1';
+  // v2: bumped after the production default URL change so any users with a
+  // stale `v1` value (e.g. http://10.0.2.2:5080 or a typed http URL that
+  // resulted in 405s) silently migrate to the new HTTPS default.
+  static const _baseUrlKey = 'tlife_api_base_url_v2';
 
   String get baseUrl => _baseUrl;
   AuthInfo? get auth => _auth;
@@ -131,7 +134,8 @@ class ApiService extends ChangeNotifier {
   /// blob from older builds.</p>
   Future<void> init({String? defaultBaseUrl}) async {
     final prefs = await SharedPreferences.getInstance();
-    _baseUrl = prefs.getString(_baseUrlKey) ?? defaultBaseUrl ?? '';
+    _baseUrl = _normalizeBaseUrl(
+        prefs.getString(_baseUrlKey) ?? defaultBaseUrl ?? '');
 
     // Build the AuthClient now so we use the same instance for restore +
     // subsequent login/register/logout. baseUrl is required by the client
@@ -179,11 +183,18 @@ class ApiService extends ChangeNotifier {
       );
 
   Future<void> setBaseUrl(String url) async {
-    _baseUrl = url.trim();
+    _baseUrl = _normalizeBaseUrl(url);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_baseUrlKey, _baseUrl);
     notifyListeners();
   }
+
+  /// Trim and strip trailing slashes. The unified backend's SPA fallback
+  /// returns 405 on POSTs to unmatched routes, so a stray trailing slash
+  /// (e.g. user types `https://www.ordinarygeeks.com/`) used to produce
+  /// `host//api/auth/login` → fallback → 405.
+  static String _normalizeBaseUrl(String url) =>
+      url.trim().replaceFirst(RegExp(r'/+$'), '');
 
   Future<void> _saveAuth(AuthInfo info) async {
     _auth = info;
@@ -271,7 +282,7 @@ class ApiService extends ChangeNotifier {
     int page = 1,
     int pageSize = 200,
   }) async {
-    return _fetchFoodPage('/api/foods', query, updatedSince, page, pageSize);
+    return _fetchFoodPage('/api/tlife/foods', query, updatedSince, page, pageSize);
   }
 
   Future<ApiResult<List<FoodItem>>> fetchGlobalFoods({
@@ -281,7 +292,7 @@ class ApiService extends ChangeNotifier {
     int pageSize = 200,
   }) async {
     return _fetchFoodPage(
-        '/api/foods/global', query, updatedSince, page, pageSize);
+        '/api/tlife/foods/global', query, updatedSince, page, pageSize);
   }
 
   Future<ApiResult<List<FoodItem>>> _fetchFoodPage(String path, String? q,
@@ -324,7 +335,7 @@ class ApiService extends ChangeNotifier {
     try {
       final body = _foodItemToDto(local, clientId: clientId ?? local.id);
       final resp = await http
-          .post(_u('/api/foods'),
+          .post(_u('/api/tlife/foods'),
               headers: _headers(jsonBody: true), body: jsonEncode(body))
           .timeout(const Duration(seconds: 30));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
@@ -347,7 +358,7 @@ class ApiService extends ChangeNotifier {
           .map((f) => _foodItemToDto(f, clientId: f.id))
           .toList();
       final resp = await http
-          .post(_u('/api/foods/bulk'),
+          .post(_u('/api/tlife/foods/bulk'),
               headers: _headers(jsonBody: true), body: jsonEncode(body))
           .timeout(const Duration(seconds: 60));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
@@ -372,7 +383,7 @@ class ApiService extends ChangeNotifier {
     }
     try {
       final resp = await http
-          .get(_u('/api/backup/export'), headers: _headers())
+          .get(_u('/api/tlife/backup/export'), headers: _headers())
           .timeout(const Duration(seconds: 60));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
         return ApiResult.ok(resp.body, resp.statusCode);
@@ -393,7 +404,7 @@ class ApiService extends ChangeNotifier {
       return const ApiResult.fail('Not signed in.', 401);
     }
     try {
-      final uri = _u('/api/backup/import', {
+      final uri = _u('/api/tlife/backup/import', {
         'overwriteExisting': overwriteExisting,
         'replaceAll': replaceAll,
       });
@@ -419,7 +430,7 @@ class ApiService extends ChangeNotifier {
     try {
       final resp = await http
           .get(
-              _u('/api/meal-plans',
+              _u('/api/tlife/meal-plans',
                   {if (goal != null && goal.isNotEmpty) 'goal': goal}),
               headers: _headers())
           .timeout(const Duration(seconds: 30));
@@ -443,7 +454,7 @@ class ApiService extends ChangeNotifier {
     if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
     try {
       final resp = await http
-          .get(_u('/api/meal-plans/items/$itemId/substitutions'),
+          .get(_u('/api/tlife/meal-plans/items/$itemId/substitutions'),
               headers: _headers())
           .timeout(const Duration(seconds: 30));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
@@ -464,7 +475,7 @@ class ApiService extends ChangeNotifier {
     if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
     try {
       final resp = await http
-          .get(_u('/api/meal-plans/$id'), headers: _headers())
+          .get(_u('/api/tlife/meal-plans/$id'), headers: _headers())
           .timeout(const Duration(seconds: 30));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
         return ApiResult.ok(
@@ -486,7 +497,7 @@ class ApiService extends ChangeNotifier {
     if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
     try {
       final resp = await http
-          .post(_u('/api/meal-plans/enroll'),
+          .post(_u('/api/tlife/meal-plans/enroll'),
               headers: _headers(jsonBody: true),
               body: jsonEncode({
                 'mealPlanId': mealPlanId,
@@ -508,7 +519,7 @@ class ApiService extends ChangeNotifier {
     if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
     try {
       final resp = await http
-          .post(_u('/api/meal-plans/grocery-list'),
+          .post(_u('/api/tlife/meal-plans/grocery-list'),
               headers: _headers(jsonBody: true),
               body: jsonEncode({
                 'mealPlanId': mealPlanId,
@@ -532,7 +543,7 @@ class ApiService extends ChangeNotifier {
     if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
     try {
       final resp = await http
-          .get(_u('/api/grocery-lists'), headers: _headers())
+          .get(_u('/api/tlife/grocery-lists'), headers: _headers())
           .timeout(const Duration(seconds: 30));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
         final list = jsonDecode(resp.body) as List<dynamic>;
@@ -553,7 +564,7 @@ class ApiService extends ChangeNotifier {
     if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
     try {
       final resp = await http
-          .get(_u('/api/grocery-lists/$id'), headers: _headers())
+          .get(_u('/api/tlife/grocery-lists/$id'), headers: _headers())
           .timeout(const Duration(seconds: 30));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
         return ApiResult.ok(
@@ -582,7 +593,7 @@ class ApiService extends ChangeNotifier {
       if (quantity != null) body['quantity'] = quantity;
       if (unit != null) body['unit'] = unit;
       final resp = await http
-          .patch(_u('/api/grocery-lists/$listId/items/$itemId'),
+          .patch(_u('/api/tlife/grocery-lists/$listId/items/$itemId'),
               headers: _headers(jsonBody: true), body: jsonEncode(body))
           .timeout(const Duration(seconds: 30));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
@@ -651,9 +662,7 @@ class ApiService extends ChangeNotifier {
         vegan: (n['vegan'] as bool?) ?? false,
         vegetarian: (n['vegetarian'] as bool?) ?? false,
         organic: (n['organic'] as bool?) ?? false,
-        customTags: ((n['customTags'] as List<dynamic>?) ?? const [])
-            .map((e) => e.toString())
-            .toList(),
+        customTags: NutritionFacts.customTagsFromWire(n['customTags']),
       ),
     );
   }
@@ -698,7 +707,7 @@ class ApiService extends ChangeNotifier {
         'vegan': n.vegan,
         'vegetarian': n.vegetarian,
         'organic': n.organic,
-        'customTags': n.customTags,
+        'customTags': n.customTags.join('|'),
       },
     };
   }

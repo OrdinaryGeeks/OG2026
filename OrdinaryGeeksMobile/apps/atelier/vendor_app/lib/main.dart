@@ -13,7 +13,7 @@ import 'screens/schedule.dart';
 
 const _apiBase = String.fromEnvironment(
   'ATELIER_API',
-  defaultValue: 'http://10.0.2.2:5050',
+  defaultValue: 'https://www.ordinarygeeks.com',
 );
 const _firebaseEnabled =
     bool.fromEnvironment('ATELIER_FIREBASE', defaultValue: false);

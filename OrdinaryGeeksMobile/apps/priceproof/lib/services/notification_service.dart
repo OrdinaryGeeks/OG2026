@@ -33,7 +33,7 @@ class NotificationService {
     final platform = Platform.isIOS ? 1 : (Platform.isAndroid ? 2 : 3);
     try {
       await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/api/devices/register'),
+        Uri.parse('${ApiConfig.baseUrl}/api/priceproof/devices/register'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ${auth.token}',
@@ -53,7 +53,7 @@ class NotificationService {
     messaging.onTokenRefresh.listen((newToken) async {
       try {
         await http.post(
-          Uri.parse('${ApiConfig.baseUrl}/api/devices/register'),
+          Uri.parse('${ApiConfig.baseUrl}/api/priceproof/devices/register'),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ${auth.token}',

@@ -361,7 +361,7 @@ class BackupService {
         'vegan': n.vegan,
         'vegetarian': n.vegetarian,
         'organic': n.organic,
-        'customTags': n.customTags,
+        'customTags': n.customTags.join('|'),
       };
 
   NutritionFacts _nutritionFromJson(Map<String, dynamic> j) {
@@ -397,9 +397,7 @@ class BackupService {
       vegan: (j['vegan'] as bool?) ?? false,
       vegetarian: (j['vegetarian'] as bool?) ?? false,
       organic: (j['organic'] as bool?) ?? false,
-      customTags: ((j['customTags'] as List<dynamic>?) ?? const [])
-          .map((e) => e.toString())
-          .toList(),
+      customTags: NutritionFacts.customTagsFromWire(j['customTags']),
     );
   }
 }

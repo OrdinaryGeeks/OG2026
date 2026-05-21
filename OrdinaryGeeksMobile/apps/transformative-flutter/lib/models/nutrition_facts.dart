@@ -229,6 +229,23 @@ class NutritionFacts {
   static List<String> _tags(dynamic v) =>
       v == null || (v as String).isEmpty ? [] : v.split('|');
 
+  /// Parses customTags from a wire payload (API or backup blob). The .NET
+  /// backend stores tags as a single `|`-joined string, but older clients
+  /// and some backup files use a JSON array — accept both.
+  static List<String> customTagsFromWire(dynamic v) {
+    if (v == null) return const [];
+    if (v is List) {
+      return v.map((e) => e.toString()).toList();
+    }
+    final s = v.toString().trim();
+    if (s.isEmpty) return const [];
+    return s
+        .split('|')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+
   bool get isEmpty =>
       calories == null &&
       totalFatG == null &&

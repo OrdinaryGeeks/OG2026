@@ -232,7 +232,7 @@ class AtelierApi {
 
   Future<AuthUser?> me() async {
     try {
-      final j = await _get('/api/users/me');
+      final j = await _get('/api/me');
       return AuthUser.fromJson(j as Map<String, dynamic>);
     } on ApiException catch (e) {
       if (e.statusCode == 401) return null;
@@ -242,27 +242,27 @@ class AtelierApi {
 
   // ─── Devices ──────────────────────────────────────────────
   Future<void> registerDevice({required String fcmToken, required String platform}) async {
-    await _post('/api/devices', {'fcmToken': fcmToken, 'platform': platform});
+    await _post('/api/atelier/devices', {'fcmToken': fcmToken, 'platform': platform});
   }
 
   Future<void> unregisterDevice(String fcmToken) async {
-    await _delete('/api/devices/${Uri.encodeComponent(fcmToken)}');
+    await _delete('/api/atelier/devices/${Uri.encodeComponent(fcmToken)}');
   }
 
   // ─── Vendors ──────────────────────────────────────────────
   Future<List<Vendor>> listVendors({String? query}) async {
-    final j = await _get('/api/vendors', query == null ? null : {'q': query});
+    final j = await _get('/api/atelier/vendors', query == null ? null : {'q': query});
     return (j as List).map((e) => Vendor.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   Future<Vendor> getVendor(String id) async {
-    final j = await _get('/api/vendors/$id');
+    final j = await _get('/api/atelier/vendors/$id');
     return Vendor.fromJson(j as Map<String, dynamic>);
   }
 
   /// GET /api/vendors/mine — vendors owned by the current user.
   Future<List<Vendor>> myVendors() async {
-    final j = await _get('/api/vendors/mine');
+    final j = await _get('/api/atelier/vendors/mine');
     return (j as List)
         .map((e) => Vendor.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -280,7 +280,7 @@ class AtelierApi {
     final params = <String, String>{'serviceId': serviceId};
     if (from != null) params['from'] = fmt(from);
     if (to != null) params['to'] = fmt(to);
-    final j = await _get('/api/vendors/$vendorId/availability', params);
+    final j = await _get('/api/atelier/vendors/$vendorId/availability', params);
     return (j as List)
         .map((e) => AvailabilityDay.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -288,7 +288,7 @@ class AtelierApi {
 
   // ─── Vendor schedule (vendor-side) ────────────────────────
   Future<List<ScheduleRule>> listSchedule(String vendorId) async {
-    final j = await _get('/api/vendors/$vendorId/schedule');
+    final j = await _get('/api/atelier/vendors/$vendorId/schedule');
     return (j as List)
         .map((e) => ScheduleRule.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -301,7 +301,7 @@ class AtelierApi {
     required int endMinute,
     int slotMinutes = 30,
   }) async {
-    final j = await _post('/api/vendors/$vendorId/schedule', {
+    final j = await _post('/api/atelier/vendors/$vendorId/schedule', {
       'dayOfWeek': dayOfWeek,
       'startMinute': startMinute,
       'endMinute': endMinute,
@@ -311,11 +311,11 @@ class AtelierApi {
   }
 
   Future<void> deleteScheduleRule(String vendorId, String ruleId) async {
-    await _delete('/api/vendors/$vendorId/schedule/$ruleId');
+    await _delete('/api/atelier/vendors/$vendorId/schedule/$ruleId');
   }
 
   Future<List<TimeOff>> listTimeOff(String vendorId) async {
-    final j = await _get('/api/vendors/$vendorId/time-off');
+    final j = await _get('/api/atelier/vendors/$vendorId/time-off');
     return (j as List)
         .map((e) => TimeOff.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -327,7 +327,7 @@ class AtelierApi {
     required DateTime endsAtUtc,
     String? reason,
   }) async {
-    final j = await _post('/api/vendors/$vendorId/time-off', {
+    final j = await _post('/api/atelier/vendors/$vendorId/time-off', {
       'startsAt': startsAtUtc.toUtc().toIso8601String(),
       'endsAt': endsAtUtc.toUtc().toIso8601String(),
       if (reason != null) 'reason': reason,
@@ -336,40 +336,40 @@ class AtelierApi {
   }
 
   Future<void> deleteTimeOff(String vendorId, String id) async {
-    await _delete('/api/vendors/$vendorId/time-off/$id');
+    await _delete('/api/atelier/vendors/$vendorId/time-off/$id');
   }
 
   // ─── Subscriptions ────────────────────────────────────────
   Future<List<Subscription>> mySubscriptions() async {
-    final j = await _get('/api/subscriptions/mine');
+    final j = await _get('/api/atelier/subscriptions/mine');
     return (j as List).map((e) => Subscription.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   Future<List<Subscription>> incomingSubscriptions({String? status}) async {
     final j = await _get(
-        '/api/subscriptions/incoming', status == null ? null : {'status': status});
+        '/api/atelier/subscriptions/incoming', status == null ? null : {'status': status});
     return (j as List).map((e) => Subscription.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   Future<Subscription> subscribe(String vendorId) async {
-    final j = await _post('/api/subscriptions', {'vendorId': vendorId});
+    final j = await _post('/api/atelier/subscriptions', {'vendorId': vendorId});
     return Subscription.fromJson(j as Map<String, dynamic>);
   }
 
   Future<Subscription> decideSubscription(String id, String decision) async {
-    final j = await _post('/api/subscriptions/$id/decide', {'decision': decision});
+    final j = await _post('/api/atelier/subscriptions/$id/decide', {'decision': decision});
     return Subscription.fromJson(j as Map<String, dynamic>);
   }
 
   // ─── Bookings ─────────────────────────────────────────────
   Future<List<Booking>> myBookings({String? status}) async {
-    final j = await _get('/api/bookings/mine',
+    final j = await _get('/api/atelier/bookings/mine',
         status == null ? null : {'status': status});
     return (j as List).map((e) => Booking.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   Future<List<Booking>> incomingBookings({String? status}) async {
-    final j = await _get('/api/bookings/incoming',
+    final j = await _get('/api/atelier/bookings/incoming',
         status == null ? null : {'status': status});
     return (j as List).map((e) => Booking.fromJson(e as Map<String, dynamic>)).toList();
   }
@@ -380,7 +380,7 @@ class AtelierApi {
     required DateTime startsAtUtc,
     String? clientNote,
   }) async {
-    final j = await _post('/api/bookings', {
+    final j = await _post('/api/atelier/bookings', {
       'vendorId': vendorId,
       'serviceId': serviceId,
       'startsAt': startsAtUtc.toUtc().toIso8601String(),
@@ -395,7 +395,7 @@ class AtelierApi {
     String? vendorNote,
     DateTime? suggestedStartsAt,
   }) async {
-    final j = await _post('/api/bookings/$id/decide', {
+    final j = await _post('/api/atelier/bookings/$id/decide', {
       'decision': decision,
       if (vendorNote != null) 'vendorNote': vendorNote,
       if (suggestedStartsAt != null)
@@ -405,13 +405,13 @@ class AtelierApi {
   }
 
   Future<Booking> cancelBooking(String id) async {
-    final j = await _post('/api/bookings/$id/cancel', null);
+    final j = await _post('/api/atelier/bookings/$id/cancel', null);
     return Booking.fromJson(j as Map<String, dynamic>);
   }
 
   // ─── Reviews ──────────────────────────────────────────────
   Future<List<Review>> vendorReviews(String vendorId, {int skip = 0, int take = 20}) async {
-    final j = await _get('/api/vendors/$vendorId/reviews', {
+    final j = await _get('/api/atelier/vendors/$vendorId/reviews', {
       'skip': '$skip',
       'take': '$take',
     });
@@ -421,7 +421,7 @@ class AtelierApi {
   }
 
   Future<List<Review>> myReviews() async {
-    final j = await _get('/api/reviews/mine');
+    final j = await _get('/api/atelier/reviews/mine');
     return (j as List)
         .map((e) => Review.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -432,7 +432,7 @@ class AtelierApi {
     required int rating,
     String? body,
   }) async {
-    final j = await _post('/api/reviews', {
+    final j = await _post('/api/atelier/reviews', {
       'bookingId': bookingId,
       'rating': rating,
       if (body != null) 'body': body,
@@ -446,23 +446,23 @@ class AtelierApi {
     String? body,
   }) async {
     final r = await _send(() async => _client.put(
-          _uri('/api/reviews/$id'),
+          _uri('/api/atelier/reviews/$id'),
           headers: await _headers(jsonBody: true),
           body: jsonEncode({'rating': rating, if (body != null) 'body': body}),
         ));
     return Review.fromJson(r as Map<String, dynamic>);
   }
 
-  Future<void> deleteReview(String id) => _delete('/api/reviews/$id');
+  Future<void> deleteReview(String id) => _delete('/api/atelier/reviews/$id');
 
   Future<VendorRatingSummary> reviewSummary(String vendorId) async {
-    final j = await _get('/api/vendors/$vendorId/reviews/summary');
+    final j = await _get('/api/atelier/vendors/$vendorId/reviews/summary');
     return VendorRatingSummary.fromJson(j as Map<String, dynamic>);
   }
 
   // ─── Calendar feed ────────────────────────────────────────
   Future<CalendarFeed> createCalendarFeed() async {
-    final j = await _post('/api/calendar/feed', const {});
+    final j = await _post('/api/atelier/calendar/feed', const {});
     return CalendarFeed.fromJson(j as Map<String, dynamic>);
   }
 

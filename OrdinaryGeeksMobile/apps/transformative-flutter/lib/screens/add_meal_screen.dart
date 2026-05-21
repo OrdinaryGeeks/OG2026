@@ -487,19 +487,24 @@ class _MealRowCardState extends State<_MealRowCard> {
             ),
             const SizedBox(height: 12),
 
-            // Servings (when linked) or size+unit
+            // Amount (when linked, in item's unit — servings are derived)
+            // or size+unit when not linked.
             if (linkedItem != null) ...[
               Row(
                 children: [
                   Expanded(
                     child: TextFormField(
-                      controller: _servingsCtrl,
+                      controller: _sizeCtrl,
                       decoration: InputDecoration(
-                        labelText: 'Servings',
-                        hintText: '1.0',
+                        labelText: 'Amount (${linkedItem.servingUnit})',
+                        hintText: linkedItem.servingSize
+                            .toStringAsFixed(
+                                linkedItem.servingSize.truncateToDouble() ==
+                                        linkedItem.servingSize
+                                    ? 0
+                                    : 1),
                         border: const OutlineInputBorder(),
-                        suffixText:
-                            '× ${linkedItem.servingSize}${linkedItem.servingUnit}',
+                        suffixText: linkedItem.servingUnit,
                       ),
                       keyboardType: const TextInputType.numberWithOptions(
                           decimal: true),
@@ -507,17 +512,21 @@ class _MealRowCardState extends State<_MealRowCard> {
                   ),
                 ],
               ),
-              if (widget.row.nutrition.calories != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    'Auto-calculated: ${widget.row.nutrition.calories!.round()} kcal',
-                    style: TextStyle(
-                        color: cs.primary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13),
-                  ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  [
+                    '${widget.row.servings.toStringAsFixed(2)} serving${widget.row.servings == 1.0 ? '' : 's'} '
+                        '(${linkedItem.servingSize}${linkedItem.servingUnit} each)',
+                    if (widget.row.nutrition.calories != null)
+                      '${widget.row.nutrition.calories!.round()} kcal',
+                  ].join(' • '),
+                  style: TextStyle(
+                      color: cs.primary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13),
                 ),
+              ),
             ] else ...[
               Row(
                 children: [

@@ -1,0 +1,228 @@
+[
+  { "$schema": "arcadeforge.v1", "kind": "GameManifest", "id": "riff-raisers:manifest", "gameId": "riff-raisers", "version": 1, "name": "Riff Raisers", "tags": ["demo","rhythm","co-op"],
+    "data": { "gameId": "riff-raisers", "displayName": "Riff Raisers", "description": "Pick a track. Hit the notes. Cure the wasteland.",
+      "supportedModes": ["singleplayer","multiplayer-coop"], "hasCampaign": true, "campaignSupportsMultiplayer": true,
+      "minPlayers": 1, "maxPlayers": 4, "iconRef": "icons/riff-raisers.png", "splashRef": "splash/riff-raisers.png",
+      "files": {}, "xExtensions": { "trackList": ["bass-rumble","treble-blast","harmonic-soothe"] } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "StatDefinition", "id": "riff-raisers:stat-hp", "gameId": "riff-raisers", "version": 1, "name": "Hit Points",
+    "data": { "displayName": "Hit Points", "abbreviation": "HP", "min": 0, "max": 999, "default": 100, "regenPerSec": 1, "isResource": false, "uiColor": "#E03E3E" } },
+
+  { "$schema": "arcadeforge.v1", "kind": "StatDefinition", "id": "riff-raisers:stat-mana", "gameId": "riff-raisers", "version": 1, "name": "Resonance",
+    "data": { "displayName": "Resonance", "abbreviation": "RES", "min": 0, "max": 100, "default": 50, "regenPerSec": 4, "isResource": true, "uiColor": "#3E8EE0" } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ArmorType", "id": "riff-raisers:armor-infected-flesh", "gameId": "riff-raisers", "version": 1, "name": "Infected Flesh",
+    "data": { "displayName": "Infected Flesh", "description": "Sonic damage breaks the disease's hold; this is the 'armor' worn by zombies." } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ArmorType", "id": "riff-raisers:armor-denim", "gameId": "riff-raisers", "version": 1, "name": "Vintage Denim",
+    "data": { "displayName": "Vintage Denim", "description": "Worn by survivors. Dampens feedback." } },
+
+  { "$schema": "arcadeforge.v1", "kind": "DamageType", "id": "riff-raisers:dmg-sonic", "gameId": "riff-raisers", "version": 1, "name": "Sonic",
+    "data": { "displayName": "Sonic", "uiColor": "#FFC847", "vfxKey": "vfx_sonic_wave",
+      "matrix": { "riff-raisers:armor-infected-flesh": 2.0, "riff-raisers:armor-denim": 0.25 } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "LevelCurve", "id": "riff-raisers:curve-default", "gameId": "riff-raisers", "version": 1, "name": "Default XP Curve",
+    "data": { "maxLevel": 20, "keyframes": [
+      { "time": 1, "value": 0, "inTangent": 0, "outTangent": 250 },
+      { "time": 10, "value": 12500, "inTangent": 500, "outTangent": 500 },
+      { "time": 20, "value": 50000, "inTangent": 750, "outTangent": 0 } ] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ScalingRubric", "id": "riff-raisers:scaling-default", "gameId": "riff-raisers", "version": 1, "name": "Default Scaling",
+    "data": { "combineMode": "multiply",
+      "byGameTime":    { "keyframes": [{ "time": 0, "value": 1.0 }, { "time": 600, "value": 1.5 }] },
+      "byPlayerLevel": { "keyframes": [{ "time": 1, "value": 1.0 }, { "time": 20,  "value": 2.0 }] },
+      "byZoneLevel":   { "keyframes": [{ "time": 1, "value": 1.0 }, { "time": 5,   "value": 1.8 }] },
+      "appliesTo": { "enemyHp": true, "enemyDamage": true, "lootDropRate": false, "lootTier": true } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "RandomRangeDefinition", "id": "riff-raisers:range-zombie-hp", "gameId": "riff-raisers", "version": 1, "name": "Zombie HP Range",
+    "data": { "statId": "riff-raisers:stat-hp", "min": 40, "max": 90, "distribution": "gaussian", "gaussianSigma": 8 } },
+
+  { "$schema": "arcadeforge.v1", "kind": "DescriptionTemplate", "id": "riff-raisers:desc-zombie-name", "gameId": "riff-raisers", "version": 1, "name": "Zombie Name Generator",
+    "data": { "template": "The {adj} {role}",
+      "buckets": { "adj": ["Wailing","Strumming","Distorted","Encored"], "role": ["Roadie","Crowdgoer","Bouncer","Stagehand"] },
+      "weights": { "adj": [1.0, 1.5, 0.5, 0.25], "role": [1.0, 2.0, 0.5, 0.5] } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "BonusDefinition", "id": "riff-raisers:bonus-groove-streak", "gameId": "riff-raisers", "version": 1, "name": "Groove Streak",
+    "data": { "displayName": "Groove Streak", "description": "Five clean note-hits in a row. +15% move speed and +1 Resonance/sec for 10s.",
+      "duration": 10, "stacking": "replace",
+      "effects": [
+        { "kind": "speedBonus", "amount": 0.15, "isPercent": true },
+        { "kind": "statBonus", "statId": "riff-raisers:stat-mana", "amount": 1, "isPercent": false } ] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "SkillDefinition", "id": "riff-raisers:skill-power-chord", "gameId": "riff-raisers", "version": 1, "name": "Power Chord",
+    "data": { "displayName": "Power Chord", "description": "A directional sonic wave. Wakes Shufflers in a line in front of you.",
+      "cost": { "statId": "riff-raisers:stat-mana", "amount": 10 }, "cooldown": 0.5, "range": 12, "castTime": 0.2, "animationKey": "riff_strum",
+      "damage": { "amount": 25, "damageTypeId": "riff-raisers:dmg-sonic", "shape": "linear", "shapeParams": { "length": 12, "width": 2 } },
+      "tags": ["bass","directional"], "xExtensions": { "track": "bass-rumble", "rhythmPattern": "1-1-2-1" } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "SkillDefinition", "id": "riff-raisers:skill-arpeggio-burst", "gameId": "riff-raisers", "version": 1, "name": "Arpeggio Burst",
+    "data": { "displayName": "Arpeggio Burst", "description": "A spherical pulse. Wakes Thrashers in a radius around you.",
+      "cost": { "statId": "riff-raisers:stat-mana", "amount": 25 }, "cooldown": 4, "range": 0, "castTime": 0.5, "animationKey": "riff_arp",
+      "damage": { "amount": 40, "damageTypeId": "riff-raisers:dmg-sonic", "shape": "area", "shapeParams": { "radius": 5, "falloffCurve": "linear" } },
+      "prerequisites": ["riff-raisers:skill-power-chord"], "tags": ["treble","aoe"],
+      "xExtensions": { "track": "treble-blast", "rhythmPattern": "3-3-3-3-1" } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "SkillDefinition", "id": "riff-raisers:skill-feedback-shield", "gameId": "riff-raisers", "version": 1, "name": "Feedback Shield",
+    "data": { "displayName": "Feedback Shield", "description": "A standing wall of feedback that absorbs zombie lunges.",
+      "cost": { "statId": "riff-raisers:stat-mana", "amount": 20 }, "cooldown": 8, "range": 0, "castTime": 0.3, "animationKey": "riff_hold",
+      "shielding": { "shape": "area", "radius": 4, "absorbAmount": 60, "duration": 5 },
+      "percentModifiers": { "incomingDamageReduction": 0.5, "durationSec": 5 },
+      "prerequisites": ["riff-raisers:skill-power-chord"], "tags": ["defensive"],
+      "xExtensions": { "track": "harmonic-soothe", "rhythmPattern": "hold-4" } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ClassDefinition", "id": "riff-raisers:class-riffmancer", "gameId": "riff-raisers", "version": 1, "name": "Riffmancer",
+    "data": { "displayName": "Riffmancer", "description": "Wasteland axe-hero. Reads rhythm prompts; converts them into cures.",
+      "baseStats": { "riff-raisers:stat-hp": 100, "riff-raisers:stat-mana": 50 },
+      "perLevelDelta": { "riff-raisers:stat-hp": 10, "riff-raisers:stat-mana": 5 },
+      "grantedSkills": [
+        { "skillId": "riff-raisers:skill-power-chord", "atLevel": 1 },
+        { "skillId": "riff-raisers:skill-arpeggio-burst", "atLevel": 3 },
+        { "skillId": "riff-raisers:skill-feedback-shield", "atLevel": 5 } ] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ItemDefinition", "id": "riff-raisers:item-guitar-shredder", "gameId": "riff-raisers", "version": 1, "name": "Shredder",
+    "data": { "displayName": "The Shredder", "description": "Battered six-string. Your starter axe.", "category": "weapon",
+      "stackable": false, "maxStack": 1, "rarity": "common", "value": 50,
+      "statBonuses": { "riff-raisers:stat-mana": 5 } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ItemDefinition", "id": "riff-raisers:item-amp-pack", "gameId": "riff-raisers", "version": 1, "name": "Amp Pack",
+    "data": { "displayName": "Amp Pack", "description": "Restores 30 Resonance on use.", "category": "consumable",
+      "stackable": true, "maxStack": 10, "rarity": "common", "value": 15,
+      "useEffect": { "kind": "heal", "config": { "statId": "riff-raisers:stat-mana", "amount": 30 } } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ItemDefinition", "id": "riff-raisers:item-denim-jacket", "gameId": "riff-raisers", "version": 1, "name": "Vintage Denim Jacket",
+    "data": { "displayName": "Vintage Denim Jacket", "description": "Cuts off-tone feedback. +20 HP, denim armor.",
+      "category": "armor", "armorTypeId": "riff-raisers:armor-denim",
+      "stackable": false, "maxStack": 1, "rarity": "uncommon", "value": 80,
+      "statBonuses": { "riff-raisers:stat-hp": 20 } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ItemDefinition", "id": "riff-raisers:item-pick-of-purity", "gameId": "riff-raisers", "version": 1, "name": "Pick of Purity",
+    "data": { "displayName": "Pick of Purity", "description": "Quest reward. Strums clean even through static.",
+      "category": "questItem", "stackable": false, "maxStack": 1, "rarity": "rare", "value": 0 } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ItemDefinition", "id": "riff-raisers:item-echo-charm", "gameId": "riff-raisers", "version": 1, "name": "Echo Charm",
+    "data": { "displayName": "Echo Charm", "description": "A pendant of crushed delay pedals. Cosmetic.",
+      "category": "misc", "stackable": false, "maxStack": 1, "rarity": "common", "value": 5 } },
+
+  { "$schema": "arcadeforge.v1", "kind": "LootTable", "id": "riff-raisers:loot-zombie-drop", "gameId": "riff-raisers", "version": 1, "name": "Cured Zombie Drops",
+    "data": { "rolls": { "min": 1, "max": 2 },
+      "entries": [
+        { "weight": 1.0, "itemRef": "riff-raisers:item-amp-pack", "minQty": 1, "maxQty": 1 },
+        { "weight": 0.25, "itemRef": "riff-raisers:item-denim-jacket", "minQty": 1, "maxQty": 1 },
+        { "weight": 0.10, "itemRef": "riff-raisers:item-pick-of-purity", "minQty": 1, "maxQty": 1,
+          "conditions": ["questActive:riff-raisers:quest-revive-the-band"] } ] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "EntityDefinition", "id": "riff-raisers:entity-shuffler", "gameId": "riff-raisers", "version": 1, "name": "Shuffler",
+    "data": { "displayName": "Shuffler", "faction": "hostile",
+      "behaviorTree": ["Patrol","Aggressive"],
+      "behaviorConfig": { "Patrol": { "radius": 4, "waitSec": 1.5 }, "Aggressive": { "detectRange": 8, "speed": 2.0 } },
+      "lootTableId": "riff-raisers:loot-zombie-drop",
+      "tags": ["zombie","bass-responsive"],
+      "xExtensions": { "wakeWith": "bass-rumble", "armorTypeId": "riff-raisers:armor-infected-flesh", "hpRangeId": "riff-raisers:range-zombie-hp" } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "EntityDefinition", "id": "riff-raisers:entity-thrasher", "gameId": "riff-raisers", "version": 1, "name": "Thrasher",
+    "data": { "displayName": "Thrasher", "faction": "hostile",
+      "behaviorTree": ["Aggressive"],
+      "behaviorConfig": { "Aggressive": { "detectRange": 12, "speed": 4.0, "lungeRange": 3 } },
+      "lootTableId": "riff-raisers:loot-zombie-drop",
+      "tags": ["zombie","treble-responsive"],
+      "xExtensions": { "wakeWith": "treble-blast", "armorTypeId": "riff-raisers:armor-infected-flesh", "hpRangeId": "riff-raisers:range-zombie-hp" } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "EntityDefinition", "id": "riff-raisers:entity-roadie", "gameId": "riff-raisers", "version": 1, "name": "Roadie",
+    "data": { "displayName": "Roadie", "faction": "friendly",
+      "behaviorTree": ["Dialogue"], "behaviorConfig": { "Dialogue": { "approachRadius": 2.5 } },
+      "lootTableId": null, "dialogueTreeId": "riff-raisers:dialogue-roadie-intro",
+      "tags": ["npc","quest-giver"] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "BuildingDefinition", "id": "riff-raisers:building-amp-stack", "gameId": "riff-raisers", "version": 1, "name": "Amp Stack",
+    "data": { "displayName": "Amp Stack", "footprint": { "width": 2, "depth": 2, "height": 3 },
+      "interactables": [ { "id": "amp-power-switch", "x": 0, "y": 0.5, "z": 0.9, "kind": "trigger", "triggerEventName": "ampPoweredOn" } ] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "MapDefinition", "id": "riff-raisers:map-dead-mall", "gameId": "riff-raisers", "version": 1, "name": "Dead Mall", "tags": ["dungeon","chapter-1"],
+    "data": { "kind": "dungeon", "width": 4, "height": 4, "parentMapId": null, "tileSet": "wasteland-mall",
+      "tiles": [
+        {"t":"floor"},{"t":"floor"},{"t":"floor"},{"t":"wall"},
+        {"t":"floor"},{"t":"floor"},{"t":"floor"},{"t":"floor"},
+        {"t":"floor"},{"t":"floor"},{"t":"floor"},{"t":"floor"},
+        {"t":"wall"},{"t":"floor"},{"t":"floor"},{"t":"stairsUp"} ],
+      "pois": [
+        { "id": "spawn-roadie", "x": 0.5, "y": 0.5, "icon": "poi-npc", "label": "Roadie", "tags": ["spawn:riff-raisers:entity-roadie"] },
+        { "id": "spawn-shuf-1", "x": 1.5, "y": 1.5, "icon": "poi-enemy", "label": "Shuffler", "tags": ["spawn:riff-raisers:entity-shuffler"] },
+        { "id": "spawn-shuf-2", "x": 0.5, "y": 2.5, "icon": "poi-enemy", "label": "Shuffler", "tags": ["spawn:riff-raisers:entity-shuffler"] },
+        { "id": "spawn-thrash", "x": 3.5, "y": 1.5, "icon": "poi-enemy", "label": "Thrasher", "tags": ["spawn:riff-raisers:entity-thrasher"] },
+        { "id": "stage-center", "x": 2.0, "y": 2.0, "icon": "poi-stage", "label": "Center Stage",
+          "triggerEventName": "enterStage", "triggerRadius": 1.5, "tags": ["quest:riff-raisers:quest-revive-the-band"] } ],
+      "ambient": { "musicKey": "dead_mall_ambient", "lightTint": "#7A5C2E", "weather": "dust" } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "PointOfInterest", "id": "riff-raisers:poi-stage-fast-travel", "gameId": "riff-raisers", "version": 1, "name": "Center Stage (Fast Travel)",
+    "data": { "worldPos": { "x": 2.0, "y": 2.0, "z": 0 }, "mapIcon": "poi-stage", "label": "Center Stage",
+      "triggerEventName": "fastTravelStage", "triggerRadius": 1.0, "tags": ["fast-travel","map:riff-raisers:map-dead-mall"] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "PlacementDefinition", "id": "riff-raisers:placement-dead-mall", "gameId": "riff-raisers", "version": 1, "name": "Dead Mall Placements",
+    "data": { "mapId": "riff-raisers:map-dead-mall",
+      "placements": [ { "buildingId": "riff-raisers:building-amp-stack", "x": 2.0, "y": 0.0, "z": 2.0, "rotationDeg": 0, "scale": 1.0, "tags": ["stage-prop"] } ] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "DialogueTree", "id": "riff-raisers:dialogue-roadie-intro", "gameId": "riff-raisers", "version": 1, "name": "Roadie Intro",
+    "data": { "rootNodeId": "n1",
+      "nodes": [
+        { "id": "n1", "speakerId": "riff-raisers:entity-roadie",
+          "text": "The band went zombie. The crowd too. Grab the axe — play the right tracks and we get our friends back.",
+          "choices": [
+            { "text": "I'm in. Hand me the Shredder.", "nextNodeId": "n2",
+              "sideEffectEvent": "questAccepted", "sideEffectPayload": { "questId": "riff-raisers:quest-revive-the-band" } },
+            { "text": "Not today.", "nextNodeId": null } ] },
+        { "id": "n2", "speakerId": "riff-raisers:entity-roadie",
+          "text": "Bass for the Shufflers, treble for the Thrashers. Don't mix 'em up.",
+          "choices": [ { "text": "Got it.", "nextNodeId": null } ] } ] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "QuestDefinition", "id": "riff-raisers:quest-revive-the-band", "gameId": "riff-raisers", "version": 1, "name": "Revive the Band",
+    "data": { "name": "Revive the Band", "description": "Cure the band members at the Dead Mall stage.",
+      "steps": [
+        { "id": "step1", "type": "talkTo", "targetId": "riff-raisers:entity-roadie", "count": 1, "description": "Talk to the Roadie.", "nextStepIds": ["step2"] },
+        { "id": "step2", "type": "kill", "targetId": "riff-raisers:entity-shuffler", "count": 2, "description": "Wake 2 Shufflers.", "nextStepIds": ["step3"] },
+        { "id": "step3", "type": "kill", "targetId": "riff-raisers:entity-thrasher", "count": 1, "description": "Wake 1 Thrasher.", "nextStepIds": ["step4"] },
+        { "id": "step4", "type": "reach", "targetId": "stage-center", "count": 1, "description": "Take the stage.", "nextStepIds": [] } ],
+      "rewardLootTableId": "riff-raisers:loot-zombie-drop",
+      "rewardXp": 500,
+      "rewardBonusIds": ["riff-raisers:bonus-groove-streak"], "isRepeatable": false, "tags": ["chapter-1","main"] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "ChallengeDefinition", "id": "riff-raisers:challenge-cure-100-zombies", "gameId": null, "version": 1, "name": "Cure 100",
+    "data": { "scope": ["riff-raisers"], "description": "Cure 100 zombies across any run.",
+      "steps": [ { "id": "s1", "type": "eventCount", "eventKey": "zombieCured", "count": 100, "description": "Cure 100 zombies.",
+        "predicate": { "anyTrackOk": true } } ],
+      "rewardBonusIds": ["riff-raisers:bonus-groove-streak"], "rewardXp": 1000, "expiresAt": null } },
+
+  { "$schema": "arcadeforge.v1", "kind": "CampaignDefinition", "id": "riff-raisers:campaign-the-encore", "gameId": "riff-raisers", "version": 1, "name": "The Encore",
+    "data": { "name": "The Encore", "description": "Restore harmony to one wasteland mall, one cure at a time.",
+      "chapters": [
+        { "id": "chap1", "title": "Curtain Up",
+          "narrativeText": "Static crackles from the dead mall PA. The infected sway in dim light. Time to play.",
+          "triggerCondition": { "kind": "mapEntered", "value": "riff-raisers:map-dead-mall" },
+          "mapId": "riff-raisers:map-dead-mall", "scalingRubricId": "riff-raisers:scaling-default", "perPlayerInCoop": true } ] } },
+
+  { "$schema": "arcadeforge.v1", "kind": "HudDefinition", "id": "riff-raisers:hud-main", "gameId": "riff-raisers", "version": 1, "name": "Main HUD",
+    "data": { "canvasResolution": { "width": 1920, "height": 1080 },
+      "widgets": [
+        { "widgetKind": "Health", "anchor": "topLeft", "offset": { "x": 20, "y": 20 }, "size": { "width": 300, "height": 32 }, "configJson": { "statId": "riff-raisers:stat-hp" } },
+        { "widgetKind": "Resource", "anchor": "topLeft", "offset": { "x": 20, "y": 60 }, "size": { "width": 300, "height": 24 }, "configJson": { "statId": "riff-raisers:stat-mana" } },
+        { "widgetKind": "Hotbar", "anchor": "bottomCenter", "offset": { "x": 0, "y": 40 }, "size": { "width": 600, "height": 64 }, "configJson": { "slots": 4 } },
+        { "widgetKind": "QuestLog", "anchor": "topRight", "offset": { "x": -20, "y": 20 }, "size": { "width": 320, "height": 200 },
+          "visibilityCondition": "hasQuest:riff-raisers:quest-revive-the-band" },
+        { "widgetKind": "Minimap", "anchor": "bottomRight", "offset": { "x": -20, "y": -20 }, "size": { "width": 240, "height": 240 } } ],
+      "xExtensions": { "rhythmTrack": { "anchor": "bottomCenter", "offset": { "x": 0, "y": 140 }, "size": { "width": 800, "height": 120 },
+        "config": { "lanes": 4, "noteSpeed": 800 } } } } },
+
+  { "$schema": "arcadeforge.v1", "kind": "InputProfile", "id": "riff-raisers:input-keyboard", "gameId": "riff-raisers", "version": 1, "name": "Keyboard + Mouse Default",
+    "data": { "deviceKind": "keyboardMouse", "actionMap": "Player",
+      "bindings": [
+        { "action": "Move", "path": "", "groups": "Keyboard&Mouse", "isComposite": true, "compositeName": "2DVector",
+          "compositeParts": [
+            { "name": "up", "path": "<Keyboard>/w" }, { "name": "down", "path": "<Keyboard>/s" },
+            { "name": "left", "path": "<Keyboard>/a" }, { "name": "right", "path": "<Keyboard>/d" } ] },
+        { "action": "AttackPrimary", "path": "<Mouse>/leftButton", "groups": "Keyboard&Mouse" },
+        { "action": "Skill1", "path": "<Keyboard>/1", "groups": "Keyboard&Mouse" },
+        { "action": "Skill2", "path": "<Keyboard>/2", "groups": "Keyboard&Mouse" },
+        { "action": "Skill3", "path": "<Keyboard>/3", "groups": "Keyboard&Mouse" },
+        { "action": "Interact", "path": "<Keyboard>/e", "groups": "Keyboard&Mouse" },
+        { "action": "OpenMap", "path": "<Keyboard>/m", "groups": "Keyboard&Mouse" },
+        { "action": "Sprint", "path": "<Keyboard>/leftShift", "groups": "Keyboard&Mouse" } ] } }
+]
