@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Simple flame-ish glyph in TLife orange. Replace with a real asset later. -->
+    <path
+        android:fillColor="#FF7A1A"
+        android:pathData="M54,22 C40,40 40,52 50,60 C42,62 40,70 46,78 C50,84 58,86 64,82 C70,78 72,70 66,62 C76,60 80,48 70,38 C66,34 62,30 58,26 C57,24 56,23 54,22 Z" />
+</vector>

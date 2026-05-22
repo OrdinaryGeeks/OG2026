@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import '../models/exercise_entry.dart';
 import '../providers/app_provider.dart';
+import '../services/api_service.dart';
 import 'exercise_history_screen.dart';
 import 'outdoor_run_screen.dart';
 
@@ -14,9 +15,19 @@ const _bodyParts = [
 ];
 
 class AddExerciseScreen extends StatefulWidget {
-  const AddExerciseScreen({super.key, this.existing, this.sessionId});
+  const AddExerciseScreen({
+    super.key,
+    this.existing,
+    this.sessionId,
+    this.liveWorkoutSessionId,
+  });
   final ExerciseEntry? existing;
   final String? sessionId;
+
+  /// When non-null, the workout has live watch tracking active. Typing an
+  /// exercise name opens a per-exercise calorie segment server-side so Save
+  /// can auto-fill the [caloriesBurned] field from the watch's stream.
+  final String? liveWorkoutSessionId;
 
   @override
   State<AddExerciseScreen> createState() => _AddExerciseScreenState();
@@ -43,6 +54,13 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
   ExerciseEntry? _lastEntry;
   bool _bodyPartsEdited = false; // user has manually toggled chips
   Timer? _nameDebounce;
+
+  // Live (watch) segment for this exercise — opened lazily once the name is
+  // non-empty so the per-exercise calorie window starts from "user is about
+  // to do this exercise" rather than "user opened the form". Stays null when
+  // there's no live workout in progress.
+  String? _liveSegmentId;
+  bool _segmentClosing = false;
 
   @override
   void initState() {
@@ -90,7 +108,26 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
         return;
       }
       _lookupNameAsync(n, excludeId: widget.existing?.id);
+      _ensureLiveSegment(n);
     });
+  }
+
+  /// Opens a per-exercise live segment the first time a non-empty name is
+  /// entered (and only when a live workout is active and we're creating a new
+  /// entry, not editing an existing one). Subsequent name edits don't reopen
+  /// the segment — calorie attribution stays tied to the first name used.
+  Future<void> _ensureLiveSegment(String name) async {
+    if (_liveSegmentId != null) return;
+    if (widget.existing != null) return;
+    final sid = widget.liveWorkoutSessionId;
+    if (sid == null || sid.isEmpty) return;
+
+    final res = await ApiService.instance.startExerciseSegment(
+      sessionId: sid,
+      exerciseName: name,
+    );
+    if (!mounted || !res.success || res.data == null) return;
+    setState(() => _liveSegmentId = res.data!.id);
   }
 
   Future<void> _lookupNameAsync(String name, {String? excludeId}) async {
@@ -460,6 +497,35 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
             .toList()
         : <SetEntry>[];
 
+    // If the watch is tracking this exercise as a live segment, close it and
+    // use the server-computed calories / HR (delta of cumulative session
+    // values between segment start and end) instead of any manual entry.
+    int? caloriesFromWatch;
+    int? avgHrFromWatch;
+    int? maxHrFromWatch;
+    final segId = _liveSegmentId;
+    final liveSid = widget.liveWorkoutSessionId;
+    if (segId != null && liveSid != null) {
+      setState(() => _segmentClosing = true);
+      try {
+        final res = await ApiService.instance.endExerciseSegment(
+          sessionId: liveSid,
+          segmentId: segId,
+        );
+        if (res.success && res.data != null) {
+          caloriesFromWatch = res.data!.caloriesBurned;
+          avgHrFromWatch = res.data!.avgHeartRate;
+          maxHrFromWatch = res.data!.maxHeartRate;
+        }
+      } finally {
+        if (mounted) setState(() => _segmentClosing = false);
+      }
+    }
+
+    final manualCal = _caloriesBurned.text.isNotEmpty
+        ? int.tryParse(_caloriesBurned.text)
+        : null;
+
     final entry = ExerciseEntry(
       id: widget.existing?.id ?? const Uuid().v4(),
       sessionId: sid,
@@ -477,9 +543,10 @@ class _AddExerciseScreenState extends State<AddExerciseScreen> {
       distance: _distance.text.isNotEmpty
           ? double.tryParse(_distance.text)
           : null,
-      caloriesBurned: _caloriesBurned.text.isNotEmpty
-          ? int.tryParse(_caloriesBurned.text)
-          : null,
+      caloriesBurned: caloriesFromWatch ?? manualCal,
+      avgHeartRate: avgHrFromWatch,
+      maxHeartRate: maxHrFromWatch,
+      fromHealthSync: caloriesFromWatch != null,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
     );
 

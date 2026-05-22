@@ -6,6 +6,7 @@ import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart' as og;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/food_item.dart';
+import '../models/live_workout_session.dart';
 import '../models/meal_plan.dart';
 import '../models/nutrition_facts.dart';
 
@@ -598,6 +599,134 @@ class ApiService extends ChangeNotifier {
           .timeout(const Duration(seconds: 30));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
         return ApiResult.ok(null, resp.statusCode);
+      }
+      return ApiResult.fail(_extractError(resp), resp.statusCode);
+    } catch (e) {
+      return ApiResult.fail(e.toString(), 0);
+    }
+  }
+
+  // ── Live workouts (Galaxy Watch stream) ─────────────────────────────────
+
+  /// Returns the in-progress live-workout session for the signed-in user,
+  /// or null if none. 404 from the server maps to a successful null result —
+  /// "no active session" is the common case while the user isn't exercising.
+  Future<ApiResult<LiveWorkoutSession?>> getActiveLiveWorkout() async {
+    if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
+    try {
+      final resp = await http
+          .get(_u('/api/tlife/live-workouts/active'), headers: _headers())
+          .timeout(const Duration(seconds: 10));
+      if (resp.statusCode == 404) return const ApiResult.ok(null, 404);
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        return ApiResult.ok(LiveWorkoutSession.fromJson(j), resp.statusCode);
+      }
+      return ApiResult.fail(_extractError(resp), resp.statusCode);
+    } catch (e) {
+      return ApiResult.fail(e.toString(), 0);
+    }
+  }
+
+  /// Creates a server-side [LiveWorkoutSession] for the signed-in user.
+  /// Returns the session including its id; the caller hands that id to the
+  /// watch so its sample posts target the right row.
+  Future<ApiResult<LiveWorkoutSession>> startLiveWorkout({
+    required String workoutName,
+    required String workoutType,
+  }) async {
+    if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
+    try {
+      final resp = await http
+          .post(_u('/api/tlife/live-workouts'),
+              headers: _headers(jsonBody: true),
+              body: jsonEncode({
+                'exerciseName': workoutName,
+                'workoutType': workoutType,
+              }))
+          .timeout(const Duration(seconds: 15));
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        return ApiResult.ok(LiveWorkoutSession.fromJson(j), resp.statusCode);
+      }
+      return ApiResult.fail(_extractError(resp), resp.statusCode);
+    } catch (e) {
+      return ApiResult.fail(e.toString(), 0);
+    }
+  }
+
+  /// Ends the live workout. Watch handles its own end call via WorkManager;
+  /// the phone calls this to close the session immediately so the UI updates
+  /// without waiting for the watch's network round-trip.
+  Future<ApiResult<LiveWorkoutSession>> endLiveWorkout({
+    required String sessionId,
+    required int caloriesSinceStart,
+    double? durationSeconds,
+  }) async {
+    if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
+    try {
+      final resp = await http
+          .post(_u('/api/tlife/live-workouts/$sessionId/end'),
+              headers: _headers(jsonBody: true),
+              body: jsonEncode({
+                'caloriesSinceStart': caloriesSinceStart,
+                'endedAt': DateTime.now().toUtc().toIso8601String(),
+                'durationSeconds': ?durationSeconds,
+              }))
+          .timeout(const Duration(seconds: 15));
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        return ApiResult.ok(LiveWorkoutSession.fromJson(j), resp.statusCode);
+      }
+      return ApiResult.fail(_extractError(resp), resp.statusCode);
+    } catch (e) {
+      return ApiResult.fail(e.toString(), 0);
+    }
+  }
+
+  /// Opens a per-exercise segment inside the active live workout.
+  /// The server snapshots the session's cumulative calories at this moment;
+  /// the matching [endExerciseSegment] call returns calories burned as the
+  /// delta, which the caller plugs into the new [ExerciseEntry].
+  Future<ApiResult<LiveExerciseSegment>> startExerciseSegment({
+    required String sessionId,
+    required String exerciseName,
+  }) async {
+    if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
+    try {
+      final resp = await http
+          .post(_u('/api/tlife/live-workouts/$sessionId/segments'),
+              headers: _headers(jsonBody: true),
+              body: jsonEncode({'exerciseName': exerciseName}))
+          .timeout(const Duration(seconds: 15));
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        return ApiResult.ok(
+            LiveExerciseSegment.fromJson(j), resp.statusCode);
+      }
+      return ApiResult.fail(_extractError(resp), resp.statusCode);
+    } catch (e) {
+      return ApiResult.fail(e.toString(), 0);
+    }
+  }
+
+  /// Closes a segment. The returned segment has [caloriesBurned] populated.
+  Future<ApiResult<LiveExerciseSegment>> endExerciseSegment({
+    required String sessionId,
+    required String segmentId,
+  }) async {
+    if (!isLoggedIn) return const ApiResult.fail('Not signed in.', 401);
+    try {
+      final resp = await http
+          .post(
+              _u('/api/tlife/live-workouts/$sessionId/segments/$segmentId/end'),
+              headers: _headers(jsonBody: true),
+              body: '{}')
+          .timeout(const Duration(seconds: 15));
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        final j = jsonDecode(resp.body) as Map<String, dynamic>;
+        return ApiResult.ok(
+            LiveExerciseSegment.fromJson(j), resp.statusCode);
       }
       return ApiResult.fail(_extractError(resp), resp.statusCode);
     } catch (e) {

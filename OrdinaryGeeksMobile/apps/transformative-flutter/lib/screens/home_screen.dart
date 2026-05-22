@@ -15,6 +15,8 @@ import 'food_library_screen.dart';
 import 'grocery_lists_screen.dart';
 import 'groups_screen.dart';
 import 'health_sync_screen.dart';
+import 'live_workout_banner.dart';
+import '../services/watch_pairing_service.dart';
 import 'meal_plans_screen.dart';
 import 'mind_screen.dart';
 import 'steeple_screen.dart';
@@ -22,6 +24,27 @@ import 'nutrition_facts_form.dart';
 import 'past_workouts_screen.dart';
 import 'stats_screen.dart';
 import 'workout_session_screen.dart';
+
+Future<void> _pairGalaxyWatch(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.showSnackBar(
+    const SnackBar(content: Text('Sending credentials to watch…')),
+  );
+  try {
+    final ack = await WatchPairingService.instance.pairPairedWatches();
+    if (!context.mounted) return;
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      content: Text(ack == 0
+          ? 'No paired watch found. Make sure it is on and in range.'
+          : 'Paired with $ack watch${ack == 1 ? '' : 'es'}.'),
+    ));
+  } on PairingException catch (e) {
+    if (!context.mounted) return;
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+  }
+}
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -75,6 +98,9 @@ class HomeScreen extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                             builder: (_) => const HealthSyncScreen()));
+                    break;
+                  case 'pair_watch':
+                    _pairGalaxyWatch(context);
                     break;
                   case 'cloud':
                     Navigator.push(
@@ -203,6 +229,15 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 PopupMenuItem(
+                  value: 'pair_watch',
+                  child: ListTile(
+                    leading: Icon(Icons.bluetooth),
+                    title: Text('Pair Galaxy Watch'),
+                    contentPadding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                PopupMenuItem(
                   value: 'food_lib',
                   child: ListTile(
                     leading: Icon(Icons.menu_book_rounded),
@@ -226,6 +261,7 @@ class HomeScreen extends StatelessWidget {
         ),
         body: Column(
           children: [
+            const LiveWorkoutBanner(),
             _DateBar(provider: provider),
             const Divider(height: 1),
             Expanded(

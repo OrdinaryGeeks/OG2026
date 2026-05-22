@@ -44,3 +44,9 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Wearable Data Layer — used by the platform channel in MainActivity.kt
+    // to push the TLife pairing payload to the paired Galaxy Watch.
+    implementation("com.google.android.gms:play-services-wearable:18.2.0")
+}

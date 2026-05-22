@@ -418,6 +418,121 @@ dotnet run --project tools/OrdinaryGeeks.DbMigrator -- import-atelier-users --dr
 dotnet run --project tools/OrdinaryGeeks.DbMigrator -- import-atelier-users
 ```
 
+## Migrations: gotchas and recovery
+
+Each section has its **own history table** — not the default `__EFMigrationsHistory`. Look at `Startup/<Section>ServiceCollectionExtensions.cs` for the name:
+
+| Section | History table |
+|---|---|
+| Shared (Identity) | `__EFMigrationsHistory_Shared` |
+| Arcade | `__EFMigrationsHistory_Arcade` |
+| Atelier | `__EFMigrationsHistory_Atelier` |
+| TLife | `__EFMigrationsHistory_TLife` |
+| PriceProof | `__EFMigrationsHistory_PriceProof` |
+| CanvasVoices | `__EFMigrationsHistory_CanvasVoices` |
+| Transform | `__EFMigrationsHistory_Transform` |
+| Wardrobe | `__EFMigrationsHistory_Wardrobe` |
+
+**Always pass `--context` to `dotnet ef`** so it touches the right history table. Targeting the wrong context will produce wrong-looking pending lists and corrupt the wrong history table.
+
+### Diagnostic queries
+
+Before doing anything destructive, run these two against your DB to see what each side believes is applied vs. what physically exists:
+
+```sql
+-- What EF thinks is applied (substitute the right section name).
+SELECT * FROM [__EFMigrationsHistory_TLife] ORDER BY [MigrationId];
+
+-- What's actually in the schema.
+SELECT name FROM sys.tables WHERE schema_id = SCHEMA_ID('tlife') ORDER BY name;
+```
+
+### "There is already an object named 'X' in the database."
+
+The migration is trying to CREATE something that already exists. The history table doesn't have a row for that migration even though the DB does. Backfill the history row instead of recreating the object:
+
+```sql
+-- Repeat one per migration whose effects are already in the DB.
+INSERT INTO [__EFMigrationsHistory_TLife] ([MigrationId], [ProductVersion])
+SELECT N'<MigrationId>', N'9.0.0'
+WHERE NOT EXISTS (
+    SELECT 1 FROM [__EFMigrationsHistory_TLife]
+    WHERE [MigrationId] = N'<MigrationId>'
+);
+```
+
+### "Cannot find the object 'schema.Table' because it does not exist…"
+
+The migration you're running expects an earlier migration's effects to already be present, but that earlier migration was never actually applied — usually because a previous backfill marked it applied when it wasn't. The fix is the inverse: delete the bogus history row so EF re-runs the prior migration too.
+
+```sql
+DELETE FROM [__EFMigrationsHistory_TLife]
+WHERE [MigrationId] = N'<MigrationId-that-never-ran>';
+```
+
+Then re-run `database update`; EF will execute the missing migration and the dependent one in order.
+
+**Rule of thumb:** a history row should exist if and only if the migration's effects are physically in the database. Mismatch is what causes both failure modes above.
+
+### "The migration 'XYZ' was not found."
+
+EF discovers migrations via the `[Migration("…")]` attribute, which lives in the `<timestamp>_<Name>.Designer.cs` file — **not** the main `<timestamp>_<Name>.cs` file. A hand-written migration needs all three:
+
+- `<timestamp>_<Name>.cs` — `Up()` / `Down()` body
+- `<timestamp>_<Name>.Designer.cs` — `[DbContext(typeof(<Ctx>))]` + `[Migration("<id>")]` + the model snapshot at this migration's point in time
+- `<Ctx>ModelSnapshot.cs` — updated to reflect the post-migration model
+
+If you forget the Designer file, EF reports "migration not found" even though the .cs is sitting right there. The simplest way to author one is to copy `<Ctx>ModelSnapshot.cs` into a new `<timestamp>_<Name>.Designer.cs`, then in the header:
+- add `using Microsoft.EntityFrameworkCore.Migrations;`
+- add `[Migration("<timestamp>_<Name>")]` below the existing `[DbContext(...)]`
+- change `partial class <Ctx>ModelSnapshot : ModelSnapshot` to `partial class <Name>`
+- change `protected override void BuildModel(ModelBuilder modelBuilder)` to `BuildTargetModel`
+
+After adding migration files by hand, **rebuild the section project** before invoking any `dotnet ef` command — otherwise the EF tools read a stale assembly and the new migration won't show up.
+
+```powershell
+dotnet build src\OrdinaryGeeks.TLife
+dotnet ef migrations list `
+  --project src\OrdinaryGeeks.TLife `
+  --startup-project src\OrdinaryGeeks.Api `
+  --context TLifeDbContext
+```
+
+Anything marked `(Pending)` will be applied on the next `database update`.
+
+### Generating SQL for just one migration
+
+When you want to inspect / hand-run a single migration's SQL in SSMS, give `from → to` (the `from` is **exclusive**, so the output is only the `to` migration's changes):
+
+```powershell
+dotnet ef migrations script `
+  <previous-migration-id> `
+  <new-migration-id> `
+  --project src\OrdinaryGeeks.TLife `
+  --startup-project src\OrdinaryGeeks.Api `
+  --context TLifeDbContext `
+  --output my-migration.sql
+```
+
+`--output` is valid on `migrations script`, **not** on `database update`. Running them together gives the parser error `The output stream for this command is already redirected`.
+
+### Common flags reference
+
+| Flag | What it does |
+|---|---|
+| `--project src\OrdinaryGeeks.<Section>` | Where the migrations + DbContext live |
+| `--startup-project src\OrdinaryGeeks.Api` | Where `Program.cs` configures the DI container EF needs |
+| `--context <Name>DbContext` | Which DbContext (and therefore which history table) to target |
+| `--connection "<cs>"` | Override the appsettings connection string (useful when running against prod from a dev machine) |
+| `--idempotent` | On `migrations script`, wraps each statement in an `IF NOT EXISTS` against the history table |
+
+To pull the connection string from user-secrets in one line:
+
+```powershell
+$cs = (dotnet user-secrets list --project src/OrdinaryGeeks.Api |
+       Select-String 'ConnectionStrings:Default').Line.Split('=',2)[1].Trim()
+```
+
 ## Known follow-ups
 
 1. ~~**Atelier controllers**: only `VendorsController` (list/detail) and `BookingsController` (list/create) are wired. The full suite — Subscriptions, Reviews, VendorSchedule, Availability, Calendar, Devices — was deleted during the custom-auth → Identity migration and needs to be re-implemented against the new `CurrentUserAccessor` + `UserManager<ApplicationUser>` pattern.~~ **Re-scaffolded.** Six controllers now exist under `Controllers/Atelier/`: `SubscriptionsController` (list/create/decide/delete), `ReviewsController` (list/create/update/delete + vendor-rating summary, auto-recomputes `Vendor.Rating`/`ReviewCount`), `VendorScheduleController` (CRUD on weekly rules + time-off, vendor-owner gated), `AvailabilityController` (public read via `AvailabilityService`), `CalendarController` (RFC 5545 `.ics` feeds for client + vendor via `IcsWriter`), `DevicesController` (FCM token register/unregister, idempotent on the unique index). Caveats: not compiled in this session; calendar feeds are JWT-protected — true subscribable URLs need a per-user opaque token entity (listed as new follow-up #6).

@@ -9,8 +9,11 @@ import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/exercise_entry.dart';
+import '../models/live_workout_session.dart';
 import '../models/workout_session.dart';
 import '../providers/app_provider.dart';
+import '../services/api_service.dart';
+import '../services/watch_pairing_service.dart';
 import 'add_exercise_screen.dart';
 import 'exercise_rating_dialog.dart';
 
@@ -23,6 +26,15 @@ class WorkoutSessionScreen extends StatefulWidget {
 }
 
 class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
+  // ── Live (watch) tracking ──────────────────────────────────────────────────
+  // Polls the backend so the UI reflects what the watch is currently streaming
+  // — calories, HR, distance — and learns the session id we hand to
+  // AddExerciseScreen so per-exercise calorie segments can be opened.
+  LiveWorkoutSession? _liveSession;
+  Timer? _livePollTimer;
+  bool _starting = false;
+  bool _stopping = false;
+
   // ── Rest timer ─────────────────────────────────────────────────────────────
   Duration _restTarget = const Duration(seconds: 90);
   Duration _restRemaining = Duration.zero;
@@ -78,10 +90,128 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _pollLive();
+  }
+
+  @override
   void dispose() {
     _restTimer?.cancel();
+    _livePollTimer?.cancel();
     super.dispose();
   }
+
+  // ── Live workout polling / start / stop ────────────────────────────────────
+
+  Future<void> _pollLive() async {
+    final res = await ApiService.instance.getActiveLiveWorkout();
+    if (!mounted) return;
+    setState(() => _liveSession = res.success ? res.data : null);
+    _livePollTimer?.cancel();
+    _livePollTimer = Timer(
+      _liveSession != null
+          ? const Duration(seconds: 4)
+          : const Duration(seconds: 20),
+      _pollLive,
+    );
+  }
+
+  Future<void> _startLiveWorkout() async {
+    if (_starting) return;
+    final type = await _pickWorkoutType();
+    if (type == null || !mounted) return;
+    setState(() => _starting = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final res = await ApiService.instance.startLiveWorkout(
+        workoutName: widget.session.name,
+        workoutType: type,
+      );
+      if (!res.success || res.data == null) {
+        messenger.showSnackBar(SnackBar(
+            content: Text('Could not start: ${res.error ?? 'unknown error'}')));
+        return;
+      }
+      final session = res.data!;
+      try {
+        final ack = await WatchPairingService.instance.startWorkout(
+          sessionId: session.id,
+          workoutName: session.exerciseName,
+          workoutType: session.workoutType,
+        );
+        messenger.showSnackBar(SnackBar(
+          content: Text(ack == 0
+              ? 'Tracking started — no watch in range yet.'
+              : 'Tracking started on $ack watch${ack == 1 ? '' : 'es'}.'),
+        ));
+      } on PairingException catch (e) {
+        messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      }
+      if (mounted) setState(() => _liveSession = session);
+    } finally {
+      if (mounted) setState(() => _starting = false);
+      _pollLive();
+    }
+  }
+
+  Future<void> _stopLiveWorkout() async {
+    final s = _liveSession;
+    if (s == null || _stopping) return;
+    setState(() => _stopping = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      // Stop the watch first so it stops streaming; then close the session
+      // server-side using the last known calorie total.
+      try {
+        await WatchPairingService.instance.stopWorkout();
+      } on PairingException catch (_) {
+        // No paired watch / send failed — proceed with server-side end anyway.
+      }
+      final res = await ApiService.instance.endLiveWorkout(
+        sessionId: s.id,
+        caloriesSinceStart: s.lastCalories,
+        durationSeconds: s.elapsed.inSeconds.toDouble(),
+      );
+      if (!res.success) {
+        messenger.showSnackBar(SnackBar(
+            content: Text('End failed: ${res.error ?? 'unknown error'}')));
+      }
+      if (mounted) setState(() => _liveSession = null);
+    } finally {
+      if (mounted) setState(() => _stopping = false);
+      _pollLive();
+    }
+  }
+
+  Future<String?> _pickWorkoutType() => showDialog<String>(
+        context: context,
+        builder: (ctx) => SimpleDialog(
+          title: const Text('Workout type'),
+          children: [
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, 'strength'),
+              child: const Row(
+                children: [
+                  Icon(Icons.fitness_center),
+                  SizedBox(width: 12),
+                  Text('Strength'),
+                ],
+              ),
+            ),
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, 'cardio'),
+              child: const Row(
+                children: [
+                  Icon(Icons.directions_run),
+                  SizedBox(width: 12),
+                  Text('Cardio'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
 
   // ── Photos ─────────────────────────────────────────────────────────────────
 
@@ -227,6 +357,15 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ),
           body: Column(
             children: [
+              // ── Live (watch) tracking banner ───────────────────────────────
+              _LiveTrackingBanner(
+                session: _liveSession,
+                starting: _starting,
+                stopping: _stopping,
+                onStart: _startLiveWorkout,
+                onStop: _stopLiveWorkout,
+              ),
+
               // ── Rest Timer Banner ──────────────────────────────────────────
               _RestTimerBanner(
                 isActive: _timerActive,
@@ -309,7 +448,10 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => AddExerciseScreen(sessionId: widget.session.id),
+        builder: (_) => AddExerciseScreen(
+          sessionId: widget.session.id,
+          liveWorkoutSessionId: _liveSession?.id,
+        ),
       ),
     );
     if (!context.mounted) return;
@@ -483,6 +625,101 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       await provider.deleteSession(widget.session.id);
       if (context.mounted) Navigator.pop(context);
     }
+  }
+}
+
+// ── Live (watch) tracking banner ─────────────────────────────────────────────
+
+class _LiveTrackingBanner extends StatelessWidget {
+  const _LiveTrackingBanner({
+    required this.session,
+    required this.starting,
+    required this.stopping,
+    required this.onStart,
+    required this.onStop,
+  });
+  final LiveWorkoutSession? session;
+  final bool starting;
+  final bool stopping;
+  final VoidCallback onStart;
+  final VoidCallback onStop;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final s = session;
+    if (s == null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: FilledButton.tonalIcon(
+          onPressed: starting ? null : onStart,
+          icon: starting
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.watch),
+          label: Text(starting ? 'Starting…' : 'Start Watch Tracking'),
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.watch, color: cs.onPrimaryContainer),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${s.lastCalories} kcal',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  _metricsLine(s),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          OutlinedButton.icon(
+            onPressed: stopping ? null : onStop,
+            icon: stopping
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.stop, size: 18),
+            label: Text(stopping ? '…' : 'Stop'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _metricsLine(LiveWorkoutSession s) {
+    final parts = <String>[];
+    if (s.lastHeartRate != null) parts.add('${s.lastHeartRate} bpm');
+    if (s.isCardio && s.distanceMeters != null) {
+      parts.add('${(s.distanceMeters! / 1000).toStringAsFixed(2)} km');
+    }
+    final mins = s.elapsed.inMinutes;
+    final secs = s.elapsed.inSeconds.remainder(60);
+    parts.add('${mins}m ${secs.toString().padLeft(2, '0')}s');
+    return parts.join(' · ');
   }
 }
 

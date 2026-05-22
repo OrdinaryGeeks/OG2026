@@ -12,6 +12,8 @@ public class TLifeDbContext : DbContext
     public DbSet<GlobalFoodItem> GlobalFoodItems => Set<GlobalFoodItem>();
     public DbSet<WorkoutSession> WorkoutSessions => Set<WorkoutSession>();
     public DbSet<ExerciseEntry> Exercises => Set<ExerciseEntry>();
+    public DbSet<LiveWorkoutSession> LiveWorkoutSessions => Set<LiveWorkoutSession>();
+    public DbSet<LiveExerciseSegment> LiveExerciseSegments => Set<LiveExerciseSegment>();
     public DbSet<MealEntry> Meals => Set<MealEntry>();
     public DbSet<MealPlan> MealPlans => Set<MealPlan>();
     public DbSet<MealPlanDay> MealPlanDays => Set<MealPlanDay>();
@@ -83,6 +85,26 @@ public class TLifeDbContext : DbContext
             e.HasIndex(x => new { x.UserId, x.Date });
             e.HasIndex(x => x.ClientId);
             e.HasIndex(x => x.Name);
+        });
+
+        b.Entity<LiveWorkoutSession>(e =>
+        {
+            e.HasIndex(x => x.UserId);
+            // Lookup for "is there an active session for this user?" — the
+            // GET /active endpoint pages off this.
+            e.HasIndex(x => new { x.UserId, x.EndedAt });
+            e.HasMany(x => x.Segments)
+             .WithOne(x => x.Session!)
+             .HasForeignKey(x => x.LiveWorkoutSessionId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.Ignore(x => x.AvgHeartRate);
+        });
+
+        b.Entity<LiveExerciseSegment>(e =>
+        {
+            e.HasIndex(x => x.LiveWorkoutSessionId);
+            e.Ignore(x => x.CaloriesBurned);
+            e.Ignore(x => x.AvgHeartRate);
         });
 
         b.Entity<MealEntry>(e =>
