@@ -44,6 +44,22 @@ namespace ArcadeForge.EditorTools
         [MenuItem("Tools/ArcadeForge/Build Riff Raisers Scene")]
         public static void BuildScene()
         {
+            // Ensure the new Input System is installed + Active Input Handling
+            // is set to "Both" before building. Required per CLAUDE.md.
+            // If this triggers a package install, Unity will recompile — the
+            // user may need to re-run this menu after the editor reloads.
+            if (InputSystemSetup.Ensure(verbose: false))
+            {
+                EditorUtility.DisplayDialog(
+                    "Input System Updated",
+                    "The new Input System package and/or Active Input Handling " +
+                    "was just configured. Unity is recompiling now.\n\n" +
+                    "After the recompile finishes, re-run " +
+                    "Tools → ArcadeForge → Build Riff Raisers Scene.",
+                    "OK");
+                return;
+            }
+
             // Confirm before nuking unsaved work.
             if (EditorSceneManager.GetActiveScene().isDirty)
             {

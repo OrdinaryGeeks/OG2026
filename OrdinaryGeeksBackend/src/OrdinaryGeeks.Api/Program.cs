@@ -8,6 +8,8 @@ using OrdinaryGeeks.CanvasVoices.Startup;
 using OrdinaryGeeks.PriceProof.Startup;
 using OrdinaryGeeks.Shared.Startup;
 using OrdinaryGeeks.TLife.Startup;
+using OrdinaryGeeks.Wardrobe.Startup;
+using OrdinaryGeeks.Transform.Startup;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,6 +51,8 @@ builder.Services.AddTLifeModule(builder.Configuration);
 builder.Services.AddPriceProofModule(builder.Configuration);
 builder.Services.AddAtelierModule(builder.Configuration);
 builder.Services.AddCanvasVoicesModule(builder.Configuration);
+builder.Services.AddWardrobeModule(builder.Configuration);
+builder.Services.AddTransformModule(builder.Configuration);
 
 // CORS origins are read from configuration so production deployments can
 // add their own origin without a code change. Falls back to the Vite dev

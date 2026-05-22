@@ -5,6 +5,7 @@ import { SubmitPricePage } from './pages/SubmitPricePage';
 import { WatchlistPage } from './pages/WatchlistPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ReportsPage } from './pages/ReportsPage';
+import { MySubmissionsPage } from './pages/MySubmissionsPage';
 import './priceproof.css';
 
 export function PriceProofShell() {
@@ -13,6 +14,7 @@ export function PriceProofShell() {
       <nav className="pp-subnav">
         <Link to="">Search</Link>
         <Link to="watchlist">Watchlist</Link>
+        <Link to="my-submissions">My Submissions</Link>
         <Link to="notifications">Notifications</Link>
         <Link to="reports">Reports</Link>
       </nav>
@@ -21,6 +23,7 @@ export function PriceProofShell() {
         <Route path="items/:slug" element={<ItemDetailPage />} />
         <Route path="items/:slug/submit" element={<SubmitPricePage />} />
         <Route path="watchlist" element={<WatchlistPage />} />
+        <Route path="my-submissions" element={<MySubmissionsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="*" element={<Navigate to="" replace />} />

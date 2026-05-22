@@ -178,3 +178,4 @@ doc/api/
 logs/
 *.bak
 *.tmp
+FoodData/

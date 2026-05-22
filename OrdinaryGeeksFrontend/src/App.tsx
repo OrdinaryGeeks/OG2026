@@ -16,6 +16,7 @@ const AtelierShell = lazy(() => import('./sections/atelier/AtelierShell').then((
 const TLifeShell = lazy(() => import('./sections/tlife/TLifeShell').then((m) => ({ default: m.TLifeShell })));
 const PriceProofShell = lazy(() => import('./sections/priceproof/PriceProofShell').then((m) => ({ default: m.PriceProofShell })));
 const WardrobeShell = lazy(() => import('./sections/wardrobe/WardrobeShell').then((m) => ({ default: m.WardrobeShell })));
+const TransformShell = lazy(() => import('./sections/transform/TransformShell').then((m) => ({ default: m.TransformShell })));
 const CanvasVoicesShell = lazy(() => import('./sections/canvasvoices/CanvasVoicesShell').then((m) => ({ default: m.CanvasVoicesShell })));
 
 function LandingPage() {
@@ -80,6 +81,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Suspense fallback={<SectionLoading />}><WardrobeShell /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="transform/*"
+            element={
+              <ProtectedRoute>
+                <Suspense fallback={<SectionLoading />}><TransformShell /></Suspense>
               </ProtectedRoute>
             }
           />

@@ -11,6 +11,7 @@ import { CataloguesPage } from './pages/CataloguesPage';
 import { TagsPage } from './pages/TagsPage';
 import { MirrorPage } from './pages/MirrorPage';
 import { OutfitsPage } from './pages/OutfitsPage';
+import { CloudPhotosPage } from './pages/CloudPhotosPage';
 
 // Reuses Atelier's MUI palette so the two booking/wardrobe sections share a look.
 const wardrobeTheme = createTheme({
@@ -49,6 +50,7 @@ export function WardrobeShell() {
               <Link to="tags" style={{ color: 'inherit' }}>Tags</Link>
               <Link to="mirror" style={{ color: 'inherit' }}>Mirror</Link>
               <Link to="outfits" style={{ color: 'inherit' }}>Outfits</Link>
+              <Link to="cloud" style={{ color: 'inherit' }}>Cloud Photos</Link>
             </Box>
           </Toolbar>
         </AppBar>
@@ -60,6 +62,7 @@ export function WardrobeShell() {
             <Route path="tags" element={<TagsPage />} />
             <Route path="mirror" element={<MirrorPage />} />
             <Route path="outfits" element={<OutfitsPage />} />
+            <Route path="cloud" element={<CloudPhotosPage />} />
             <Route path="*" element={<Navigate to="clothing" replace />} />
           </Routes>
         </Container>

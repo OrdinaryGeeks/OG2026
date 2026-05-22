@@ -9,6 +9,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem.UI;
+#endif
 
 namespace ArcadeForge.Runtime
 {
@@ -49,12 +52,20 @@ namespace ArcadeForge.Runtime
             go.GetComponent<CanvasScaler>().referenceResolution = new Vector2(1920, 1080);
             go.AddComponent<GraphicRaycaster>();
 
-            // EventSystem so dialogue clicks work.
+            // EventSystem so dialogue clicks work. With the new Input System
+            // we MUST use InputSystemUIInputModule — StandaloneInputModule
+            // doesn't receive events when Active Input Handling is set to
+            // "Input System Package" alone, and emits noisy warnings under
+            // "Both". Match the platform's input handler exactly.
             if (FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
             {
                 var es = new GameObject("EventSystem");
                 es.AddComponent<UnityEngine.EventSystems.EventSystem>();
+#if ENABLE_INPUT_SYSTEM
+                es.AddComponent<InputSystemUIInputModule>();
+#else
                 es.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+#endif
             }
         }
 

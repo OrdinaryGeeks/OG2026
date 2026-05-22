@@ -1,6 +1,7 @@
 /*
  * ArcadeForge — View Layer Statics
- *   InputBindings   reads InputProfile envelopes into KeyCode tables
+ *   InputBindings   builds InputActions from the InputProfile envelope
+ *                   (new Unity Input System — required, see CLAUDE.md)
  *   AudioEngine     synthesizes oscillator tones, no audio assets needed
  *   ShaderKit       URP/Built-in color helper (Unity 6 ships URP by default)
  *   WorldBuilder    spawns map tiles, entities, buildings as GameObjects
@@ -10,6 +11,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace ArcadeForge.Runtime
 {
@@ -17,119 +21,102 @@ namespace ArcadeForge.Runtime
     //                          InputBindings                               //
     // -------------------------------------------------------------------- //
     /// <summary>
-    /// Parses InputProfile.bindings ("&lt;Keyboard&gt;/w" etc.) into KeyCodes
-    /// and exposes IsDown/WasJustPressed. AttackPrimary additionally accepts
-    /// Space and mouse-left so a keyboard-only player can hit rhythm notes.
+    /// Builds Unity InputActions directly from the InputProfile envelope.
+    /// The envelope's binding paths ("&lt;Keyboard&gt;/w", "&lt;Mouse&gt;/leftButton",
+    /// composite "2DVector") ARE the new Input System's path format — no
+    /// translation needed. AttackPrimary gets an extra Space binding so a
+    /// keyboard-only player can still hit rhythm notes.
+    ///
+    /// Requires `com.unity.inputsystem` and "Input System Package" / "Both"
+    /// in Project Settings → Player → Active Input Handling. The Editor
+    /// script ArcadeForge/Editor/InputSystemSetup.cs handles both.
     /// </summary>
     public static class InputBindings
     {
-        public sealed class MoveBinding { public KeyCode Up, Down, Left, Right; }
-
-        static readonly Dictionary<string, KeyCode> _simple = new();
-        static MoveBinding _move;
-        static bool _attackUsesMouseLeft;
+#if ENABLE_INPUT_SYSTEM
+        static InputActionMap _map;
+        static InputAction _move;
+        static readonly Dictionary<string, InputAction> _actions = new();
 
         public static void Build(Dictionary<string, object> inputProfileEnv)
         {
-            _simple.Clear();
+            _map?.Disable();
+            _actions.Clear();
             _move = null;
-            _attackUsesMouseLeft = false;
+
             var data = inputProfileEnv?.Get("data").AsObj();
+            string mapName = data?.Get("actionMap").AsStr() ?? "Player";
+            _map = new InputActionMap(mapName);
+
             var bindings = data?.Get("bindings").AsArr();
-            if (bindings == null) return;
+            if (bindings == null) { _map.Enable(); return; }
+
             foreach (var raw in bindings)
             {
                 var b = raw as Dictionary<string, object>;
                 if (b == null) continue;
                 string action = b.Get("action").AsStr();
+
                 if (b.Get("isComposite").AsBool())
                 {
                     var parts = b.Get("compositeParts").AsArr();
-                    var mb = new MoveBinding();
-                    foreach (var raw2 in parts)
+                    var ia = _map.AddAction(action, InputActionType.Value);
+                    ia.expectedControlType = "Vector2";
+                    string composite = b.Get("compositeName").AsStr() ?? "2DVector";
+                    var chain = ia.AddCompositeBinding(composite);
+                    if (parts != null)
                     {
-                        var p = raw2 as Dictionary<string, object>;
-                        if (p == null) continue;
-                        string name = p.Get("name").AsStr();
-                        var key = KeyFromPath(p.Get("path").AsStr());
-                        if (!key.HasValue) continue;
-                        switch (name)
+                        foreach (var raw2 in parts)
                         {
-                            case "up": mb.Up = key.Value; break;
-                            case "down": mb.Down = key.Value; break;
-                            case "left": mb.Left = key.Value; break;
-                            case "right": mb.Right = key.Value; break;
+                            var p = raw2 as Dictionary<string, object>;
+                            if (p == null) continue;
+                            chain = chain.With(p.Get("name").AsStr(), p.Get("path").AsStr());
                         }
                     }
-                    if (action == "Move") _move = mb;
+                    if (action == "Move") _move = ia;
+                    _actions[action] = ia;
                 }
                 else
                 {
                     string path = b.Get("path").AsStr();
-                    if (path == "<Mouse>/leftButton")
-                    {
-                        if (action == "AttackPrimary") _attackUsesMouseLeft = true;
-                        continue;
-                    }
-                    var key = KeyFromPath(path);
-                    if (key.HasValue) _simple[action] = key.Value;
+                    if (string.IsNullOrEmpty(path)) continue;
+                    var ia = _map.AddAction(action, InputActionType.Button);
+                    ia.AddBinding(path);
+                    _actions[action] = ia;
                 }
             }
+
+            // AMBIGUITY: prompt allows Space as AttackPrimary fallback so
+            // keyboard-only play still works during the rhythm minigame.
+            if (_actions.TryGetValue("AttackPrimary", out var attack))
+                attack.AddBinding("<Keyboard>/space");
+
+            _map.Enable();
         }
 
-        static KeyCode? KeyFromPath(string path)
-        {
-            if (string.IsNullOrEmpty(path)) return null;
-            const string prefix = "<Keyboard>/";
-            if (!path.StartsWith(prefix)) return null;
-            string raw = path.Substring(prefix.Length);
-            switch (raw.ToLowerInvariant())
-            {
-                case "w": return KeyCode.W;
-                case "a": return KeyCode.A;
-                case "s": return KeyCode.S;
-                case "d": return KeyCode.D;
-                case "e": return KeyCode.E;
-                case "m": return KeyCode.M;
-                case "1": return KeyCode.Alpha1;
-                case "2": return KeyCode.Alpha2;
-                case "3": return KeyCode.Alpha3;
-                case "4": return KeyCode.Alpha4;
-                case "space": return KeyCode.Space;
-                case "leftshift": case "rightshift": return KeyCode.LeftShift;
-                default:
-                    if (Enum.TryParse(typeof(KeyCode), char.ToUpper(raw[0]) + raw.Substring(1), out object kc))
-                        return (KeyCode)kc;
-                    return null;
-            }
-        }
-
-        public static Vector2 MoveVector()
-        {
-            if (_move == null) return Vector2.zero;
-            float x = 0, y = 0;
-            if (Input.GetKey(_move.Up)) y += 1;
-            if (Input.GetKey(_move.Down)) y -= 1;
-            if (Input.GetKey(_move.Left)) x -= 1;
-            if (Input.GetKey(_move.Right)) x += 1;
-            var v = new Vector2(x, y);
-            if (v.sqrMagnitude > 0) v.Normalize();
-            return v;
-        }
+        public static Vector2 MoveVector() =>
+            _move != null ? _move.ReadValue<Vector2>() : Vector2.zero;
 
         public static bool IsDown(string action) =>
-            _simple.TryGetValue(action, out var k) && Input.GetKey(k);
+            _actions.TryGetValue(action, out var a) && a.IsPressed();
 
-        public static bool WasJustPressed(string action)
-        {
-            if (action == "AttackPrimary")
-            {
-                if (_attackUsesMouseLeft && Input.GetMouseButtonDown(0)) return true;
-                // AMBIGUITY: prompt said Space also OK for AttackPrimary.
-                if (Input.GetKeyDown(KeyCode.Space)) return true;
-            }
-            return _simple.TryGetValue(action, out var k) && Input.GetKeyDown(k);
-        }
+        public static bool WasJustPressed(string action) =>
+            _actions.TryGetValue(action, out var a) && a.WasPressedThisFrame();
+#else
+        // Legacy/no-InputSystem stubs — visible at compile time so the rest
+        // of the codebase compiles, but every call surfaces the requirement.
+        const string ERR =
+            "[ArcadeForge] Riff Raisers requires the new Input System.\n" +
+            "Run: Tools → ArcadeForge → Setup Input System\n" +
+            "or set Project Settings → Player → Active Input Handling to " +
+            "'Input System Package' / 'Both'.\n" +
+            "See c:/MayProjects/CLAUDE.md.";
+
+        public static void Build(Dictionary<string, object> _) => throw new Exception(ERR);
+        public static Vector2 MoveVector() { Debug.LogError(ERR); return Vector2.zero; }
+        public static bool IsDown(string _) { Debug.LogError(ERR); return false; }
+        public static bool WasJustPressed(string _) { Debug.LogError(ERR); return false; }
+#endif
     }
 
     // -------------------------------------------------------------------- //

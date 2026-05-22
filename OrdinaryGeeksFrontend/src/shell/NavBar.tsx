@@ -11,6 +11,7 @@ export function NavBar() {
         <NavLink to="/tlife" className="og-navbar-link">TLife</NavLink>
         <NavLink to="/priceproof" className="og-navbar-link">PriceProof</NavLink>
         <NavLink to="/wardrobe" className="og-navbar-link">Wardrobe</NavLink>
+        <NavLink to="/transform" className="og-navbar-link">Transform</NavLink>
         <NavLink to="/canvasvoices" className="og-navbar-link">Canvas Voices</NavLink>
       </div>
       <div className="og-navbar-auth">

@@ -14,11 +14,12 @@ unity/
 └─ Assets/
    └─ ArcadeForge/
       ├─ Editor/
-      │  └─ RiffRaisersSceneBuilder.cs   ← menu: Tools/ArcadeForge/...
+      │  ├─ RiffRaisersSceneBuilder.cs   ← menu: Tools/ArcadeForge/...
+      │  └─ InputSystemSetup.cs          ← installs com.unity.inputsystem, sets Active Input Handling
       └─ Runtime/
          ├─ MiniJson.cs                  ← single-file JSON parser
          ├─ ArcadeForgeData.cs           ← data layer (no Unity deps)
-         ├─ ArcadeForgeView.cs           ← input, audio, shader helper, world builder
+         ├─ ArcadeForgeView.cs           ← input (new Input System), audio, shader helper, world builder
          ├─ Bootstrap.cs                 ← main coordinator MonoBehaviour
          ├─ HudController.cs             ← Health, Resource, Hotbar, QuestLog
          ├─ RhythmPanel.cs               ← rhythm minigame + skill resolution
@@ -34,11 +35,27 @@ they survive the eventual migration to ScriptableObjects unchanged.
 ## Setup
 
 1. **Create or open a Unity 6 project** (3D Core template is fine).
-2. **Copy `unity/Assets/ArcadeForge/`** into your project's `Assets/`. The
-   folder is self-contained — no Package Manager additions required.
-3. Wait for Unity to finish importing & compiling.
+2. **Copy `unity/Assets/ArcadeForge/`** into your project's `Assets/`.
+3. Wait for Unity to finish importing & compiling. The Editor script
+   [`InputSystemSetup.cs`](Assets/ArcadeForge/Editor/InputSystemSetup.cs)
+   auto-runs on first load: it adds `com.unity.inputsystem` to
+   `Packages/manifest.json` and sets
+   **Project Settings → Player → Active Input Handling = Both**. Unity
+   recompiles once after this; that's expected.
 4. From the top menu: **Tools → ArcadeForge → Build Riff Raisers Scene**.
+   (If the dialog tells you the Input System was just configured, wait for
+   the recompile and re-run.)
 5. Press **Play**.
+
+### Input System
+
+Uses the **new Unity Input System** (`com.unity.inputsystem`) — repo-wide
+rule, see [`../CLAUDE.md`](../../CLAUDE.md). InputActions are built
+directly from the `InputProfile` envelope's binding paths at boot
+(`<Keyboard>/w`, `<Mouse>/leftButton`, `2DVector` composite — those are
+already the new system's path format), so no `.inputactions` asset file is
+required. To re-run setup manually:
+**Tools → ArcadeForge → Setup Input System**.
 
 The build menu creates a minimal scene (`Assets/Scenes/RiffRaisers.unity`):
 a camera, a directional light, and one GameObject with `Bootstrap.cs`.
@@ -111,7 +128,8 @@ layer is where each prototype's flavor lives. Copy view, share data.
 - **Hotbar gating cheat** — class envelope gates Arpeggio/Shield at L3/L5;
   player stays at L1 so we unlock all three at start. Flagged inline.
 - **Rhythm hit on Mouse + Space** — `AttackPrimary` binds to mouse-left in
-  the envelope; we also accept Space so keyboard-only works. Flagged inline.
+  the envelope; an extra `<Keyboard>/space` binding is added at runtime so
+  keyboard-only works. Flagged inline.
 - **Enemy contact damage** — `behaviorConfig` has no damage field; hardcoded
   (Thrasher 10, Shuffler 5). Flagged inline.
 
@@ -125,3 +143,10 @@ Unity 6's default 3D project uses URP. The `ShaderKit.Tint` helper sets both
 render correctly under either pipeline. If you see pink materials, you have
 neither shader available — install one or check the Material conversion
 status of your project.
+
+
+Three things worth knowing before first run:
+
+URP vs built-in shaders. Unity 6's 3D Core template ships URP by default. ShaderKit.Tint writes both _BaseColor (URP) and _Color (built-in) so primitives tint correctly under either. If you see pink materials, you have neither shader available.
+Legacy UI font. Bars and quest text use Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"). That ships with Unity 6. If for some reason it returns null, text won't render — swap in a TMP_Text pass at that point.
+Audio gesture-unlock isn't needed in Unity (no browser autoplay block), but I still kick a tone on the Begin button so a silent first cast doesn't make you wonder.

@@ -7,6 +7,7 @@ using OrdinaryGeeks.PriceProof.Notifications;
 using OrdinaryGeeks.PriceProof.Persistence;
 using OrdinaryGeeks.PriceProof.Photos;
 using OrdinaryGeeks.PriceProof.Reputation;
+using OrdinaryGeeks.Shared.Media;
 using OrdinaryGeeks.PriceProof.Scraping;
 using OrdinaryGeeks.PriceProof.Scraping.Parsers;
 
@@ -24,9 +25,16 @@ public static class PriceProofServiceCollectionExtensions
         services.AddSingleton(new DetectorOptions());
         services.AddSingleton<FakeSaleDetector>();
 
+        // Legacy multipart photo flow stays on Azure Blob for backward compatibility
+        // with the existing PriceEntriesController.UploadPhoto endpoint. New code
+        // (Wardrobe/Transform/PriceProof presigned URLs) goes through R2 via the
+        // shared IObjectStorage abstraction.
         var blobConn = cfg["PriceProof:BlobStorage:ConnectionString"] ?? "UseDevelopmentStorage=true";
         var blobContainer = cfg["PriceProof:BlobStorage:ContainerName"] ?? "priceproof-photos";
         services.AddSingleton<IPhotoStorage>(_ => new AzureBlobPhotoStorage(blobConn, blobContainer));
+
+        // Shared R2 storage — idempotent registration, safe across modules.
+        services.AddR2ObjectStorage(cfg);
 
         services.AddHttpClient();
         var pushMode = cfg["PriceProof:Push:Mode"] ?? "Logging";
