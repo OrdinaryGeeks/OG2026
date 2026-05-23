@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAS_X86hZWMaWWqgZBeGtutYKh-Px4lv4k',
-    appId: '1:308581913639:android:64a862d7486d4e32c3aa02',
+    appId: '1:308581913639:android:4b6c3baad990668bc3aa02',
     messagingSenderId: '308581913639',
     projectId: 'atelier-ordinary-geeks',
     storageBucket: 'atelier-ordinary-geeks.firebasestorage.app',
@@ -65,4 +65,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'atelier-ordinary-geeks.firebasestorage.app',
     iosBundleId: 'com.atelier.atelierClient',
   );
+
 }

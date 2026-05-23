@@ -98,6 +98,19 @@ For each app under `apps/`:
    ```
 3. If the app uses Firebase (push notifications), drop the per-app `GoogleService-Info.plist` from the Firebase console into `ios/Runner/` and add it to the `Runner` target in Xcode — same idea as `google-services.json` on Android.
 
+   **`flutterfire configure` gotcha — always pass every platform.** The CLI rewrites `firebase.json`'s `flutter.platforms.dart.configurations` map with only the platforms in `--platforms`, so `--platforms=ios` will silently drop the `android` entry (and vice versa). For a multi-platform app, always pass the full set:
+   ```
+   cd apps/<app>
+   flutterfire configure \
+     --project=<firebase-project-id> \
+     --platforms=android,ios \
+     --android-package-name=<com.your.app> \
+     --ios-bundle-id=<com.your.app> \
+     --out=lib/firebase_options.dart \
+     --yes
+   ```
+   This regenerates `firebase_options.dart` with both `android` and `ios` `FirebaseOptions` blocks, keeps the `platforms.android.default` → `google-services.json` mapping, adds `platforms.ios.default` → `ios/Runner/GoogleService-Info.plist`, and downloads the iOS plist for you. If you'd rather not pass flags, run `flutterfire configure` with no `--platforms` flag and step through the interactive prompts — it defaults to every platform already in the project. Note that `firebase_options.dart` itself is conservative (only the iOS or Android block touched by `--platforms` is rewritten), so a stray single-platform run is recoverable by rerunning with both.
+
 ### 4. Reach a backend the phone can hit
 
 `http://10.0.2.2:5080` is the Android emulator's host-loopback alias and **will not resolve on a real iPhone**. Either:
