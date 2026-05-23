@@ -59,6 +59,93 @@ Each app reads its backend URL from `lib/config.dart` (defaults to `http://10.0.
 flutter run --dart-define=OG_API_BASE=https://api.ordinarygeeks.example.com
 ```
 
+## Deploying to an iPhone
+
+These apps already run on Android. To get them onto a physical iPhone the first time, work through the sections below in order. Steps 1 and 2 are one-time per machine / Apple ID; step 3 is per app; steps 4–5 are per build.
+
+### 1. Machine setup (one-time)
+
+1. Install **Xcode** from the App Store (full IDE, not just Command Line Tools). Open it once to accept the license, then point the toolchain at it:
+   ```
+   sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+   sudo xcodebuild -runFirstLaunch
+   ```
+2. Install **CocoaPods**:
+   ```
+   sudo gem install cocoapods
+   ```
+   (or `brew install cocoapods`).
+3. Verify with `flutter doctor` — the "Xcode" line should be green.
+
+### 2. Apple signing setup (one-time)
+
+1. Sign into Xcode with your Apple ID under **Xcode → Settings → Accounts**. A free Apple ID supports 7-day sideloaded installs on your own device; the **$99/yr Apple Developer Program** is required for TestFlight, permanent installs, and push notifications.
+2. Plug the iPhone in, trust the Mac when prompted, and on the phone enable **Settings → Privacy & Security → Developer Mode** (iOS 16+).
+
+### 3. Per-app setup (one-time per app)
+
+For each app under `apps/`:
+
+1. **Change the bundle ID** off the `com.example.*` placeholder. Open `ios/Runner.xcworkspace` in Xcode, select the `Runner` target → **Signing & Capabilities**, then set:
+   - **Team**: your Apple ID team
+   - **Bundle Identifier**: e.g. `com.ordinarygeeks.tlife`, `com.ordinarygeeks.wardrobe`, `com.ordinarygeeks.priceproof`, `com.ordinarygeeks.canvasvoices`, `com.ordinarygeeks.atelier.client`, `com.ordinarygeeks.atelier.vendor` (each must be globally unique).
+   - Check **Automatically manage signing**.
+2. Prime pods (Flutter does this on first iOS build, but you can do it explicitly):
+   ```
+   cd apps/<app>
+   flutter pub get
+   cd ios && pod install && cd ..
+   ```
+3. If the app uses Firebase (push notifications), drop the per-app `GoogleService-Info.plist` from the Firebase console into `ios/Runner/` and add it to the `Runner` target in Xcode — same idea as `google-services.json` on Android.
+
+### 4. Reach a backend the phone can hit
+
+`http://10.0.2.2:5080` is the Android emulator's host-loopback alias and **will not resolve on a real iPhone**. Either:
+
+- Run the backend locally and use your Mac's LAN IP (phone on same WiFi):
+  ```
+  flutter run --dart-define=OG_API_BASE=http://192.168.x.x:5080
+  ```
+  iOS blocks plain `http://` by default — add an `NSAppTransportSecurity` exception in `ios/Runner/Info.plist`, or use HTTPS.
+- Or point at a deployed backend:
+  ```
+  flutter run --dart-define=OG_API_BASE=https://api.yourdomain.com
+  ```
+
+### 5. Build and install
+
+```
+flutter devices                   # confirm your iPhone shows up
+flutter run -d <device-id> --dart-define=OG_API_BASE=...
+```
+
+First run takes a while (pod install + native build). After install, on the iPhone go to **Settings → General → VPN & Device Management** and trust your developer certificate.
+
+### 6. TestFlight / permanent installs
+
+Requires the paid Developer Program. Then in Xcode: **Product → Archive → Distribute App → App Store Connect**, and submit each app to TestFlight from there. Each app needs a separate App Store Connect record (one per bundle ID).
+
+### Troubleshooting
+
+**`Module 'X' not found` in `GeneratedPluginRegistrant.m`** — `ios/Pods/` is missing the actual pod source directories (only `Headers`, `Target Support Files`, `Manifest.lock` are present). An interrupted `pod install`. Fix:
+```
+cd apps/<app>
+flutter clean
+flutter pub get
+cd ios && pod install --repo-update
+```
+If it still fails after that, clear Xcode's DerivedData (stale `GeneratedPluginRegistrant.m` cache):
+```
+rm -rf ~/Library/Developer/Xcode/DerivedData/Runner-*
+flutter run -d <iphone>
+```
+
+**`CocoaPods did not set the base configuration` warning during `pod install`** — no longer expected. Each app's Profile build config has been pointed at a dedicated `ios/Flutter/Profile.xcconfig` (which chains in `Pods-Runner.profile.xcconfig` + `Generated.xcconfig`), so CocoaPods can wire its config cleanly. If you see this warning on a new app, mirror the pattern: create `ios/Flutter/Profile.xcconfig` with `#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"` and `#include "Generated.xcconfig"`, then set the Profile build configuration's base config to that file in Xcode.
+
+**`IPHONEOS_DEPLOYMENT_TARGET set to 9.0` warning during `pod install` or build** — no longer expected. Each iOS `Podfile` pins `platform :ios, '13.0'` and a `post_install` hook forces `IPHONEOS_DEPLOYMENT_TARGET = '13.0'` on every pod target. If a new app is added, copy that Podfile pattern rather than relying on CocoaPods' 9.0 default.
+
+**"Only N pods installed" when Generated.xcconfig references many more plugins** — fine on Flutter 3.x+. Plugins that support Swift Package Manager are resolved via SPM (driven by `FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH` in `Generated.xcconfig`); only the ones that don't support SPM (currently `flutter_secure_storage`, `health`, `device_info_plus`, `flutter_tts`) fall back to CocoaPods.
+
 ## Known follow-ups
 
 1. ~~**Per-app auth rewiring**~~ — **all five Flutter projects done.** Three approaches across the apps, each picked for the smallest reviewable diff:
