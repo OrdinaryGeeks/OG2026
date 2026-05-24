@@ -14,7 +14,6 @@ public static class MediaServiceCollectionExtensions
     public static IServiceCollection AddR2ObjectStorage(this IServiceCollection services, IConfiguration cfg)
     {
         var opt = cfg.GetSection("R2").Get<R2Options>() ?? new R2Options();
-        Console.WriteLine($"[R2 diag] AccountId='{opt.AccountId}' Bucket='{opt.Bucket}' AccessKeyId.Length={opt.AccessKeyId?.Length ?? 0} SecretAccessKey.Length={opt.SecretAccessKey?.Length ?? 0} Env={Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")}");
         services.TryAddSingleton(opt);
         services.TryAddSingleton<IObjectStorage>(sp => new R2ObjectStorage(sp.GetRequiredService<R2Options>()));
         return services;
