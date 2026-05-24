@@ -35,6 +35,9 @@ public sealed class R2ObjectStorage : IObjectStorage
     {
         _opt = opt;
         var creds = new BasicAWSCredentials(opt.AccessKeyId, opt.SecretAccessKey);
+        // NB: AWSSDK's RegionEndpoint and ServiceURL setters clear each other
+        // as a side effect — setting RegionEndpoint (even to null) nulls out
+        // ServiceURL. So we must NOT touch RegionEndpoint here.
         var cfg = new AmazonS3Config
         {
             ServiceURL = $"https://{opt.AccountId}.r2.cloudflarestorage.com",
@@ -42,7 +45,6 @@ public sealed class R2ObjectStorage : IObjectStorage
             // SigV4 signer doesn't throw. "auto" is the documented value.
             AuthenticationRegion = "auto",
             ForcePathStyle = true,
-            RegionEndpoint = null
         };
         _s3 = new AmazonS3Client(creds, cfg);
     }
