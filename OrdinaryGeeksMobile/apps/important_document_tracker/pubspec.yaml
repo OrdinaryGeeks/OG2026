@@ -1,0 +1,42 @@
+name: important_document_tracker
+description: Scan, password-protect, and store receipts, contracts, and important documents — backed by OrdinaryGeeks R2.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '^3.11.5'
+  flutter: ">=3.19.0"
+
+dependencies:
+  ordinarygeeks_auth:
+    path: ../../packages/ordinarygeeks_auth
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  http: ^1.2.0
+  flutter_secure_storage: ^9.0.0
+  image_picker: ^1.0.7
+  file_picker: ^8.0.0
+  path_provider: ^2.1.2
+  local_auth: ^2.2.0
+  crypto: ^3.0.3
+  intl: ^0.19.0
+  open_filex: ^4.4.0
+  path: ^1.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  remove_alpha_ios: true  
+  image_path: "assets/icons/importantDocTracker.png"
+  adaptive_icon_background: "#FFFFFF"  
+
+flutter:
+  uses-material-design: true

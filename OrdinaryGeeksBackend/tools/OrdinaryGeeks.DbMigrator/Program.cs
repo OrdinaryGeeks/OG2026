@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using OrdinaryGeeks.Arcade.Persistence;
 using OrdinaryGeeks.Atelier.Persistence;
 using OrdinaryGeeks.CanvasVoices.Persistence;
+using OrdinaryGeeks.ImportantDocs.Persistence;
 using OrdinaryGeeks.PriceProof.Persistence;
 using OrdinaryGeeks.Shared.Identity;
 using OrdinaryGeeks.Shared.Persistence;
@@ -85,6 +86,7 @@ internal static class Program
         builder.Services.AddDbContext<TLifeDbContext>(o => o.UseSqlServer(cs));
         builder.Services.AddDbContext<PriceProofDbContext>(o => o.UseSqlServer(cs));
         builder.Services.AddDbContext<CanvasVoicesDbContext>(o => o.UseSqlServer(cs));
+        builder.Services.AddDbContext<ImportantDocsDbContext>(o => o.UseSqlServer(cs));
 
         // Identity bits so the importer can use UserManager<ApplicationUser>
         // to create users with the same password-hash format as the web host.

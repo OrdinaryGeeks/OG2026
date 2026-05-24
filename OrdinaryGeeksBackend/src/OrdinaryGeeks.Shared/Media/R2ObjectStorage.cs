@@ -94,6 +94,32 @@ public sealed class R2ObjectStorage : IObjectStorage
         await _s3.DeleteObjectAsync(new DeleteObjectRequest { BucketName = _opt.Bucket, Key = key }, ct);
     }
 
+    public async Task PutBytesAsync(string key, byte[] bytes, string contentType, CancellationToken ct = default)
+    {
+        using var ms = new MemoryStream(bytes);
+        await _s3.PutObjectAsync(new PutObjectRequest
+        {
+            BucketName = _opt.Bucket,
+            Key = key,
+            ContentType = contentType,
+            InputStream = ms,
+            AutoCloseStream = false,
+            DisablePayloadSigning = true,
+        }, ct);
+    }
+
+    public async Task<byte[]> GetBytesAsync(string key, CancellationToken ct = default)
+    {
+        using var resp = await _s3.GetObjectAsync(new GetObjectRequest
+        {
+            BucketName = _opt.Bucket,
+            Key = key,
+        }, ct);
+        using var ms = new MemoryStream();
+        await resp.ResponseStream.CopyToAsync(ms, ct);
+        return ms.ToArray();
+    }
+
     public async Task<ObjectMetadata?> HeadAsync(string key, CancellationToken ct = default)
     {
         try

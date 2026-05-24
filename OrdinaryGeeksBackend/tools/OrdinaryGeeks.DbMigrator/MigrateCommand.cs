@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using OrdinaryGeeks.Arcade.Persistence;
 using OrdinaryGeeks.Atelier.Persistence;
 using OrdinaryGeeks.CanvasVoices.Persistence;
+using OrdinaryGeeks.ImportantDocs.Persistence;
 using OrdinaryGeeks.PriceProof.Persistence;
 using OrdinaryGeeks.Shared.Persistence;
 using OrdinaryGeeks.TLife.Persistence;
@@ -45,6 +46,7 @@ internal sealed class MigrateCommand
         await MigrateOneAsync<TLifeDbContext>(sp, "TLifeDbContext");
         await MigrateOneAsync<PriceProofDbContext>(sp, "PriceProofDbContext");
         await MigrateOneAsync<CanvasVoicesDbContext>(sp, "CanvasVoicesDbContext");
+        await MigrateOneAsync<ImportantDocsDbContext>(sp, "ImportantDocsDbContext");
 
         _log.LogInformation("All migrations applied.");
         return 0;

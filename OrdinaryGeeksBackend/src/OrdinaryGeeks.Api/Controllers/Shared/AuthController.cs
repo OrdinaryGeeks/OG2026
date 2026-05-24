@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using OrdinaryGeeks.Api.Services;
 using OrdinaryGeeks.Shared.Auth;
 using OrdinaryGeeks.Shared.Identity;
 
@@ -12,11 +13,13 @@ public class AuthController : ControllerBase
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly JwtTokenService _tokenService;
+    private readonly SectionProfileService _sections;
 
-    public AuthController(UserManager<ApplicationUser> userManager, JwtTokenService tokenService)
+    public AuthController(UserManager<ApplicationUser> userManager, JwtTokenService tokenService, SectionProfileService sections)
     {
         _userManager = userManager;
         _tokenService = tokenService;
+        _sections = sections;
     }
 
     public record RegisterRequest(string Email, string Password, string DisplayName, string[]? Sections);
@@ -43,10 +46,16 @@ public class AuthController : ControllerBase
             return BadRequest(new { message = string.Join("; ", result.Errors.Select(e => e.Description)) });
         }
 
-        // Future: opt user into req.Sections by creating profile rows.
+        var profiles = new Dictionary<string, object?>();
+        foreach (var section in (req.Sections ?? Array.Empty<string>())
+            .Where(SectionProfileService.IsValid)
+            .Distinct())
+        {
+            profiles[section] = await _sections.EnableAsync(user.Id, user.DisplayName ?? user.UserName ?? "Player", section, ct);
+        }
 
         var token = await _tokenService.IssueAsync(user, ct);
-        return new AuthResponse(token.AccessToken, token.ExpiresAt, ToDto(user, Array.Empty<string>()), new());
+        return new AuthResponse(token.AccessToken, token.ExpiresAt, ToDto(user, Array.Empty<string>()), profiles);
     }
 
     [HttpPost("login")]
@@ -61,8 +70,9 @@ public class AuthController : ControllerBase
         await _userManager.UpdateAsync(user);
 
         var roles = await _userManager.GetRolesAsync(user);
+        var profiles = await _sections.BuildAsync(user.Id, ct);
         var token = await _tokenService.IssueAsync(user, ct);
-        return new AuthResponse(token.AccessToken, token.ExpiresAt, ToDto(user, roles), new());
+        return new AuthResponse(token.AccessToken, token.ExpiresAt, ToDto(user, roles), profiles);
     }
 
     private static object ToDto(ApplicationUser u, IList<string> roles) => new

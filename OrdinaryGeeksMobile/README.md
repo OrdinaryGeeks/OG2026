@@ -59,6 +59,69 @@ Each app reads its backend URL from `lib/config.dart` (defaults to `http://10.0.
 flutter run --dart-define=OG_API_BASE=https://api.ordinarygeeks.example.com
 ```
 
+## App icons
+
+Each app's launcher icon is generated from a single source PNG by
+[`flutter_launcher_icons`](https://pub.dev/packages/flutter_launcher_icons),
+so we never hand-edit `ios/Runner/Assets.xcassets/AppIcon.appiconset/` or the
+many `android/app/src/main/res/mipmap-*/` PNGs.
+
+### Source image
+
+- One **1024×1024 PNG**, square, no rounded corners (iOS adds the mask).
+- **No alpha channel** for the iOS icon — App Store Connect rejects transparent
+  pixels. Either flatten onto a solid background or pass a separate
+  `image_path_ios` with the alpha pre-flattened.
+- Keep the logo inside the inner ~80% (≈820×820 safe area) so Android's
+  adaptive-icon mask doesn't crop it.
+- Conventional location: `assets/icon/app_icon.png` per app.
+
+### Per-app setup
+
+1. Add the dev dependency (already added on existing apps — copy the pattern
+   for new ones):
+   ```yaml
+   # apps/<app>/pubspec.yaml
+   dev_dependencies:
+     flutter_launcher_icons: ^0.14.1
+   ```
+2. Add the icon config. Either inline in `pubspec.yaml` under a top-level
+   `flutter_launcher_icons:` key, or in a sibling `flutter_launcher_icons.yaml`
+   (the package looks at both). Inline example:
+   ```yaml
+   flutter_launcher_icons:
+     android: true              # generates legacy + adaptive mipmaps
+     ios: true                  # writes AppIcon.appiconset
+     remove_alpha_ios: true     # strip transparency for App Store compliance
+     image_path: "assets/icon/app_icon.png"
+     min_sdk_android: 21
+     adaptive_icon_background: "#FFFFFF"             # solid colour or asset path
+     adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+   ```
+   For per-platform sources (e.g. iOS needs a pre-flattened version) override
+   with `image_path_android` / `image_path_ios`.
+3. Generate:
+   ```
+   cd apps/<app>
+   flutter pub get
+   dart run flutter_launcher_icons
+   ```
+   This rewrites the iOS `AppIcon.appiconset/` and the Android `mipmap-*`
+   directories plus `mipmap-anydpi-v26/ic_launcher.xml` for adaptive icons.
+   Commit the generated files — CI doesn't regenerate them.
+4. Rebuild. Android picks up icon changes on the next `flutter run`; iOS may
+   cache the old icon on-device — uninstall the app from the iPhone or run
+   `flutter clean` before reinstalling if the old icon lingers.
+
+### Conventions across the workspace
+
+- Source PNGs live in `apps/<app>/assets/icon/` and are checked in.
+- App display name (under the icon on the home screen) is **not** managed by
+  `flutter_launcher_icons` — set it in `android/app/src/main/AndroidManifest.xml`
+  (`android:label`) and `ios/Runner/Info.plist` (`CFBundleDisplayName`).
+- The `notification_icon` / `image_path_ios_dark` / `web` options exist but
+  we're not using them yet; add them per-app only when there's a real need.
+
 ## Deploying to an iPhone
 
 These apps already run on Android. To get them onto a physical iPhone the first time, work through the sections below in order. Steps 1 and 2 are one-time per machine / Apple ID; step 3 is per app; steps 4–5 are per build.

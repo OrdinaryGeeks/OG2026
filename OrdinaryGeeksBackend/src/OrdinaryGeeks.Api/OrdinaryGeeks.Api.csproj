@@ -29,6 +29,7 @@
     <ProjectReference Include="..\OrdinaryGeeks.CanvasVoices\OrdinaryGeeks.CanvasVoices.csproj" />
     <ProjectReference Include="..\OrdinaryGeeks.Wardrobe\OrdinaryGeeks.Wardrobe.csproj" />
     <ProjectReference Include="..\OrdinaryGeeks.Transform\OrdinaryGeeks.Transform.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.ImportantDocs\OrdinaryGeeks.ImportantDocs.csproj" />
   </ItemGroup>
 
   <ItemGroup>

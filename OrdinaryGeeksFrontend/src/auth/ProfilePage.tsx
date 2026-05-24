@@ -4,9 +4,11 @@ import { useAuthStore } from './authStore';
 const TABS = ['Account', 'Arcade', 'Atelier', 'TLife', 'PriceProof', 'Wardrobe'] as const;
 type Tab = typeof TABS[number];
 
+type EnableableSection = 'arcade' | 'atelier' | 'tlife' | 'priceproof';
+
 export function ProfilePage() {
   const [tab, setTab] = useState<Tab>('Account');
-  const { user, profiles, clear } = useAuthStore();
+  const { user, profiles, clear, enableSection } = useAuthStore();
 
   if (!user) return null;
 
@@ -39,10 +41,10 @@ export function ProfilePage() {
           <button onClick={clear}>Sign out</button>
         </section>
       )}
-      {tab === 'Arcade' && <SectionTab name="arcade" profile={profiles.arcade} />}
-      {tab === 'Atelier' && <SectionTab name="atelier" profile={profiles.atelier} />}
-      {tab === 'TLife' && <SectionTab name="tlife" profile={profiles.tlife} />}
-      {tab === 'PriceProof' && <SectionTab name="priceproof" profile={profiles.priceproof} />}
+      {tab === 'Arcade' && <SectionTab name="arcade" profile={profiles.arcade} onEnable={enableSection} />}
+      {tab === 'Atelier' && <SectionTab name="atelier" profile={profiles.atelier} onEnable={enableSection} />}
+      {tab === 'TLife' && <SectionTab name="tlife" profile={profiles.tlife} onEnable={enableSection} />}
+      {tab === 'PriceProof' && <SectionTab name="priceproof" profile={profiles.priceproof} onEnable={enableSection} />}
       {tab === 'Wardrobe' && <WardrobeTab />}
     </div>
   );
@@ -57,12 +59,37 @@ function WardrobeTab() {
   );
 }
 
-function SectionTab({ name, profile }: { name: string; profile: unknown }) {
+function SectionTab({
+  name,
+  profile,
+  onEnable,
+}: {
+  name: EnableableSection;
+  profile: unknown;
+  onEnable: (s: EnableableSection) => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   if (!profile) {
+    async function handleEnable() {
+      setBusy(true);
+      setError(null);
+      try {
+        await onEnable(name);
+      } catch (err: any) {
+        setError(err?.response?.data?.message ?? 'Failed to enable section');
+      } finally {
+        setBusy(false);
+      }
+    }
     return (
       <section>
         <p>You haven't enabled <strong>{name}</strong> yet.</p>
-        <button>Enable {name}</button>
+        <button onClick={handleEnable} disabled={busy}>
+          {busy ? 'Enabling…' : `Enable ${name}`}
+        </button>
+        {error && <p style={{ color: '#c33', marginTop: 8 }}>{error}</p>}
       </section>
     );
   }

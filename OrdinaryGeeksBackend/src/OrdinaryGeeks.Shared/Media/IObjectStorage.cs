@@ -31,6 +31,15 @@ public interface IObjectStorage
     /// handed out a presigned URL. Returns null if the object is missing.
     /// </summary>
     Task<ObjectMetadata?> HeadAsync(string key, CancellationToken ct = default);
+
+    /// <summary>Server-mediated upload. Use when the bytes have to pass
+    /// through the API (e.g. for encryption-at-rest with a server-held
+    /// key) and presigned PUT isn't appropriate.</summary>
+    Task PutBytesAsync(string key, byte[] bytes, string contentType, CancellationToken ct = default);
+
+    /// <summary>Server-mediated download. Pulls the whole object into memory —
+    /// caller is responsible for size bounding.</summary>
+    Task<byte[]> GetBytesAsync(string key, CancellationToken ct = default);
 }
 
 public sealed record PresignedUpload(string Key, string Url, string Method, DateTimeOffset ExpiresAt);

@@ -18,6 +18,7 @@ const PriceProofShell = lazy(() => import('./sections/priceproof/PriceProofShell
 const WardrobeShell = lazy(() => import('./sections/wardrobe/WardrobeShell').then((m) => ({ default: m.WardrobeShell })));
 const TransformShell = lazy(() => import('./sections/transform/TransformShell').then((m) => ({ default: m.TransformShell })));
 const CanvasVoicesShell = lazy(() => import('./sections/canvasvoices/CanvasVoicesShell').then((m) => ({ default: m.CanvasVoicesShell })));
+const ImportantDocsShell = lazy(() => import('./sections/importantdocs/ImportantDocsShell').then((m) => ({ default: m.ImportantDocsShell })));
 
 function LandingPage() {
   return (
@@ -97,6 +98,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Suspense fallback={<SectionLoading />}><CanvasVoicesShell /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="importantdocs/*"
+            element={
+              <ProtectedRoute>
+                <Suspense fallback={<SectionLoading />}><ImportantDocsShell /></Suspense>
               </ProtectedRoute>
             }
           />

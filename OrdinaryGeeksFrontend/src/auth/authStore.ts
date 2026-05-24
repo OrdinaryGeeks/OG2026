@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { api } from '../api/client';
 
 interface UserSummary {
   id: string;
@@ -17,6 +18,8 @@ interface Profiles {
 
 type Status = 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
 
+type SectionName = 'arcade' | 'atelier' | 'tlife' | 'priceproof' | 'canvasvoices';
+
 interface AuthState {
   token: string | null;
   expiresAt: string | null;
@@ -25,7 +28,8 @@ interface AuthState {
   status: Status;
   setSession(token: string, expiresAt: string, user: UserSummary, profiles: Profiles): void;
   clear(): void;
-  hasSection(s: 'arcade' | 'atelier' | 'tlife' | 'priceproof' | 'canvasvoices'): boolean;
+  hasSection(s: SectionName): boolean;
+  enableSection(s: SectionName): Promise<void>;
 }
 
 const STORAGE_KEY = 'ordinarygeeks.auth';
@@ -55,5 +59,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   hasSection(s) {
     return get().profiles?.[s] != null;
+  },
+  async enableSection(s) {
+    const { data } = await api.post(`/api/me/sections/${s}`);
+    const state = get();
+    const nextProfiles: Profiles = { ...state.profiles, [s]: data.profile };
+    set({ profiles: nextProfiles });
+    if (state.token && state.expiresAt && state.user) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        token: state.token,
+        expiresAt: state.expiresAt,
+        user: state.user,
+        profiles: nextProfiles,
+      }));
+    }
   },
 }));
