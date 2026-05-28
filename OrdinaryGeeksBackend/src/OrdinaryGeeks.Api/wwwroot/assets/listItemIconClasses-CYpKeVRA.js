@@ -1,0 +1,1 @@
+import{ot as e,st as t}from"./index-Dn0YlOBN.js";function n(e){return t(`MuiListItemIcon`,e)}var r=e(`MuiListItemIcon`,[`root`,`alignItemsFlexStart`]);export{r as n,n as t};

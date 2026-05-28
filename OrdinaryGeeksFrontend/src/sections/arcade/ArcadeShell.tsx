@@ -5,6 +5,7 @@ import { useAuthStore as useArcadeStore } from '@arcade/auth/store';
 import { Shell } from '@arcade/components/Shell';
 import { GamesListPage } from '@arcade/pages/GamesListPage';
 import { GameDetailPage } from '@arcade/pages/GameDetailPage';
+import { NewGamePage } from '@arcade/pages/NewGamePage';
 import { DataFileListPage } from '@arcade/pages/DataFileListPage';
 import { DataFileEditPage } from '@arcade/pages/DataFileEditPage';
 import { AdminPlayersPage } from '@arcade/pages/AdminPlayersPage';
@@ -49,6 +50,7 @@ export function ArcadeShell() {
           <Route element={<Shell />}>
             <Route index element={<Navigate to="games" replace />} />
             <Route path="games" element={<GamesListPage />} />
+            <Route path="games/new" element={<AdminOnly><NewGamePage /></AdminOnly>} />
             <Route path="games/:gameSlug" element={<GameDetailPage />} />
             <Route path="games/:gameSlug/datafiles/:kind" element={<DataFileListPage />} />
             <Route path="games/:gameSlug/datafiles/:kind/new" element={<DataFileEditPage mode="create" />} />

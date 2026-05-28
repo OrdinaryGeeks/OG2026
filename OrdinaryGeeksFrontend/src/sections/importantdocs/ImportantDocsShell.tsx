@@ -3,7 +3,6 @@ import {
   AppBar, Box, Container, CssBaseline, StyledEngineProvider, ThemeProvider, Toolbar,
   Typography, createTheme,
 } from '@mui/material';
-import ShieldIcon from '@mui/icons-material/Shield';
 import { AppLockGate } from './AppLock';
 import { DocumentsListPage } from './pages/DocumentsListPage';
 import { UploadDocumentPage } from './pages/UploadDocumentPage';
@@ -26,7 +25,11 @@ export function ImportantDocsShell() {
         <AppBar position="static" color="default" elevation={0}>
           <Toolbar variant="dense">
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <ShieldIcon fontSize="small" />
+              <img
+                src="/images/importantDocTracker.png"
+                alt="Important Documents"
+                style={{ height: 32, width: 'auto', display: 'block' }}
+              />
               <Typography variant="h6">Important Documents</Typography>
             </Box>
           </Toolbar>

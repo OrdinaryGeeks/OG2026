@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../api_client.dart';
 import '../api_models.dart';
+import '../services/pending_action_queue.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
@@ -50,12 +51,43 @@ class _BookingFlowScreenState extends State<BookingFlowScreen> {
   Future<void> _confirm() async {
     if (_selectedSlot == null) return;
     setState(() => _submitting = true);
+
+    // Queue first, send second — same pattern as the other apps. A
+    // booking attempt that fails midway through (server hiccup, lost
+    // signal between tap and response) survives so the user can retry
+    // from the Upload button without re-picking the slot.
+    final pending = PendingAction(
+      id: '',
+      kind: PendingActionKind.booking,
+      queuedAt: DateTime.now(),
+      vendorId: widget.vendor.id,
+      serviceId: widget.service.id,
+      startsAtUtc: _selectedSlot!,
+    );
+
+    String? queueId;
+    try {
+      queueId = await PendingActionQueue.instance.enqueue(pending);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppTheme.ink,
+          content: Text('Could not save locally: $e',
+              style: AppTheme.sans(color: AppTheme.cream)),
+        ),
+      );
+      setState(() => _submitting = false);
+      return;
+    }
+
     try {
       await widget.api.createBooking(
         vendorId: widget.vendor.id,
         serviceId: widget.service.id,
         startsAtUtc: _selectedSlot!,
       );
+      await PendingActionQueue.instance.remove(queueId);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
@@ -67,7 +99,8 @@ class _BookingFlowScreenState extends State<BookingFlowScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppTheme.ink,
-          content: Text(e.toString(),
+          content: Text('Saved offline — retry from the Upload button. '
+              '${e.toString()}',
               style: AppTheme.sans(color: AppTheme.cream)),
         ),
       );

@@ -3,6 +3,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OrdinaryGeeks.ImportantDocs.Crypto;
 using OrdinaryGeeks.ImportantDocs.Persistence;
+using OrdinaryGeeks.ImportantDocs.Services;
+using OrdinaryGeeks.Shared.Identity;
 using OrdinaryGeeks.Shared.Media;
 
 namespace OrdinaryGeeks.ImportantDocs.Startup;
@@ -24,6 +26,7 @@ public static class ImportantDocsServiceCollectionExtensions
         services.AddSingleton<DocumentCipher>();
 
         services.AddR2ObjectStorage(cfg);
+        services.AddScoped<IUserDataPurger, ImportantDocsUserDataPurger>();
         return services;
     }
 }

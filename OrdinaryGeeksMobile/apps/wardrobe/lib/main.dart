@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/wardrobe_provider.dart';
-import 'providers/nutrition_provider.dart';
+import 'providers/auth_provider.dart';
 import 'screens/home_screen.dart';
 
 void main() {
@@ -13,7 +13,7 @@ void main() {
           create: (_) => WardrobeProvider()..loadAll(),
         ),
         ChangeNotifierProvider(
-          create: (_) => NutritionProvider()..init(),
+          create: (_) => AuthProvider()..init(),
         ),
       ],
       child: const WardrobeApp(),

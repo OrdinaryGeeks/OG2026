@@ -28,8 +28,13 @@
     <ProjectReference Include="..\OrdinaryGeeks.PriceProof\OrdinaryGeeks.PriceProof.csproj" />
     <ProjectReference Include="..\OrdinaryGeeks.CanvasVoices\OrdinaryGeeks.CanvasVoices.csproj" />
     <ProjectReference Include="..\OrdinaryGeeks.Wardrobe\OrdinaryGeeks.Wardrobe.csproj" />
-    <ProjectReference Include="..\OrdinaryGeeks.Transform\OrdinaryGeeks.Transform.csproj" />
     <ProjectReference Include="..\OrdinaryGeeks.ImportantDocs\OrdinaryGeeks.ImportantDocs.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.VersusConnect\OrdinaryGeeks.VersusConnect.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.Budget\OrdinaryGeeks.Budget.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.GrillCook\OrdinaryGeeks.GrillCook.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.GroupNoteTake\OrdinaryGeeks.GroupNoteTake.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.ShuffleUp\OrdinaryGeeks.ShuffleUp.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.Casino\OrdinaryGeeks.Casino.csproj" />
   </ItemGroup>
 
   <ItemGroup>

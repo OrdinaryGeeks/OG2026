@@ -1,6 +1,6 @@
 # Running OrdinaryGeeks
 
-This doc explains, end to end, how to bring up everything in this repo: the consolidated `.NET` backend, the React/Vite frontend, and the six Flutter mobile apps. It assumes you're starting from a clean checkout and have nothing else.
+This doc explains, end to end, how to bring up everything in this repo: the consolidated `.NET` backend, the React/Vite frontend, and the Flutter mobile apps. It assumes you're starting from a clean checkout and have nothing else.
 
 If you want the shortest path to "see something working," skip to **[Path 1 — Backend + Frontend, locally](#path-1--backend--frontend-locally)**.
 
@@ -11,26 +11,26 @@ MayProjects/
 ├── README.md                            # top-level overview + pointers
 ├── RUNNING.md                           # this file
 │
-├── OrdinaryGeeksBackend/                # one .NET 9 ASP.NET Core host for all six sections
+├── OrdinaryGeeksBackend/                # one .NET 9 ASP.NET Core host for every section
 │   ├── OrdinaryGeeksBackend.slnx
 │   ├── README.md
-│   ├── src/
-│   │   ├── OrdinaryGeeks.Api/           # the web host (port 5080); Program.cs wires modules + hubs
-│   │   ├── OrdinaryGeeks.Shared/        # Identity, JWT issuer, AppDbContext, StartupTasksService
-│   │   ├── OrdinaryGeeks.Arcade/        # arcade entities + ChatHub
-│   │   ├── OrdinaryGeeks.Atelier/       # vendor/booking entities
-│   │   ├── OrdinaryGeeks.TLife/         # the four-pillar TLife product + GroupChatHub + seeders
-│   │   ├── OrdinaryGeeks.PriceProof/    # price-history entities + hosted jobs
-│   │   └── OrdinaryGeeks.CanvasVoices/  # canvas-location entities
+│   ├── src/                             # OrdinaryGeeks.Api (host) + OrdinaryGeeks.Shared (Identity/JWT)
+│   │   │                                #   + one OrdinaryGeeks.<Section> class library per product:
+│   │   │                                #   Arcade, Atelier, TLife, PriceProof, CanvasVoices, Wardrobe,
+│   │   │                                #   ImportantDocs, VersusConnect, Budget, GrillCook,
+│   │   │                                #   GroupNoteTake, Casino, ShuffleUp
+│   │   └── OrdinaryGeeks.Api/Program.cs # wires every Add<Section>Module(...) + maps the SignalR hubs
+│   ├── tests/OrdinaryGeeks.ShuffleUp.Tests/   # card-game engine tests (the only backend test project)
 │   └── tools/OrdinaryGeeks.DbMigrator/  # CLI for applying every section's migrations
 │
-├── OrdinaryGeeksFrontend/               # Vite + React 18 SPA (port 5173)
+├── OrdinaryGeeksFrontend/               # Vite + React 18 SPA (port 5173), 14 lazy-loaded sections
 │   ├── README.md
 │   ├── package.json
-│   ├── vite.config.ts                   # proxies /api and /hubs to the backend
-│   └── src/sections/{arcade,atelier,tlife,priceproof,wardrobe,canvasvoices}/
+│   ├── vite.config.ts                   # proxies /api and /hubs (ws:true) to the backend
+│   └── src/sections/{arcade,atelier,tlife,priceproof,wardrobe,canvasvoices,importantdocs,
+│                     versusconnect,grillcook,budget,groupnotetake,casino,shuffleup,admin}/
 │
-└── OrdinaryGeeksMobile/                 # Melos workspace, six Flutter apps
+└── OrdinaryGeeksMobile/                 # Melos workspace, 12 app folders (13 installables)
     ├── README.md
     ├── melos.yaml
     ├── packages/ordinarygeeks_auth/     # shared auth client
@@ -39,7 +39,14 @@ MayProjects/
         ├── canvasvoices
         ├── priceproof
         ├── transformative-flutter       # the TLife app (Body/Community/Spirit/Mind pillars)
-        └── wardrobe
+        ├── wardrobe
+        ├── important_document_tracker
+        ├── versusconnect                # nearby events / map / friends / ratings
+        ├── budget                        # encrypted snapshot sync
+        ├── grillcook                     # cook timer + local notifications
+        ├── groupnotetake                 # class study groups
+        ├── casino                        # spending tracker
+        └── shuffleup                     # real-time card games (SignalR)
 ```
 
 ## Prerequisites by path
@@ -112,14 +119,12 @@ cd OrdinaryGeeksBackend
 dotnet run --project tools/OrdinaryGeeks.DbMigrator -- migrate
 ```
 
-You should see, in order:
+You should see Identity first, then every section context, then a final line:
 - `AppDbContext (Identity): applying N migrations` (creates `AspNetUsers`, `AspNetRoles`, etc.)
-- `ArcadeDbContext: applying ...`
-- `AtelierDbContext: applying ...`
-- `TLifeDbContext: applying 6 migrations` (Initial → DeviceRegistrations → AccountabilityGroups → Steeple → MindChallenges → Crosswords → CrosswordDrafts → HintsAndRevealedCells)
-- `PriceProofDbContext: applying ...`
-- `CanvasVoicesDbContext: applying ...`
+- `ArcadeDbContext`, `AtelierDbContext`, `TLifeDbContext`, `PriceProofDbContext`, `CanvasVoicesDbContext`, `WardrobeDbContext`, `ImportantDocsDbContext`, `VersusConnectDbContext`, `BudgetDbContext`, `GrillCookDbContext`, `GroupNoteTakeDbContext`, `CasinoDbContext`, `ShuffleUpDbContext`: `applying ...`
 - `All migrations applied.`
+
+> `DbMigrator` is the complete migrator (every context, dependency-ordered). The convenience script `migrate.ps1` only updates the seven newest contexts via `dotnet ef database update` — use it for quick iteration on those, but `DbMigrator` for a fresh DB.
 
 ### 4. Run the backend
 
@@ -206,7 +211,7 @@ Vite's proxy will route `/api/*` and `/hubs/*` to `$VITE_API_BASE`. SignalR nego
 
 ## Path 4 — Flutter mobile app (transformative-flutter / TLife)
 
-The TLife app is in `apps/transformative-flutter`. It's the most fully-featured of the six and exercises every TLife pillar.
+The TLife app is in `apps/transformative-flutter`. It's the most fully-featured app in the workspace and exercises every TLife pillar.
 
 ### 1. Bootstrap the Melos workspace
 
@@ -248,7 +253,7 @@ In the app: tap the overflow menu in the home-screen AppBar — **Community**, *
 
 ### Other Flutter apps
 
-The other five (`atelier/client_app`, `atelier/vendor_app`, `priceproof`, `wardrobe`, `canvasvoices`) follow the same recipe — `melos bootstrap` once at the workspace, then `flutter run` from the app folder. All six share the unified `ordinarygeeks.auth` session, so a login on one is picked up by the next launch of any other.
+Every other app (`atelier/client_app`, `atelier/vendor_app`, `priceproof`, `wardrobe`, `canvasvoices`, `important_document_tracker`, `versusconnect`, `budget`, `grillcook`, `groupnotetake`, `casino`, `shuffleup`) follows the same recipe — `melos bootstrap` once at the workspace, then `flutter run` from the app folder. Each app's own `README.md` documents its features and what to test. All of them share the unified `ordinarygeeks.auth` session, so a login on one is picked up by the next launch of any other.
 
 ---
 

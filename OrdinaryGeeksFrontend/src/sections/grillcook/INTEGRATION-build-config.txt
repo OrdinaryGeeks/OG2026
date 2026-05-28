@@ -1,0 +1,34 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// INTEGRATION SNIPPETS — vite.config.ts and tsconfig.app.json
+//
+// Add the @grillcook/* alias mirroring @budget/*, @arcade/*, etc.
+// ─────────────────────────────────────────────────────────────────────────────
+
+
+// ── vite.config.ts ──
+
+  resolve: {
+    alias: {
+      // ... existing aliases ...
+      '@grillcook': path.resolve(__dirname, 'src/sections/grillcook'),
+    },
+  },
+
+
+// ── tsconfig.app.json ──
+
+  "compilerOptions": {
+    "paths": {
+      // ... existing paths ...
+      "@grillcook/*": ["src/sections/grillcook/*"]
+    }
+  }
+
+
+// ── package.json ──
+// Most deps are already there if Budget was installed. Only one possibly new:
+//
+//   npm install zustand
+//
+// If Budget Stage 2a is already installed, zustand and @mui/icons-material
+// are already present. No additional deps for GrillCook Stage 2a.

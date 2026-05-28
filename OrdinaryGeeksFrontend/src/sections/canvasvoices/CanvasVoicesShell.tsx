@@ -25,8 +25,11 @@ export function CanvasVoicesShell() {
               <Typography variant="h6">Canvas Voices</Typography>
             </Box>
             <Box display="flex" gap={2}>
-              <Link to="groups" style={{ color: 'inherit' }}>Groups</Link>
-              <Link to="me/checkins" style={{ color: 'inherit' }}>My check-ins</Link>
+              {/* Absolute paths: React Router 7 resolves relative `to`
+                  against the current URL, so clicking "Groups" from
+                  /canvasvoices/groups would compound the path. */}
+              <Link to="/canvasvoices/groups" style={{ color: 'inherit' }}>Groups</Link>
+              <Link to="/canvasvoices/me/checkins" style={{ color: 'inherit' }}>My check-ins</Link>
             </Box>
           </Toolbar>
         </AppBar>

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useAuthStore } from './authStore';
 
-const TABS = ['Account', 'Arcade', 'Atelier', 'TLife', 'PriceProof', 'Wardrobe'] as const;
+const TABS = ['Account', 'Arcade', 'Atelier', 'TLife', 'PriceProof', 'VersusConnect', 'Wardrobe'] as const;
 type Tab = typeof TABS[number];
 
-type EnableableSection = 'arcade' | 'atelier' | 'tlife' | 'priceproof';
+type EnableableSection = 'arcade' | 'atelier' | 'tlife' | 'priceproof' | 'versusconnect';
 
 export function ProfilePage() {
   const [tab, setTab] = useState<Tab>('Account');
@@ -45,6 +45,7 @@ export function ProfilePage() {
       {tab === 'Atelier' && <SectionTab name="atelier" profile={profiles.atelier} onEnable={enableSection} />}
       {tab === 'TLife' && <SectionTab name="tlife" profile={profiles.tlife} onEnable={enableSection} />}
       {tab === 'PriceProof' && <SectionTab name="priceproof" profile={profiles.priceproof} onEnable={enableSection} />}
+      {tab === 'VersusConnect' && <SectionTab name="versusconnect" profile={profiles.versusconnect} onEnable={enableSection} />}
       {tab === 'Wardrobe' && <WardrobeTab />}
     </div>
   );

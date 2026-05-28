@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/local_photo_store.dart';
+import '../services/pending_submission_queue.dart';
 import '../services/price_tag_ocr.dart';
 import '../widgets/verdict_card.dart';
 import 'barcode_scanner_screen.dart';
@@ -144,56 +145,105 @@ class _SubmitPriceScreenState extends State<SubmitPriceScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() { _busy = true; _result = null; });
+
+    // Snapshot the form into a queue entry first. If the network/server
+    // call below fails, the queue retains the submission so the user can
+    // retry from the home screen's Upload button without re-filling the
+    // form. On success we remove the queue entry.
+    final observedAt = DateTime.now();
+    final pending = PendingSubmission(
+      id: '',
+      itemName: _itemName.text.trim(),
+      retailerName: _retailerName.text.trim(),
+      brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(),
+      url: _sourceType == SourceType.online
+          ? (_url.text.trim().isEmpty ? null : _url.text.trim())
+          : null,
+      sourceType: _sourceType,
+      price: double.parse(_price.text),
+      originalPrice: _originalPrice.text.isEmpty
+          ? null
+          : double.tryParse(_originalPrice.text),
+      isAdvertisedSale: _isAdvertisedSale,
+      saleLabel: _saleLabel.text.trim().isEmpty
+          ? null
+          : _saleLabel.text.trim(),
+      scannedBarcode: _scannedBarcode,
+      localPhotoRef: _photoLocalRef,
+      sharePhotoPublicly: _shareSubmissionPhotoPublicly,
+      latitude: _location?.latitude,
+      longitude: _location?.longitude,
+      observedAt: observedAt,
+      queuedAt: DateTime.now(),
+    );
+
+    String? queueId;
+    try {
+      queueId = await PendingSubmissionQueue.instance.enqueue(pending);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Could not save submission locally: $e'),
+          backgroundColor: const Color(0xFFD9322F),
+        ));
+        setState(() => _busy = false);
+      }
+      return;
+    }
+
     try {
       // 1. Find or create item by name
       ItemResponse item;
-      final search = await _api.searchItems(q: _itemName.text.trim());
+      final search = await _api.searchItems(q: pending.itemName);
       final existingMatch = search.firstWhere(
-        (i) => i.canonicalName.toLowerCase() == _itemName.text.trim().toLowerCase(),
+        (i) => i.canonicalName.toLowerCase() == pending.itemName.toLowerCase(),
         orElse: () => ItemResponse(itemId: 0, slug: '', canonicalName: ''),
       );
       if (existingMatch.itemId != 0) {
         item = existingMatch;
       } else {
         item = await _api.createItem(CreateItemRequest(
-          canonicalName: _itemName.text.trim(),
-          brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(),
-          barcode: _scannedBarcode,
+          canonicalName: pending.itemName,
+          brand: pending.brand,
+          barcode: pending.scannedBarcode,
         ));
       }
 
       // 2. Optionally upload the photo (only if user opted in)
       String? publicUrl;
-      if (_shareSubmissionPhotoPublicly && _photoFile != null) {
+      if (pending.sharePhotoPublicly && _photoFile != null) {
         publicUrl = await _api.uploadPhoto(item.itemId, _photoFile!);
       }
 
       // 3. Submit the price entry
       final source = SourceDto(
-        retailerName: _retailerName.text.trim(),
-        sourceType: _sourceType,
-        url: _sourceType == SourceType.online ? _url.text.trim() : null,
-        latitude: _location?.latitude,
-        longitude: _location?.longitude,
+        retailerName: pending.retailerName,
+        sourceType: pending.sourceType,
+        url: pending.url,
+        latitude: pending.latitude,
+        longitude: pending.longitude,
       );
 
       final result = await _api.submitPrice(item.itemId, CreatePriceEntryRequest(
-        price: double.parse(_price.text),
-        originalPrice: _originalPrice.text.isEmpty ? null : double.tryParse(_originalPrice.text),
-        isAdvertisedSale: _isAdvertisedSale,
-        saleLabel: _saleLabel.text.trim().isEmpty ? null : _saleLabel.text.trim(),
-        observedAt: DateTime.now(),
-        localPhotoRef: _photoLocalRef,
+        price: pending.price,
+        originalPrice: pending.originalPrice,
+        isAdvertisedSale: pending.isAdvertisedSale,
+        saleLabel: pending.saleLabel,
+        observedAt: pending.observedAt,
+        localPhotoRef: pending.localPhotoRef,
         photoUrl: publicUrl,
         photoIsPublic: publicUrl != null,
         source: source,
       ));
 
+      // Made it to the server — drop the queue entry.
+      await PendingSubmissionQueue.instance.remove(queueId);
       setState(() => _result = result);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          content: Text('Saved offline — retry from the home screen. '
+              '${e.toString().replaceFirst('Exception: ', '')}'),
           backgroundColor: const Color(0xFFD9322F),
         ));
       }

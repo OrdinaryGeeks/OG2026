@@ -6,6 +6,8 @@ using OrdinaryGeeks.PriceProof.Domain;
 using OrdinaryGeeks.PriceProof.Persistence;
 using OrdinaryGeeks.Shared.Identity;
 using OrdinaryGeeks.Shared.Persistence;
+using OrdinaryGeeks.VersusConnect.Persistence;
+using OrdinaryGeeks.VersusConnect.Services;
 
 namespace OrdinaryGeeks.Api.Services;
 
@@ -22,23 +24,32 @@ namespace OrdinaryGeeks.Api.Services;
 public class SectionProfileService
 {
     public static readonly IReadOnlyList<string> KnownSections =
-        new[] { "arcade", "atelier", "tlife", "priceproof" };
+        new[] { "arcade", "atelier", "tlife", "priceproof", "versusconnect" };
 
     private readonly AppDbContext _app;
     private readonly ArcadeDbContext _arcade;
     private readonly AtelierDbContext _atelier;
     private readonly PriceProofDbContext _priceproof;
+    private readonly VersusConnectDbContext _versusconnect;
+    private readonly PlayerProfileService _vcProfiles;
+    private readonly AvatarUrlResolver _vcAvatars;
 
     public SectionProfileService(
         AppDbContext app,
         ArcadeDbContext arcade,
         AtelierDbContext atelier,
-        PriceProofDbContext priceproof)
+        PriceProofDbContext priceproof,
+        VersusConnectDbContext versusconnect,
+        PlayerProfileService vcProfiles,
+        AvatarUrlResolver vcAvatars)
     {
         _app = app;
         _arcade = arcade;
         _atelier = atelier;
         _priceproof = priceproof;
+        _versusconnect = versusconnect;
+        _vcProfiles = vcProfiles;
+        _vcAvatars = vcAvatars;
     }
 
     public static bool IsValid(string section) => KnownSections.Contains(section);
@@ -59,6 +70,7 @@ public class SectionProfileService
                 "atelier" => await BuildAtelierAsync(userId, ct),
                 "tlife" => BuildTLife(),
                 "priceproof" => await BuildPriceProofAsync(userId, ct),
+                "versusconnect" => await BuildVersusConnectAsync(userId, ct),
                 _ => null,
             };
         }
@@ -94,7 +106,38 @@ public class SectionProfileService
             "atelier" => await BuildAtelierAsync(userId, ct),
             "tlife" => BuildTLife(),
             "priceproof" => await EnsurePriceProofAsync(userId, ct),
+            "versusconnect" => await EnsureVersusConnectAsync(userId, displayName, ct),
             _ => null,
+        };
+    }
+
+    private async Task<object> EnsureVersusConnectAsync(string userId, string displayName, CancellationToken ct)
+    {
+        var profile = await _vcProfiles.EnsureAsync(userId, ct);
+        // Seed the display name from the OG account name on first opt-in;
+        // user can override later via PUT /api/versusconnect/profile/me.
+        if (string.IsNullOrWhiteSpace(profile.DisplayName))
+        {
+            profile.DisplayName = displayName;
+            await _versusconnect.SaveChangesAsync(ct);
+        }
+        return await BuildVersusConnectAsync(userId, ct);
+    }
+
+    private async Task<object> BuildVersusConnectAsync(string userId, CancellationToken ct)
+    {
+        var profile = await _versusconnect.PlayerProfiles.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.UserId == userId, ct);
+        var rep = await _versusconnect.PlayerReputations.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.UserId == userId, ct);
+        return new
+        {
+            playerId = profile?.UserId,
+            displayName = profile?.DisplayName,
+            avatarUrl = _vcAvatars.Resolve(profile?.AvatarObjectKey),
+            avgReliability = rep?.AvgReliability ?? 0,
+            avgFun = rep?.AvgFun ?? 0,
+            ratingCount = rep?.RatingCount ?? 0,
         };
     }
 

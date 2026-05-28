@@ -20,8 +20,9 @@ class DatabaseService {
   Future<Database> _init() async {
     final dir = await getApplicationDocumentsDirectory();
     final dbPath = join(dir.path, 'transformativelife.db');
-    // v7: ratings, heart rate, health sync, body-part memory
-    const version = 7;
+    // v8: food provenance tracking (global/cloud/local) to avoid
+    // re-uploading the downloaded global library as personal foods.
+    const version = 8;
     final opts = OpenDatabaseOptions(
       version: version,
       onCreate: _onCreate,
@@ -119,6 +120,7 @@ class DatabaseService {
         serving_size REAL NOT NULL DEFAULT 1,
         serving_unit TEXT NOT NULL DEFAULT \'serving\',
         created_at TEXT NOT NULL,
+        origin TEXT NOT NULL DEFAULT \'local\',
         $_nutritionCols
       )
     ''');
@@ -302,6 +304,16 @@ class DatabaseService {
         }
       } catch (_) {}
     }
+    // v8: food provenance. Existing rows default to 'cloud' because before
+    // this column existed we couldn't tell global vs personal — defaulting
+    // to 'cloud' keeps them out of the default upload selection so the
+    // sync button doesn't re-push the entire downloaded global library.
+    if (oldVersion < 8) {
+      try {
+        await db.execute(
+            "ALTER TABLE food_items ADD COLUMN origin TEXT NOT NULL DEFAULT 'cloud'");
+      } catch (_) {}
+    }
   }
 
   // ── Food Items ─────────────────────────────────────────────────────────────
@@ -343,6 +355,59 @@ class DatabaseService {
   Future<void> deleteFoodItem(String id) async {
     final db = await database;
     await db.delete('food_items', where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Returns just the foods whose [FoodItem.origin] is in [origins]. Used by
+  /// the upload sheet to filter what gets pushed to the server.
+  Future<List<FoodItem>> getFoodItemsByOrigin(Set<FoodOrigin> origins) async {
+    if (origins.isEmpty) return const [];
+    final db = await database;
+    final marks = List.filled(origins.length, '?').join(',');
+    final args = origins.map(foodOriginToString).toList();
+    final rows = await db.rawQuery(
+        'SELECT * FROM food_items WHERE origin IN ($marks) ORDER BY name ASC',
+        args);
+    return rows.map(FoodItem.fromMap).toList();
+  }
+
+  /// Counts per [FoodOrigin]. Missing keys mean zero.
+  Future<Map<FoodOrigin, int>> countFoodItemsByOrigin() async {
+    final db = await database;
+    final rows = await db.rawQuery(
+        'SELECT origin, COUNT(*) AS n FROM food_items GROUP BY origin');
+    final out = <FoodOrigin, int>{
+      FoodOrigin.local: 0,
+      FoodOrigin.cloud: 0,
+      FoodOrigin.global: 0,
+    };
+    for (final r in rows) {
+      final o = foodOriginFromString(r['origin'] as String?);
+      out[o] = (r['n'] as num).toInt();
+    }
+    return out;
+  }
+
+  /// Stamps [origin] on every food whose id appears in [ids]. Used both by
+  /// downloads (to mark globals as 'global' and cloud-personals as 'cloud')
+  /// and by the on-demand re-categorize action.
+  Future<int> setFoodItemsOrigin(
+      Iterable<String> ids, FoodOrigin origin) async {
+    final list = ids.toList(growable: false);
+    if (list.isEmpty) return 0;
+    final db = await database;
+    final originStr = foodOriginToString(origin);
+    int updated = 0;
+    // Chunk to keep the parameter count under SQLite's default 999 limit.
+    const chunkSize = 500;
+    for (var i = 0; i < list.length; i += chunkSize) {
+      final end = i + chunkSize > list.length ? list.length : i + chunkSize;
+      final chunk = list.sublist(i, end);
+      final marks = List.filled(chunk.length, '?').join(',');
+      updated += await db.rawUpdate(
+          'UPDATE food_items SET origin = ? WHERE id IN ($marks)',
+          [originStr, ...chunk]);
+    }
+    return updated;
   }
 
   // ── Unit Settings ──────────────────────────────────────────────────────────

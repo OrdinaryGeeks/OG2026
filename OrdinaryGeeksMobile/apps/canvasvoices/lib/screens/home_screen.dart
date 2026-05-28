@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart';
 import '../models/canvas_models.dart';
 import '../services/api_service.dart';
+import '../services/canvasvoices_upload_driver.dart';
 import 'group_detail_screen.dart';
 import 'check_in_screen.dart';
 
@@ -23,6 +25,10 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Canvas Voices'),
         actions: [
+          UploadButton(
+            driversBuilder: () =>
+                [CanvasVoicesUploadDriver(api: widget.api)],
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {

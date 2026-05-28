@@ -6,7 +6,8 @@ import {
   Menu as MenuIcon, RestaurantMenu, FitnessCenter, MenuBook,
   Public, CloudUpload, AdminPanelSettings, Dashboard,
   Logout, AccountCircle, EventNote, ShoppingCart, Groups,
-  ChurchOutlined, Psychology, GridOn,
+  ChurchOutlined, Psychology, GridOn, PhotoLibrary, AutoStories,
+  ArrowBack,
 } from '@mui/icons-material';
 import { ReactNode, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -29,6 +30,8 @@ const items: NavItem[] = [
   { label: 'Global Foods', path: '/tlife/global-foods', icon: <Public /> },
   { label: 'Meals', path: '/tlife/meals', icon: <RestaurantMenu /> },
   { label: 'Workouts', path: '/tlife/workouts', icon: <FitnessCenter /> },
+  { label: 'Progress Photos', path: '/tlife/photos', icon: <PhotoLibrary /> },
+  { label: 'Diary', path: '/tlife/diary', icon: <AutoStories /> },
   { label: 'Community', path: '/tlife/groups', icon: <Groups /> },
   { label: 'The Steeple', path: '/tlife/steeple', icon: <ChurchOutlined /> },
   { label: 'Mental Challenges', path: '/tlife/mind', icon: <Psychology /> },
@@ -74,6 +77,14 @@ export function Layout({ children }: { children: ReactNode }) {
           >
             <MenuIcon />
           </IconButton>
+          <Button
+            color="inherit"
+            startIcon={<ArrowBack />}
+            onClick={() => nav('/')}
+            sx={{ textTransform: 'none', mr: 2, opacity: 0.9 }}
+          >
+            OrdinaryGeeks
+          </Button>
           <Box
             onClick={() => nav('/tlife')}
             sx={{

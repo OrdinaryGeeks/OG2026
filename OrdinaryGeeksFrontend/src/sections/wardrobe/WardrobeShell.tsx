@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import {
-  AppBar, Box, Container, CssBaseline, StyledEngineProvider, ThemeProvider, Toolbar,
+  AppBar, Alert, Box, Button, CircularProgress, Container, CssBaseline,
+  Snackbar, StyledEngineProvider, ThemeProvider, Toolbar, Tooltip,
   Typography, createTheme,
 } from '@mui/material';
+import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
 import { useAuthStore } from '@/auth/authStore';
 import { useWardrobeStore } from './store';
 import { ClothingPage } from './pages/ClothingPage';
@@ -25,10 +27,37 @@ const wardrobeTheme = createTheme({
 export function WardrobeShell() {
   const userId = useAuthStore((s) => s.user?.id);
   const loadWardrobe = useWardrobeStore((s) => s.load);
+  const loadFromCloud = useWardrobeStore((s) => s.loadFromCloud);
+  const cloudLoading = useWardrobeStore((s) => s.cloudLoading);
+  const [snack, setSnack] = useState<{
+    severity: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     if (userId) loadWardrobe(userId);
   }, [userId, loadWardrobe]);
+
+  async function handleLoadFromCloud() {
+    try {
+      const r = await loadFromCloud();
+      if (r.clothing === 0 && r.outfits === 0 && r.tags === 0) {
+        setSnack({
+          severity: 'info',
+          text: 'No wardrobe uploaded yet — push from the phone first.',
+        });
+      } else {
+        setSnack({
+          severity: 'success',
+          text: `Loaded ${r.clothing} items, ${r.outfits} outfits, `
+            + `${r.tags} tags from your phone.`,
+        });
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setSnack({ severity: 'error', text: `Failed to load: ${msg}` });
+    }
+  }
 
   return (
     <StyledEngineProvider injectFirst>
@@ -44,13 +73,36 @@ export function WardrobeShell() {
               />
               <Typography variant="h6">Wardrobe</Typography>
             </Box>
-            <Box display="flex" gap={2}>
-              <Link to="clothing" style={{ color: 'inherit' }}>Clothing</Link>
-              <Link to="catalogues" style={{ color: 'inherit' }}>Catalogues</Link>
-              <Link to="tags" style={{ color: 'inherit' }}>Tags</Link>
-              <Link to="mirror" style={{ color: 'inherit' }}>Mirror</Link>
-              <Link to="outfits" style={{ color: 'inherit' }}>Outfits</Link>
-              <Link to="cloud" style={{ color: 'inherit' }}>Cloud Photos</Link>
+            <Box display="flex" gap={2} alignItems="center">
+              {/* Absolute paths: React Router 7 resolves relative `to`
+                  against the current URL, so `to="clothing"` from
+                  /wardrobe/clothing would compound to
+                  /wardrobe/clothing/clothing on each click. */}
+              <Link to="/wardrobe/clothing" style={{ color: 'inherit' }}>Clothing</Link>
+              <Link to="/wardrobe/catalogues" style={{ color: 'inherit' }}>Catalogues</Link>
+              <Link to="/wardrobe/tags" style={{ color: 'inherit' }}>Tags</Link>
+              <Link to="/wardrobe/mirror" style={{ color: 'inherit' }}>Mirror</Link>
+              <Link to="/wardrobe/outfits" style={{ color: 'inherit' }}>Outfits</Link>
+              <Link to="/wardrobe/cloud" style={{ color: 'inherit' }}>Cloud Photos</Link>
+              <Tooltip
+                title="Pull the latest wardrobe your phone uploaded. Replaces what's in this browser."
+                arrow
+              >
+                <span>
+                  <Button
+                    size="small"
+                    color="inherit"
+                    variant="outlined"
+                    startIcon={cloudLoading
+                      ? <CircularProgress size={14} color="inherit" />
+                      : <CloudDownloadIcon fontSize="small" />}
+                    onClick={handleLoadFromCloud}
+                    disabled={cloudLoading}
+                  >
+                    From cloud
+                  </Button>
+                </span>
+              </Tooltip>
             </Box>
           </Toolbar>
         </AppBar>
@@ -66,6 +118,20 @@ export function WardrobeShell() {
             <Route path="*" element={<Navigate to="clothing" replace />} />
           </Routes>
         </Container>
+        <Snackbar
+          open={!!snack}
+          autoHideDuration={6000}
+          onClose={() => setSnack(null)}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        >
+          <Alert
+            severity={snack?.severity ?? 'info'}
+            onClose={() => setSnack(null)}
+            sx={{ width: '100%' }}
+          >
+            {snack?.text}
+          </Alert>
+        </Snackbar>
       </ThemeProvider>
     </StyledEngineProvider>
   );

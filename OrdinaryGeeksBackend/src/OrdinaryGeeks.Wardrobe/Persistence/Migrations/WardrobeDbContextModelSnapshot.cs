@@ -89,6 +89,39 @@ namespace OrdinaryGeeks.Wardrobe.Persistence.Migrations
 
                     b.ToTable("GarmentPhotos", "wardrobe");
                 });
+
+            modelBuilder.Entity("OrdinaryGeeks.Wardrobe.Domain.WardrobeBackup", b =>
+                {
+                    b.Property<long>("WardrobeBackupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("WardrobeBackupId"));
+
+                    b.Property<string>("Json")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("WardrobeBackupId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("WardrobeBackups", "wardrobe");
+                });
 #pragma warning restore 612, 618
         }
     }

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart';
+import 'package:provider/provider.dart';
 import 'clothing_screen.dart';
 import 'catalogues_screen.dart';
 import 'tags_screen.dart';
 import 'mirror_screen.dart';
 import 'outfit_screen.dart';
-import 'nutrition/nutrition_hub_screen.dart';
+import 'sign_in_screen.dart';
+import '../providers/auth_provider.dart';
+import '../services/wardrobe_backup_driver.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,13 +26,28 @@ class _HomeScreenState extends State<HomeScreen> {
     TagsScreen(),
     MirrorScreen(),
     OutfitScreen(),
-    NutritionHubScreen(),
+    SignInScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: _screens[_currentIndex],
+      // The Mirror tab has its own FAB-style controls; the Account tab is
+      // just sign-in UI. Show the upload FAB on every other tab so the
+      // user can push wardrobe data to the web without leaving the app.
+      floatingActionButton: (_currentIndex == 3 || _currentIndex == 5)
+          ? null
+          : UploadButton(
+              label: 'Upload',
+              icon: Icons.cloud_upload,
+              driversBuilder: () => [
+                WardrobeBackupDriver(
+                  sessionProvider: () =>
+                      context.read<AuthProvider>().session,
+                ),
+              ],
+            ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (i) => setState(() => _currentIndex = i),
@@ -44,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(
               icon: Icon(Icons.style), label: 'Outfit'),
           BottomNavigationBarItem(
-              icon: Icon(Icons.restaurant_menu), label: 'Nutrition'),
+              icon: Icon(Icons.account_circle_outlined), label: 'Account'),
         ],
       ),
     );

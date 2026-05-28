@@ -26,6 +26,8 @@ import { CrosswordPlayPage } from './pages/CrosswordPlayPage';
 import { AdminCrosswordsPage } from './pages/AdminCrosswordsPage';
 import { AdminCrosswordBuilderPage } from './pages/AdminCrosswordBuilderPage';
 import { BackupPage } from './pages/BackupPage';
+import { ProgressPhotosPage } from './pages/ProgressPhotosPage';
+import { DiaryPage } from './pages/DiaryPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
 import { AdminUserDetailPage } from './pages/AdminUserDetailPage';
 
@@ -73,6 +75,8 @@ function TLifeRoutes() {
         <Route path="mind/brain-teasers" element={<BrainTeaserPage />} />
         <Route path="mind/crosswords" element={<CrosswordsPage />} />
         <Route path="mind/crosswords/:id" element={<CrosswordPlayPage />} />
+        <Route path="photos" element={<ProgressPhotosPage />} />
+        <Route path="diary" element={<DiaryPage />} />
         <Route path="backup" element={<BackupPage />} />
         {isAdmin && <Route path="admin/users" element={<AdminUsersPage />} />}
         {isAdmin && <Route path="admin/users/:userId" element={<AdminUserDetailPage />} />}

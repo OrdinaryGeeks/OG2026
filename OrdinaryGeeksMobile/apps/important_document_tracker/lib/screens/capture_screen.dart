@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import '../services/api_client.dart';
+import '../services/upload_queue.dart';
 
 class CaptureScreen extends StatefulWidget {
   const CaptureScreen({super.key, required this.api});
@@ -98,19 +99,52 @@ class _CaptureScreenState extends State<CaptureScreen> {
       setState(() => _error = 'Password is empty — uncheck or enter one.');
       return;
     }
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    // Queue first, upload second. This way a network failure mid-upload
+    // doesn't lose the captured bytes — the user can retry from the list
+    // screen via the unified Upload button, even after they navigate
+    // away or kill the app.
+    final fileName = _fileName ?? 'document';
+    final contentType = _contentType ?? 'application/octet-stream';
+    final password = _setPassword ? _passwordCtrl.text : null;
+    String? queueId;
+    try {
+      queueId = await UploadQueue.instance.enqueue(
+        bytes: _bytes!,
+        fileName: fileName,
+        contentType: contentType,
+        description: desc,
+        password: password,
+      );
+    } catch (e) {
+      setState(() {
+        _error = 'Could not save locally: $e';
+        _busy = false;
+      });
+      return;
+    }
+
     try {
       await widget.api.upload(
         bytes: _bytes!,
-        fileName: _fileName ?? 'document',
-        contentType: _contentType ?? 'application/octet-stream',
+        fileName: fileName,
+        contentType: contentType,
         description: desc,
-        password: _setPassword ? _passwordCtrl.text : null,
+        password: password,
       );
+      await UploadQueue.instance.remove(queueId);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
+      // Upload failed — but the bytes are safely on disk. Tell the user
+      // and bail back to the list, where they can retry via Upload.
+      if (!mounted) return;
       setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
+        _error = 'Saved offline. Tap Upload on the list to retry.\n'
+            '${e.toString().replaceFirst('Exception: ', '')}';
         _busy = false;
       });
     }

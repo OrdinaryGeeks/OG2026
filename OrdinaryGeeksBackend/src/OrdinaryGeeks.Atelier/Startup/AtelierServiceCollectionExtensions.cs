@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OrdinaryGeeks.Atelier.Persistence;
 using OrdinaryGeeks.Atelier.Services;
+using OrdinaryGeeks.Shared.Identity;
 
 namespace OrdinaryGeeks.Atelier.Startup;
 
@@ -24,6 +25,8 @@ public static class AtelierServiceCollectionExtensions
         services.AddScoped<PushService>();
 
         services.AddHttpClient("fcm");
+
+        services.AddScoped<IUserDataPurger, AtelierUserDataPurger>();
         return services;
     }
 }

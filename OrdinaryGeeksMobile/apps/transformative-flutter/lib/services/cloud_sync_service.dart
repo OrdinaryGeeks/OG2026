@@ -42,7 +42,7 @@ class CloudSyncService {
       }
       final batch = res.data ?? const <FoodItem>[];
       for (final f in batch) {
-        await _upsertLocal(f);
+        await _upsertLocal(f.copyWith(origin: FoodOrigin.global));
         globalAdded++;
       }
       if (batch.length < 200) break;
@@ -58,7 +58,7 @@ class CloudSyncService {
       }
       final batch = res.data ?? const <FoodItem>[];
       for (final f in batch) {
-        await _upsertLocal(f);
+        await _upsertLocal(f.copyWith(origin: FoodOrigin.cloud));
         personalAdded++;
       }
       if (batch.length < 200) break;
@@ -66,6 +66,68 @@ class CloudSyncService {
     }
 
     return (globalAdded: globalAdded, personalAdded: personalAdded);
+  }
+
+  /// Re-classifies the local food rows by asking the server which IDs are
+  /// global and which belong to the user's personal cloud library, then
+  /// updating each row's [FoodOrigin]. Used by the upload sheet to clean
+  /// up post-migration rows that defaulted to 'cloud' so the user can
+  /// upload selectively.
+  ///
+  /// Returns a per-origin count of how many local rows were stamped.
+  Future<({int global, int cloud, int local})> recategorizeFromServer({
+    void Function(String stage)? onProgress,
+  }) async {
+    if (!_api.isLoggedIn) throw StateError('Sign in to re-categorize.');
+
+    onProgress?.call('Listing global library…');
+    final globalIds = <String>{};
+    int page = 1;
+    while (true) {
+      final res = await _api.fetchGlobalFoods(page: page, pageSize: 200);
+      if (!res.success) {
+        throw Exception(res.error ?? 'Failed to list global foods.');
+      }
+      final batch = res.data ?? const <FoodItem>[];
+      for (final f in batch) {
+        globalIds.add(f.id);
+      }
+      if (batch.length < 200) break;
+      page++;
+    }
+
+    onProgress?.call('Listing your cloud library…');
+    final cloudIds = <String>{};
+    page = 1;
+    while (true) {
+      final res = await _api.fetchMyFoods(page: page, pageSize: 200);
+      if (!res.success) {
+        throw Exception(res.error ?? 'Failed to list your foods.');
+      }
+      final batch = res.data ?? const <FoodItem>[];
+      for (final f in batch) {
+        cloudIds.add(f.id);
+      }
+      if (batch.length < 200) break;
+      page++;
+    }
+
+    onProgress?.call('Updating local categories…');
+    final all = await _db.getAllFoodItems();
+    final unmatched = all
+        .where((f) => !globalIds.contains(f.id) && !cloudIds.contains(f.id))
+        .map((f) => f.id)
+        .toList();
+
+    await _db.setFoodItemsOrigin(globalIds, FoodOrigin.global);
+    await _db.setFoodItemsOrigin(cloudIds, FoodOrigin.cloud);
+    await _db.setFoodItemsOrigin(unmatched, FoodOrigin.local);
+
+    return (
+      global: globalIds.length,
+      cloud: cloudIds.length,
+      local: unmatched.length,
+    );
   }
 
   Future<void> _upsertLocal(FoodItem incoming) async {

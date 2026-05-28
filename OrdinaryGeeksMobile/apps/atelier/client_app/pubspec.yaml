@@ -16,8 +16,16 @@ dependencies:
   http: ^1.2.0
   shared_preferences: ^2.2.2
   flutter_secure_storage: ^9.0.0
-  firebase_core: ^2.27.0
-  firebase_messaging: ^14.7.19
+  # Bumped to match the shared ordinarygeeks_auth package; the older
+  # 2.x / 14.x line conflicted on version resolution.
+  firebase_core: ^3.6.0
+  firebase_messaging: ^15.1.5
+  # Used by the shared UploadButton / SyncEngine.
+  ordinarygeeks_auth:
+    path: ../../../packages/ordinarygeeks_auth
+  # Persists offline booking + review attempts under the app's private
+  # documents dir so a no-signal moment doesn't lose the form data.
+  path_provider: ^2.1.2
 
 dev_dependencies:
   flutter_test:

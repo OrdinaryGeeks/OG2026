@@ -11,12 +11,23 @@ import './priceproof.css';
 export function PriceProofShell() {
   return (
     <div className="priceproof-shell">
+      <div className="pp-header">
+        <img
+          src="/images/pricesteal.png"
+          alt="Price Steal"
+          style={{ height: 32, width: 'auto', display: 'block' }}
+        />
+        <h1 className="pp-title">Price Steal</h1>
+      </div>
       <nav className="pp-subnav">
-        <Link to="">Search</Link>
-        <Link to="watchlist">Watchlist</Link>
-        <Link to="my-submissions">My Submissions</Link>
-        <Link to="notifications">Notifications</Link>
-        <Link to="reports">Reports</Link>
+        {/* Absolute paths: React Router 7 resolves relative `to` against
+            the current URL, so a relative "watchlist" link compounds to
+            /priceproof/watchlist/watchlist on each click. */}
+        <Link to="/priceproof">Search</Link>
+        <Link to="/priceproof/watchlist">Watchlist</Link>
+        <Link to="/priceproof/my-submissions">My Submissions</Link>
+        <Link to="/priceproof/notifications">Notifications</Link>
+        <Link to="/priceproof/reports">Reports</Link>
       </nav>
       <Routes>
         <Route index element={<ItemSearchPage />} />

@@ -1,0 +1,37 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// INTEGRATION SNIPPETS — for vite.config.ts and tsconfig.app.json
+//
+// Architecture doc §2.2 requires the path alias `@budget/*` →
+// `src/sections/budget/*`, mirroring `@arcade/`, `@tlife/`, etc.
+// ─────────────────────────────────────────────────────────────────────────────
+
+
+// ── vite.config.ts ── add to the existing resolve.alias block:
+
+  resolve: {
+    alias: {
+      // ... existing aliases ...
+      '@budget': path.resolve(__dirname, 'src/sections/budget'),
+    },
+  },
+
+
+// ── tsconfig.app.json ── add to compilerOptions.paths:
+
+  "compilerOptions": {
+    "paths": {
+      // ... existing path aliases ...
+      "@budget/*": ["src/sections/budget/*"]
+    }
+  }
+
+
+// ── package.json ── add these dependencies if the host app doesn't already have them.
+// Architecture doc §1 says React Router 7, Zustand, Axios, MUI v6 are already in some
+// sections; "@mui/icons-material" may not be — add it.
+
+  "dependencies": {
+    "@mui/icons-material": "^6.0.0",
+    "zustand": "^4.5.0"
+    // react, react-dom, react-router-dom, @mui/material, axios — assumed already present
+  }

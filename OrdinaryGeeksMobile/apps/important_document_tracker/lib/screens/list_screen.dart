@@ -4,6 +4,7 @@ import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart';
 import '../models/document.dart';
 import '../services/api_client.dart';
 import '../services/app_lock_service.dart';
+import '../services/important_docs_upload_driver.dart';
 import 'capture_screen.dart';
 import 'view_screen.dart';
 import 'settings_screen.dart';
@@ -70,6 +71,10 @@ class _ListScreenState extends State<ListScreen> {
       appBar: AppBar(
         title: const Text('Important Documents'),
         actions: [
+          UploadButton(
+            driversBuilder: () =>
+                [ImportantDocsUploadDriver(api: _api)],
+          ),
           IconButton(icon: const Icon(Icons.refresh), onPressed: _refresh),
           IconButton(icon: const Icon(Icons.settings_outlined), onPressed: _openSettings),
         ],

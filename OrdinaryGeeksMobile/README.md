@@ -1,15 +1,75 @@
 # OrdinaryGeeksMobile
 
-Melos workspace housing six Flutter apps that share an auth + API layer:
+Melos workspace housing the OrdinaryGeeks Flutter apps that share an auth + API
+layer. There are **12 app folders** under `apps/` (Atelier ships as two
+installables — a client app and a vendor app — so **13 installables** total):
 
-- `apps/atelier/client_app` — vendor browsing / booking client (from `Atelier/atelier_flutter/client_app`)
-- `apps/atelier/vendor_app` — vendor dashboard (from `Atelier/atelier_flutter/vendor_app`)
-- `apps/priceproof` — crowdsourced price history (from `priceproof/.../flutter_app`)
-- `apps/transformative-flutter` — the TLife app, now organised around four pillars: **Body** (fitness/meals — the original surface), **Community** (accountability groups: list, create, detail with Feed/Chat/Members tabs; chat polls every 4s on mobile since the Flutter SDK doesn't bundle SignalR yet), **Spirit** (The Steeple — traditions/tracks/lessons + private reflection journal), **Mind** (word search, word scramble, brain teasers, crosswords with resume-in-progress + per-cell and per-word hint reveal). All four pillars are reachable from the home-screen overflow menu
-- `apps/wardrobe` — clothing catalog + outfit builder (from `wardrobe_flutter_app/wardrobe`)
+- `apps/atelier/client_app` — vendor browsing / booking client
+- `apps/atelier/vendor_app` — vendor dashboard
+- `apps/priceproof` — crowdsourced price history
+- `apps/transformative-flutter` — the TLife app, organised around four pillars: **Body** (fitness/meals — the original surface), **Community** (accountability groups: list, create, detail with Feed/Chat/Members tabs; chat polls every 4s on mobile since the Flutter SDK doesn't bundle SignalR yet), **Spirit** (The Steeple — traditions/tracks/lessons + private reflection journal), **Mind** (word search, word scramble, brain teasers, crosswords with resume-in-progress + per-cell and per-word hint reveal). All four pillars are reachable from the home-screen overflow menu
+- `apps/wardrobe` — clothing catalog + outfit builder; the nutrition surface that used to live here has been removed (auth lives in a slim `AuthProvider` + `SignInScreen` instead)
 - `apps/canvasvoices` — canvas-location tracker: groups, location pins, member-proposed events with admin approval, point-in-time check-ins via `geolocator`. Uses shared `ordinarygeeks.auth` secure-storage via `og.AuthClient` from the get-go (no per-app session key).
+- `apps/important_document_tracker` — encrypted document vault: scan/pick a doc, optionally protect it with a per-doc password, upload to the backend's `ImportantDocs` controller (server-side AES-GCM encryption). Local `AppLock` PIN gates the entire app on launch.
+- `apps/budget` — income / bills / expenses tracker with an end-to-end **encrypted** snapshot sync (AES-256-GCM, password never leaves the device). See [apps/budget/README.md](apps/budget/README.md).
+- `apps/grillcook` — grill/smoker cook timer; phone is the primary device. Local notifications when the cook target hits, screen wakelock, one-tap quick-temp chips. See [apps/grillcook/README.md](apps/grillcook/README.md).
+- `apps/groupnotetake` — class study groups: shared notes, Q&A threads, quiz heads-ups, assignment updates. See [apps/groupnotetake/README.md](apps/groupnotetake/README.md).
+- `apps/casino` — Casino Spending Tracker; log sessions + table events (offline queue), review win/loss stats. See [apps/casino/README.md](apps/casino/README.md).
+- `apps/shuffleup` — real-time card games (Blackjack, Spades, Hearts, Gin Rummy, Poker) over SignalR, with a shared chip wallet. See [apps/shuffleup/README.md](apps/shuffleup/README.md).
+- `apps/versusconnect` — find nearby events to play with/against people: map view, host/sign-up/attendance, friends, player ratings. See [apps/versusconnect/README.md](apps/versusconnect/README.md).
 
-All six apps point at the consolidated `OrdinaryGeeksBackend` and share a unified Identity user via the local Dart package `packages/ordinarygeeks_auth`.
+All apps point at the consolidated `OrdinaryGeeksBackend` and share a unified Identity user via the local Dart package `packages/ordinarygeeks_auth` — a login on one app is picked up by the next launch of any other.
+
+## Phone → Web sync (UploadButton + offline queues)
+
+Every app now ships a unified **"Upload to Web"** entry point that pushes the user's local data to the backend so the React SPA can render it. The pattern is the same across the apps, just wrapping different per-app payloads.
+
+### Shared primitives — `packages/ordinarygeeks_auth`
+
+The shared package owns four pieces of sync infrastructure that every app's driver builds on:
+
+| File | What |
+|---|---|
+| `lib/src/sync_engine.dart` | `SyncDriver` interface (`label`, `sections()`, `upload(selected, onProgress)`), `SyncSection` (tickable sub-options), `SyncEngine.runAll(drivers, selections)` aggregator, `DriverReport` / `SyncResult` records, plus a `lastSyncedAt()` timestamp persisted in `flutter_secure_storage`. |
+| `lib/src/upload_button.dart` | Material widget (icon-style for AppBars, label-style for FABs) that renders a modal bottom sheet listing every driver's sections as checkboxes plus per-driver `extraActions` for one-off operations (e.g. TLife's "Re-categorize foods from server"). Shows live progress + per-section result panel after run. |
+| `lib/src/r2_uploader.dart` | Pre-existing 3-step R2 helper (request presigned URL → PUT bytes → confirm). The new sync layer wraps this for sections that need photo bytes uploaded. |
+| `lib/src/api_client.dart` | Pre-existing authed JSON client. |
+
+A driver is the small per-app glue that implements `SyncDriver` and decides what counts as "the user's data" for that app. Drivers are constructed by each app's home screen lazily on tap so they pick up live auth state.
+
+### Per-app drivers
+
+| App | Driver | What it pushes | Trigger style |
+|---|---|---|---|
+| TLife | `TLifeBackupDriver` | POSTs the entire local SQLite (foods + sessions + exercises + meals) to `/api/tlife/backup/import?overwriteExisting=true`. Six tickable sections: `foods.local`, `foods.cloud`, `foods.global`, `workouts`, `exercises`, `meals`. Default selection excludes `cloud` and `global` foods so a sync doesn't re-upload the 20k-row downloaded global library. |  One-shot — all data is already local, just push the whole snapshot. |
+| Wardrobe | `WardrobeBackupDriver` | POSTs a single JSON blob (clothing + outfits + tags + custom-types) to `/api/wardrobe/backup`. Four tickable sections. | One-shot. |
+| PriceProof | `PriceProofUploadDriver` | Drains a persistent `PendingSubmissionQueue` of price submissions captured offline. Each entry replays the three-step submit (search/create item → optional photo R2 upload → POST price entry). | **Capture-time enqueue + retry drain.** `SubmitPriceScreen` writes to disk before attempting the live POST; on failure the entry stays in the queue for the Upload button. |
+| ImportantDocs | `ImportantDocsUploadDriver` | Drains `UploadQueue` of captured documents the server hasn't accepted yet. | Capture-time enqueue + retry drain. Atomic write-then-rename on disk; per-doc passwords stored in `flutter_secure_storage` keyed by queue id (never in plaintext on the filesystem). |
+| CanvasVoices | `CanvasVoicesUploadDriver` | Drains `PendingCheckInQueue` of check-ins (lat/lng + group + notes). | Capture-time enqueue + retry drain. |
+| Atelier (client) | `AtelierUploadDriver` | Drains `PendingActionQueue` — a single queue with three action kinds: `booking`, `reviewCreate`, `reviewUpdate`. The driver exposes them as two tickable sections (bookings / reviews) so the user can retry one without the other. | Capture-time enqueue + retry drain on both flows. |
+| Atelier (vendor) | _(none)_ | Vendor writes are responses to incoming requests (approve/reject); if a tap fails, the request stays in its server-side state and the vendor just retries. No data loss to recover. | — |
+| Budget | `BudgetSyncDriver` | PUTs one **encrypted** `AppStateSnapshot` (incomes + bills + expenses + goal + accountability) to `/api/budget/data` with optimistic-concurrency `expectedRevision`. Password-gated; also supports a `download()` direction. One tickable section. | One-shot push (no offline queue — an offline upload simply errors). |
+| Casino | `CasinoSyncDriver` | Drains an on-disk `EventQueue` of table events to `/api/casino/sessions/{id}/events`, oldest-first. One tickable section (`Table events`). | Capture-time enqueue + retry drain. |
+
+### Queue convention
+
+The apps that have a per-action queue all follow the same on-disk shape:
+
+```
+<app docs>/<queue-name>/<id>.json          # metadata
+<app docs>/<queue-name>/<id>.bin           # bytes when needed (ImportantDocs)
+<app docs>/<queue-name>/<id>.json.tmp      # atomic write-then-rename
+```
+
+Plus the same drain semantics: oldest first, **stop on the first network-looking failure** (`SocketException`, host lookup, handshake) so a flat connection doesn't burn through the queue spamming retries. Each drain returns a `DrainResult { submitted/uploaded, failed, failures[] }` the driver translates into a `DriverReport` for the upload sheet.
+
+### TLife food provenance (DB v8)
+
+TLife's local SQLite carries a `FoodOrigin` enum (`local` / `cloud` / `global`) on `food_items`. Migration v8 adds the column with default `'cloud'` for pre-existing rows so post-upgrade users don't re-upload the 20k downloaded global library on first sync. Future downloads stamp the correct origin (`CloudSyncService.downloadAll` stamps `global` from `fetchGlobalFoods` and `cloud` from `fetchMyFoods`); locally-created foods get `local` from the default `FoodItem` constructor. A "Re-categorize foods from server" action (exposed as an `extraActions` entry on the upload sheet) reclassifies existing rows by intersecting them with the server's global + personal id lists.
+
+### Wardrobe — nutrition surface removed
+
+The wardrobe Flutter app previously embedded a nutrition CRUD surface (`screens/nutrition/`, `nutrition_models.dart`, `nutrition_db_helper.dart`, `nutrition_provider.dart`, the original `api_service.dart`). All five were removed; auth now lives in a slim `AuthProvider` (`providers/auth_provider.dart`) wrapping `og.AuthClient`, with a `SignInScreen` for sign-in/register/sign-out exposed as the bottom-nav "Account" tab. The wardrobe upload driver reads the session via `() => context.read<AuthProvider>().session?.accessToken` — there's no longer a global `ApiService` singleton in this app.
 
 ### transformative-flutter — new screens
 

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.transformativeworkoutmax"
+    namespace = "com.ordinarygeeks.tlife"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.transformativeworkoutmax"
+        applicationId = "com.ordinarygeeks.tlife"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Bumped from flutter.minSdkVersion (24) — the `health` plugin

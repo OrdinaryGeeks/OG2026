@@ -1,0 +1,54 @@
+name: versusconnect
+description: "Versus Connect — find nearby events to play with or against other people."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  ordinarygeeks_auth:
+    path: ../../packages/ordinarygeeks_auth
+
+  cupertino_icons: ^1.0.8
+
+  # State management — Provider matches the pattern used by transformative-flutter.
+  provider: ^6.0.0
+
+  # Date/time formatting.
+  intl: ^0.19.0
+
+  # HTTP for direct R2 PUT (auth + everything else goes through ApiClient).
+  http: ^1.2.0
+
+  # Pick an avatar image from gallery or camera.
+  image_picker: ^1.0.7
+
+  # Location services for "find events near me".
+  geolocator: ^13.0.4
+
+  # Map view with OpenStreetMap tiles. Lighter than google_maps_flutter,
+  # no API key, no native config — good for a v1.
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+  # Used by ProfileController to read extensions from a local file path.
+  path: ^1.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icons/versusconnect.png"
+
+flutter:
+  uses-material-design: true

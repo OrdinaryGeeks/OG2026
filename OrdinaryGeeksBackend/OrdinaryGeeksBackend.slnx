@@ -7,10 +7,16 @@
     <Project Path="src/OrdinaryGeeks.Shared/OrdinaryGeeks.Shared.csproj" />
     <Project Path="src/OrdinaryGeeks.TLife/OrdinaryGeeks.TLife.csproj" />
     <Project Path="src/OrdinaryGeeks.Wardrobe/OrdinaryGeeks.Wardrobe.csproj" />
-    <Project Path="src/OrdinaryGeeks.Transform/OrdinaryGeeks.Transform.csproj" />
     <Project Path="src/OrdinaryGeeks.ImportantDocs/OrdinaryGeeks.ImportantDocs.csproj" />
+    <Project Path="src/OrdinaryGeeks.VersusConnect/OrdinaryGeeks.VersusConnect.csproj" />
+    <Project Path="src/OrdinaryGeeks.GroupNoteTake/OrdinaryGeeks.GroupNoteTake.csproj" />
+    <Project Path="src/OrdinaryGeeks.ShuffleUp/OrdinaryGeeks.ShuffleUp.csproj" />
+    <Project Path="src/OrdinaryGeeks.Casino/OrdinaryGeeks.Casino.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/OrdinaryGeeks.DbMigrator/OrdinaryGeeks.DbMigrator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OrdinaryGeeks.ShuffleUp.Tests/OrdinaryGeeks.ShuffleUp.Tests.csproj" />
   </Folder>
 </Solution>

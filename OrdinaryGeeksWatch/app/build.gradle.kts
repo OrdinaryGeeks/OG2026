@@ -21,7 +21,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.ordinarygeeks.watch"
+        applicationId = "com.ordinarygeeks.tlife"
         // Wear OS 3 = SDK 30 (Galaxy Watch 4+). Below this we can't rely on
         // Health Services or the modern Wear Compose stack.
         minSdk = 30

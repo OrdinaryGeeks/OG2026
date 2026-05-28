@@ -1,0 +1,35 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// INTEGRATION SNIPPET — paste into OrdinaryGeeksFrontend/src/App.tsx
+//
+// Apply these THREE edits to the existing App.tsx. Don't replace the file —
+// add the section alongside the other sections (Arcade, Atelier, TLife, …).
+// ─────────────────────────────────────────────────────────────────────────────
+
+
+// 1. Add the lazy import next to the other section imports near the top of App.tsx:
+
+const BudgetShell = lazy(() =>
+  import('./sections/budget/BudgetShell').then(m => ({ default: m.BudgetShell }))
+);
+
+
+// 2. Add the route next to the other section routes inside <Routes>:
+
+<Route
+  path="budget/*"
+  element={
+    <ProtectedRoute>
+      <Suspense fallback={<SectionLoading />}>
+        <BudgetShell />
+      </Suspense>
+    </ProtectedRoute>
+  }
+/>
+
+
+// 3. Add a navbar link in src/shell/Shell.tsx alongside the other sections:
+
+<NavLink to="/budget">Budget</NavLink>
+
+
+// That's it — the BudgetShell handles its own router, MUI theme, and CssBaseline.

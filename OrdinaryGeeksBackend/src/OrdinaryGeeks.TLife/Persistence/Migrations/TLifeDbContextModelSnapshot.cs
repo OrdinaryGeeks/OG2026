@@ -283,6 +283,73 @@ namespace OrdinaryGeeks.TLife.Persistence.Migrations
                     b.ToTable("DeviceRegistrations", "tlife");
                 });
 
+            modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.DiaryEntry", b =>
+                {
+                    b.Property<long>("DiaryEntryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("DiaryEntryId"));
+
+                    b.Property<string>("Body")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<decimal?>("BodyFatPct")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("BodyweightLbs")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int?>("CaloriesIn")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CaloriesOut")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<DateTime>("EntryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ProgressPhotoIdsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("SharedToGroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("WorkoutsCompleted")
+                        .HasColumnType("int");
+
+                    b.HasKey("DiaryEntryId");
+
+                    b.HasIndex("SharedToGroupId");
+
+                    b.HasIndex("UserId", "EntryDate")
+                        .IsDescending(false, true);
+
+                    b.ToTable("DiaryEntries", "tlife");
+                });
+
             modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.ExerciseEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -831,6 +898,54 @@ namespace OrdinaryGeeks.TLife.Persistence.Migrations
                     b.ToTable("GroupReports", "tlife");
                 });
 
+            modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.LiveExerciseSegment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("CaloriesAtEnd")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CaloriesAtStart")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExerciseName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("HrCountAtEnd")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HrCountAtStart")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("HrSumAtEnd")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("HrSumAtStart")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("LiveWorkoutSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("MaxHeartRate")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LiveWorkoutSessionId");
+
+                    b.ToTable("LiveExerciseSegments", "tlife");
+                });
+
             modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.LiveWorkoutSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -885,54 +1000,6 @@ namespace OrdinaryGeeks.TLife.Persistence.Migrations
                     b.HasIndex("UserId", "EndedAt");
 
                     b.ToTable("LiveWorkoutSessions", "tlife");
-                });
-
-            modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.LiveExerciseSegment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("CaloriesAtStart")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CaloriesAtEnd")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("EndedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ExerciseName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<int>("HrCountAtStart")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("HrCountAtEnd")
-                        .HasColumnType("int");
-
-                    b.Property<long>("HrSumAtStart")
-                        .HasColumnType("bigint");
-
-                    b.Property<long?>("HrSumAtEnd")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("LiveWorkoutSessionId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int?>("MaxHeartRate")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("StartedAt")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("LiveWorkoutSessionId");
-
-                    b.ToTable("LiveExerciseSegments", "tlife");
                 });
 
             modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.MealEntry", b =>
@@ -1296,6 +1363,76 @@ namespace OrdinaryGeeks.TLife.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("MindWordLists", "tlife");
+                });
+
+            modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.ProgressPhoto", b =>
+                {
+                    b.Property<long>("ProgressPhotoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ProgressPhotoId"));
+
+                    b.Property<decimal?>("BodyweightLbs")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<DateTime?>("CapturedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int?>("Height")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ObjectKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Pose")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<long?>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<bool>("UploadConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("Width")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProgressPhotoId");
+
+                    b.HasIndex("ObjectKey")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "CapturedAt")
+                        .IsDescending(false, true);
+
+                    b.ToTable("ProgressPhotos", "tlife");
                 });
 
             modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.SteepleEnrollment", b =>
@@ -1724,17 +1861,6 @@ namespace OrdinaryGeeks.TLife.Persistence.Migrations
                     b.Navigation("WorkoutSession");
                 });
 
-            modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.LiveExerciseSegment", b =>
-                {
-                    b.HasOne("OrdinaryGeeks.TLife.Domain.LiveWorkoutSession", "Session")
-                        .WithMany("Segments")
-                        .HasForeignKey("LiveWorkoutSessionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Session");
-                });
-
             modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.GlobalFoodItem", b =>
                 {
                     b.OwnsOne("OrdinaryGeeks.TLife.Domain.NutritionFacts", "Nutrition", b1 =>
@@ -1872,6 +1998,17 @@ namespace OrdinaryGeeks.TLife.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.LiveExerciseSegment", b =>
+                {
+                    b.HasOne("OrdinaryGeeks.TLife.Domain.LiveWorkoutSession", "Session")
+                        .WithMany("Segments")
+                        .HasForeignKey("LiveWorkoutSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Session");
                 });
 
             modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.MealEntry", b =>
@@ -2196,6 +2333,11 @@ namespace OrdinaryGeeks.TLife.Persistence.Migrations
                     b.Navigation("Items");
                 });
 
+            modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.LiveWorkoutSession", b =>
+                {
+                    b.Navigation("Segments");
+                });
+
             modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.MealPlan", b =>
                 {
                     b.Navigation("Days");
@@ -2219,11 +2361,6 @@ namespace OrdinaryGeeks.TLife.Persistence.Migrations
             modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.WorkoutSession", b =>
                 {
                     b.Navigation("Exercises");
-                });
-
-            modelBuilder.Entity("OrdinaryGeeks.TLife.Domain.LiveWorkoutSession", b =>
-                {
-                    b.Navigation("Segments");
                 });
 #pragma warning restore 612, 618
         }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import '../models/canvas_models.dart';
 import '../services/api_service.dart';
+import '../services/pending_checkin_queue.dart';
 
 class CheckInScreen extends StatefulWidget {
   const CheckInScreen({super.key, required this.api});
@@ -52,16 +53,50 @@ class _CheckInScreenState extends State<CheckInScreen> {
   Future<void> _submit() async {
     if (_pos == null) return;
     setState(() => _busy = true);
+
+    // Queue first, send second. Field check-ins commonly happen in spots
+    // with patchy signal; persisting before we touch the network means a
+    // failed POST doesn't lose the capture.
+    final now = DateTime.now();
+    final pending = PendingCheckIn(
+      id: '',
+      groupId: _groupId,
+      latitude: _pos!.latitude,
+      longitude: _pos!.longitude,
+      notes: _notes.text.trim(),
+      capturedAt: now,
+      queuedAt: now,
+    );
+
+    String? queueId;
+    try {
+      queueId = await PendingCheckInQueue.instance.enqueue(pending);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'Could not save locally: $e';
+          _busy = false;
+        });
+      }
+      return;
+    }
+
     try {
       await widget.api.createCheckIn(
-        groupId: _groupId,
-        latitude: _pos!.latitude,
-        longitude: _pos!.longitude,
-        notes: _notes.text.trim(),
+        groupId: pending.groupId,
+        latitude: pending.latitude,
+        longitude: pending.longitude,
+        notes: pending.notes,
       );
+      await PendingCheckInQueue.instance.remove(queueId);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (mounted) {
+        setState(() {
+          _error = 'Saved offline — retry from the Upload button. '
+              '${e.toString().replaceFirst('Exception: ', '')}';
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

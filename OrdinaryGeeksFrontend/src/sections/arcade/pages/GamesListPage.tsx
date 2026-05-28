@@ -1,8 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { gamesApi } from '@arcade/api/endpoints';
+import { useAuthStore as useArcadeStore } from '@arcade/auth/store';
 
 export function GamesListPage() {
+  const navigate = useNavigate();
+  const isAdmin = useArcadeStore((s) => s.user?.isAdmin ?? false);
   const { data, isLoading, error } = useQuery({
     queryKey: ['games'],
     queryFn: () => gamesApi.list(),
@@ -16,13 +19,20 @@ export function GamesListPage() {
       <div className="row">
         <h2 style={{ margin: 0 }}>Games</h2>
         <div className="spacer" />
-        <button className="primary" disabled title="Create game UI is not yet implemented; create games via API for now.">
-          New game
-        </button>
+        {isAdmin && (
+          <button className="primary" onClick={() => navigate('/arcade/games/new')}>
+            New game
+          </button>
+        )}
       </div>
 
       {data && data.length === 0 && (
-        <div className="card muted">No games yet. Create one via <code>POST /api/arcade/v1/games</code>.</div>
+        <div className="card muted">
+          No games yet.{' '}
+          {isAdmin
+            ? <>Click <strong>New game</strong> above to create one.</>
+            : <>Ask an admin to create one.</>}
+        </div>
       )}
 
       {data && data.length > 0 && (

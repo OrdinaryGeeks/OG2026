@@ -14,11 +14,19 @@ interface Profiles {
   tlife?: { hasOnboarded: boolean } | null;
   priceproof?: { reputation: number; isModerator: boolean } | null;
   canvasvoices?: { hasGroups: boolean } | null;
+  versusconnect?: {
+    playerId: string;
+    displayName: string;
+    avatarUrl?: string | null;
+    avgReliability: number;
+    avgFun: number;
+    ratingCount: number;
+  } | null;
 }
 
 type Status = 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
 
-type SectionName = 'arcade' | 'atelier' | 'tlife' | 'priceproof' | 'canvasvoices';
+type SectionName = 'arcade' | 'atelier' | 'tlife' | 'priceproof' | 'canvasvoices' | 'versusconnect';
 
 interface AuthState {
   token: string | null;

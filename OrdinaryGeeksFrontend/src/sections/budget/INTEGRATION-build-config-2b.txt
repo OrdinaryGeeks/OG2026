@@ -1,0 +1,30 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// STAGE 2b INTEGRATION — package.json dependency update
+//
+// Stage 2b adds three new runtime dependencies on top of what Stage 2a needed.
+// These power the Debt Payoff chart and the XLSX Reports export.
+//
+// Run from the OrdinaryGeeksFrontend root:
+//
+//   npm install chart.js@^4 react-chartjs-2@^5 xlsx@^0.18
+//
+// Or add to package.json manually:
+// ─────────────────────────────────────────────────────────────────────────────
+
+  "dependencies": {
+    // ... existing Stage 2a deps (zustand, @mui/icons-material, etc.) ...
+    "chart.js": "^4.4.0",
+    "react-chartjs-2": "^5.2.0",
+    "xlsx": "^0.18.5"
+  }
+
+
+// ── No other config changes needed for Stage 2b ──
+//
+// The vite.config.ts and tsconfig.app.json patches from Stage 2a are still
+// the only ones required. All four new heavy pages (DebtPage, CashFlowPage,
+// FicoPage, ReportsPage) live under the existing @budget alias.
+//
+// All four were lazy-loaded by name in Stage 2a's BudgetShell.tsx, so the
+// shell file does NOT need to be edited — replacing the stub page files is
+// sufficient.

@@ -28,10 +28,13 @@ export function AtelierShell() {
               <Typography variant="h6">Atelier</Typography>
             </Box>
             <Box display="flex" gap={2}>
-              <Link to="vendors" style={{ color: 'inherit' }}>Vendors</Link>
-              <Link to="me/bookings" style={{ color: 'inherit' }}>My bookings</Link>
-              <Link to="vendor/calendar" style={{ color: 'inherit' }}>Vendor calendar</Link>
-              <Link to="vendor/schedule" style={{ color: 'inherit' }}>Vendor schedule</Link>
+              {/* Absolute paths: React Router 7 resolves relative `to`
+                  against the current URL, so e.g. clicking "Vendors" from
+                  /atelier/vendors would compound to /atelier/vendors/vendors. */}
+              <Link to="/atelier/vendors" style={{ color: 'inherit' }}>Vendors</Link>
+              <Link to="/atelier/me/bookings" style={{ color: 'inherit' }}>My bookings</Link>
+              <Link to="/atelier/vendor/calendar" style={{ color: 'inherit' }}>Vendor calendar</Link>
+              <Link to="/atelier/vendor/schedule" style={{ color: 'inherit' }}>Vendor schedule</Link>
             </Box>
           </Toolbar>
         </AppBar>

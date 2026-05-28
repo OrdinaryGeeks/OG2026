@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../api_client.dart';
 import '../api_models.dart';
+import '../services/pending_action_queue.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import '../widgets_reviews.dart';
@@ -34,20 +35,57 @@ class _ComposeReviewScreenState extends State<ComposeReviewScreen> {
 
   Future<void> _save() async {
     setState(() => _saving = true);
+
+    final body = _body.text.trim().isEmpty ? null : _body.text.trim();
+    final pending = widget.existing == null
+        ? PendingAction(
+            id: '',
+            kind: PendingActionKind.reviewCreate,
+            queuedAt: DateTime.now(),
+            bookingId: widget.booking.id,
+            rating: _rating,
+            body: body,
+          )
+        : PendingAction(
+            id: '',
+            kind: PendingActionKind.reviewUpdate,
+            queuedAt: DateTime.now(),
+            reviewId: widget.existing!.id,
+            rating: _rating,
+            body: body,
+          );
+
+    String? queueId;
+    try {
+      queueId = await PendingActionQueue.instance.enqueue(pending);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppTheme.ink,
+          content: Text('Could not save locally: $e',
+              style: AppTheme.sans(color: AppTheme.cream)),
+        ),
+      );
+      setState(() => _saving = false);
+      return;
+    }
+
     try {
       if (widget.existing == null) {
         await widget.api.createReview(
           bookingId: widget.booking.id,
           rating: _rating,
-          body: _body.text.trim().isEmpty ? null : _body.text.trim(),
+          body: body,
         );
       } else {
         await widget.api.updateReview(
           id: widget.existing!.id,
           rating: _rating,
-          body: _body.text.trim().isEmpty ? null : _body.text.trim(),
+          body: body,
         );
       }
+      await PendingActionQueue.instance.remove(queueId);
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (e) {
@@ -55,8 +93,9 @@ class _ComposeReviewScreenState extends State<ComposeReviewScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppTheme.ink,
-          content:
-              Text(e.toString(), style: AppTheme.sans(color: AppTheme.cream)),
+          content: Text('Saved offline — retry from the Upload button. '
+              '${e.toString()}',
+              style: AppTheme.sans(color: AppTheme.cream)),
         ),
       );
     } finally {

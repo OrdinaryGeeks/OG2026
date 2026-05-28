@@ -1,0 +1,34 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// INTEGRATION SNIPPET — paste into OrdinaryGeeksFrontend/src/App.tsx
+//
+// Three edits (don't replace the file — add alongside the other sections).
+// ─────────────────────────────────────────────────────────────────────────────
+
+
+// 1. Lazy import near the other section imports:
+
+const GrillCookShell = lazy(() =>
+  import('./sections/grillcook/GrillCookShell').then(m => ({ default: m.GrillCookShell }))
+);
+
+
+// 2. Route inside <Routes>:
+
+<Route
+  path="grillcook/*"
+  element={
+    <ProtectedRoute>
+      <Suspense fallback={<SectionLoading />}>
+        <GrillCookShell />
+      </Suspense>
+    </ProtectedRoute>
+  }
+/>
+
+
+// 3. Navbar link in src/shell/Shell.tsx alongside the other sections:
+
+<NavLink to="/grillcook">Grill-Cook</NavLink>
+
+
+// That's it — the GrillCookShell handles its own router, MUI theme, and CssBaseline.

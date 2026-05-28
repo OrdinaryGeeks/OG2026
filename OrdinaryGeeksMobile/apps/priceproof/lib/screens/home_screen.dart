@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart' hide ApiClient;
 import '../services/auth_service.dart';
+import '../services/priceproof_upload_driver.dart';
 import 'submit_price_screen.dart';
 import 'watchlist/watchlist_screen.dart';
 import 'notifications_screen.dart';
@@ -53,6 +55,9 @@ class _DashboardTab extends StatelessWidget {
           Text('PriceProof'),
         ]),
         actions: [
+          UploadButton(
+            driversBuilder: () => [PriceProofUploadDriver(auth: auth)],
+          ),
           PopupMenuButton<String>(
             onSelected: (v) async {
               if (v == 'logout') {

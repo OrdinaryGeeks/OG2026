@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
+
 import '../models/exercise_entry.dart';
 import '../models/food_item.dart';
 import '../models/meal_entry.dart';
@@ -24,29 +26,46 @@ class BackupService {
 
   /// Serialise the local database to a backup map. JSON-encode it for
   /// writing to a file.
+  ///
+  /// [foodOrigins] limits which foods are included by their [FoodOrigin].
+  /// Defaults to local-only — the global library shouldn't be uploaded as
+  /// personal foods, and 'cloud' foods are already on the server unchanged.
+  /// [includeWorkouts]/[includeExercises]/[includeMeals] let the upload
+  /// sheet uncheck whole categories.
   Future<Map<String, dynamic>> buildBackup({
     String? userEmail,
     String? userDisplayName,
     String? userId,
+    Set<FoodOrigin> foodOrigins = const {FoodOrigin.local},
+    bool includeWorkouts = true,
+    bool includeExercises = true,
+    bool includeMeals = true,
   }) async {
-    final foods = await _db.getAllFoodItems();
-    final allMeals = await _db.getMealsForDateRange('0000-01-01', '9999-12-31');
-    final allExercises = await _db
-        .getExercisesForDateRange('0000-01-01', '9999-12-31');
-    final allSessions = <WorkoutSession>[];
-    // No range query in DatabaseService for sessions; iterate dates instead.
-    final allDates = {
-      ...allExercises.map((e) => e.date),
-      ...allMeals.map((m) => m.date),
-    };
-    for (final d in allDates) {
-      allSessions.addAll(await _db.getSessionsForDate(d));
-    }
-    // De-dupe sessions in case of overlap.
-    final seenIds = <String>{};
+    final foods = foodOrigins.isEmpty
+        ? const <FoodItem>[]
+        : await _db.getFoodItemsByOrigin(foodOrigins);
+    final allMeals = includeMeals
+        ? await _db.getMealsForDateRange('0000-01-01', '9999-12-31')
+        : const <MealEntry>[];
+    final allExercises = includeExercises
+        ? await _db.getExercisesForDateRange('0000-01-01', '9999-12-31')
+        : const <ExerciseEntry>[];
     final uniqueSessions = <WorkoutSession>[];
-    for (final s in allSessions) {
-      if (seenIds.add(s.id)) uniqueSessions.add(s);
+    if (includeWorkouts) {
+      // No range query in DatabaseService for sessions; iterate dates
+      // surfaced by exercises and meals.
+      final allDates = {
+        ...allExercises.map((e) => e.date),
+        ...allMeals.map((m) => m.date),
+      };
+      final allSessions = <WorkoutSession>[];
+      for (final d in allDates) {
+        allSessions.addAll(await _db.getSessionsForDate(d));
+      }
+      final seenIds = <String>{};
+      for (final s in allSessions) {
+        if (seenIds.add(s.id)) uniqueSessions.add(s);
+      }
     }
 
     return {
@@ -78,6 +97,59 @@ class BackupService {
     );
     const enc = JsonEncoder.withIndent('  ');
     return enc.convert(m);
+  }
+
+  /// Direct phone → server upload: builds the backup and POSTs it to
+  /// `/api/tlife/backup/import` so the data shows up on the web app without
+  /// the user having to save a file and re-upload it through a browser.
+  ///
+  /// [baseUrl] is the API origin (e.g. `https://...`); the path is appended.
+  /// [token] is a bearer access token for the signed-in user.
+  Future<UploadSummary> uploadToServer({
+    required String baseUrl,
+    required String token,
+    String? userEmail,
+    String? userDisplayName,
+    String? userId,
+    bool overwriteExisting = true,
+    bool replaceAll = false,
+    Set<FoodOrigin> foodOrigins = const {FoodOrigin.local},
+    bool includeWorkouts = true,
+    bool includeExercises = true,
+    bool includeMeals = true,
+  }) async {
+    final body = await buildBackup(
+      userEmail: userEmail,
+      userDisplayName: userDisplayName,
+      userId: userId,
+      foodOrigins: foodOrigins,
+      includeWorkouts: includeWorkouts,
+      includeExercises: includeExercises,
+      includeMeals: includeMeals,
+    );
+
+    final base = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+    final uri = Uri.parse('$base/api/tlife/backup/import').replace(
+      queryParameters: {
+        'overwriteExisting': overwriteExisting.toString(),
+        'replaceAll': replaceAll.toString(),
+      },
+    );
+
+    final res = await http.post(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode(body),
+    );
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('Upload failed (${res.statusCode}): ${res.body}');
+    }
+    final j = jsonDecode(res.body) as Map<String, dynamic>;
+    return UploadSummary.fromJson(j);
   }
 
   // ── Import ──────────────────────────────────────────────────────────────
@@ -414,4 +486,42 @@ class ImportSummary {
   String toString() =>
       'foods=$foodItems sessions=$workoutSessions exercises=$exercises '
       'meals=$meals skipped=$skipped';
+}
+
+/// Server's response to `POST /api/tlife/backup/import`. Mirrors the
+/// backend `ImportResult` DTO.
+class UploadSummary {
+  UploadSummary({
+    required this.foodItemsImported,
+    required this.workoutSessionsImported,
+    required this.exercisesImported,
+    required this.mealsImported,
+    required this.skipped,
+    required this.warnings,
+  });
+
+  final int foodItemsImported;
+  final int workoutSessionsImported;
+  final int exercisesImported;
+  final int mealsImported;
+  final int skipped;
+  final List<String> warnings;
+
+  int get totalImported =>
+      foodItemsImported +
+      workoutSessionsImported +
+      exercisesImported +
+      mealsImported;
+
+  factory UploadSummary.fromJson(Map<String, dynamic> j) => UploadSummary(
+        foodItemsImported: (j['foodItemsImported'] as num?)?.toInt() ?? 0,
+        workoutSessionsImported:
+            (j['workoutSessionsImported'] as num?)?.toInt() ?? 0,
+        exercisesImported: (j['exercisesImported'] as num?)?.toInt() ?? 0,
+        mealsImported: (j['mealsImported'] as num?)?.toInt() ?? 0,
+        skipped: (j['skipped'] as num?)?.toInt() ?? 0,
+        warnings: ((j['warnings'] as List<dynamic>?) ?? const [])
+            .map((e) => e.toString())
+            .toList(),
+      );
 }

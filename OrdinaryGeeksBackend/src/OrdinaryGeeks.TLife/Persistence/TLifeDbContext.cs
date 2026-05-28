@@ -47,6 +47,9 @@ public class TLifeDbContext : DbContext
     public DbSet<CrosswordCompletion> CrosswordCompletions => Set<CrosswordCompletion>();
     public DbSet<CrosswordDraft> CrosswordDrafts => Set<CrosswordDraft>();
 
+    public DbSet<ProgressPhoto> ProgressPhotos => Set<ProgressPhoto>();
+    public DbSet<DiaryEntry> DiaryEntries => Set<DiaryEntry>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
@@ -343,6 +346,33 @@ public class TLifeDbContext : DbContext
             // means worst case is bounded.
             e.Property(x => x.CellsJson).HasColumnType("nvarchar(max)");
             e.Property(x => x.RevealedCellsJson).HasColumnType("nvarchar(max)");
+        });
+
+        b.Entity<ProgressPhoto>(e =>
+        {
+            e.HasKey(x => x.ProgressPhotoId);
+            e.Property(x => x.UserId).HasMaxLength(450).IsRequired();
+            e.Property(x => x.ObjectKey).HasMaxLength(500).IsRequired();
+            e.Property(x => x.ContentType).HasMaxLength(100);
+            e.Property(x => x.Pose).HasMaxLength(20);
+            e.Property(x => x.BodyweightLbs).HasPrecision(6, 2);
+            e.Property(x => x.Notes).HasMaxLength(1000);
+            e.HasIndex(x => new { x.UserId, x.CapturedAt }).IsDescending(false, true);
+            e.HasIndex(x => x.ObjectKey).IsUnique();
+            e.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            e.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+        });
+
+        b.Entity<DiaryEntry>(e =>
+        {
+            e.HasKey(x => x.DiaryEntryId);
+            e.Property(x => x.BodyweightLbs).HasPrecision(6, 2);
+            e.Property(x => x.BodyFatPct).HasPrecision(5, 2);
+            e.Property(x => x.ProgressPhotoIdsJson).HasColumnType("nvarchar(max)");
+            e.HasIndex(x => new { x.UserId, x.EntryDate }).IsDescending(false, true);
+            e.HasIndex(x => x.SharedToGroupId);
+            e.Property(x => x.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            e.Property(x => x.UpdatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
         });
     }
 }

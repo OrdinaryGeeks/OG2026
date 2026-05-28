@@ -1,5 +1,33 @@
 # Project notes for Claude
 
+## Monorepo layout — OrdinaryGeeks platform
+
+This repo is a three-tier monorepo. When the user asks for a "new project",
+"new app", or "new section" of OrdinaryGeeks, slot it into these existing
+projects — do **not** create a new top-level folder.
+
+| Tier | Goes in | Stack |
+|---|---|---|
+| Backend | [OrdinaryGeeksBackend/](OrdinaryGeeksBackend/) | ASP.NET Core 9 Web API, EF Core, **SQL Server** |
+| Frontend | [OrdinaryGeeksFrontend/](OrdinaryGeeksFrontend/) | Vite + React 18 + TypeScript |
+| Mobile | [OrdinaryGeeksMobile/](OrdinaryGeeksMobile/) | **Flutter** (Dart 3.11+), Melos workspace |
+
+The unifying idea is the **section module**: one product = one
+`OrdinaryGeeks.<Section>` class library on the backend, one
+`src/sections/<section>/` folder on the frontend, one `apps/<section>/`
+Flutter app on mobile. All three share a single Identity user + JWT issuer.
+
+**Always read [ARCHITECTURE.md](ARCHITECTURE.md) before scaffolding a new
+section.** It documents the hard conventions (schema names, migrations
+history table per section, `IUserDataPurger`, `Add<Section>Module`
+wiring, lazy-loaded React shells, `ordinarygeeks_auth` Dart package,
+URL prefix `/api/<section>/*`, bundle id `com.ordinarygeeks.<section>`,
+etc.) — every existing section follows them and the new one should too.
+
+Section READMEs and the architecture notes in this repo MUST identify
+the stack as: **Flutter (mobile), React/Vite (frontend), ASP.NET Core
+Web API + SQL Server (backend)** — do not propose alternatives.
+
 ## Unity 3D — input system
 
 **All Unity 3D work in this repo must use the new Input System package

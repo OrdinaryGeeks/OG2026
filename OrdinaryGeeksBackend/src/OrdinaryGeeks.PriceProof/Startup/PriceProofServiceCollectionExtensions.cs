@@ -7,6 +7,8 @@ using OrdinaryGeeks.PriceProof.Notifications;
 using OrdinaryGeeks.PriceProof.Persistence;
 using OrdinaryGeeks.PriceProof.Photos;
 using OrdinaryGeeks.PriceProof.Reputation;
+using OrdinaryGeeks.PriceProof.Services;
+using OrdinaryGeeks.Shared.Identity;
 using OrdinaryGeeks.Shared.Media;
 using OrdinaryGeeks.PriceProof.Scraping;
 using OrdinaryGeeks.PriceProof.Scraping.Parsers;
@@ -67,6 +69,7 @@ public static class PriceProofServiceCollectionExtensions
         services.AddSingleton(cfg.GetSection("PriceProof:Scraping").Get<ScrapeOptions>() ?? new ScrapeOptions());
         services.AddHostedService<ScrapeWorkerService>();
 
+        services.AddScoped<IUserDataPurger, PriceProofUserDataPurger>();
         return services;
     }
 }

@@ -19,6 +19,9 @@
       "@atelier/*": ["./src/sections/atelier/*"],
       "@priceproof/*": ["./src/sections/priceproof/*"],
       "@canvasvoices/*": ["./src/sections/canvasvoices/*"],
+      "@groupnotetake/*": ["./src/sections/groupnotetake/*"],
+      "@casino/*": ["./src/sections/casino/*"],
+      "@shuffleup/*": ["./src/sections/shuffleup/*"],
       "@shared/*": ["./src/shared/*"],
       "@/*": ["./src/*"]
     },

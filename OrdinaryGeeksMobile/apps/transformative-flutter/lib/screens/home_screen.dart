@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 import '../models/meal_entry.dart';
 import '../models/workout_session.dart';
 import '../providers/app_provider.dart';
+import '../services/cloud_sync_service.dart';
+import '../services/tlife_backup_driver.dart';
 import 'add_meal_screen.dart';
 import 'backup_screen.dart';
 import 'calendar_screen.dart';
 import 'cloud_sync_screen.dart';
 import 'customize_units_screen.dart';
 import 'daily_nutrition_screen.dart';
+import 'diary_screen.dart';
 import 'food_library_screen.dart';
 import 'grocery_lists_screen.dart';
 import 'groups_screen.dart';
@@ -22,6 +26,7 @@ import 'mind_screen.dart';
 import 'steeple_screen.dart';
 import 'nutrition_facts_form.dart';
 import 'past_workouts_screen.dart';
+import 'progress_photos_screen.dart';
 import 'stats_screen.dart';
 import 'workout_session_screen.dart';
 
@@ -57,6 +62,24 @@ class HomeScreen extends StatelessWidget {
           title: const Text('Transformative Life'),
           centerTitle: true,
           actions: [
+            UploadButton(
+              driversBuilder: () => [TLifeBackupDriver()],
+              extraActions: [
+                SheetAction(
+                  label: 'Re-categorize foods from server',
+                  description:
+                      'Ask the server which foods are global vs. yours, '
+                      'so the upload checkboxes show correct counts.',
+                  icon: Icons.refresh,
+                  onTap: (onStage) async {
+                    final r = await CloudSyncService.instance
+                        .recategorizeFromServer(onProgress: onStage);
+                    return 'Categorized: ${r.global} global · '
+                        '${r.cloud} cloud · ${r.local} local-only.';
+                  },
+                ),
+              ],
+            ),
             IconButton(
               icon: const Icon(Icons.calendar_month),
               tooltip: 'Calendar',
@@ -144,6 +167,18 @@ class HomeScreen extends StatelessWidget {
                         MaterialPageRoute(
                             builder: (_) => const MindScreen()));
                     break;
+                  case 'photos':
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const ProgressPhotosScreen()));
+                    break;
+                  case 'diary':
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const DiaryScreen()));
+                    break;
                 }
               },
               itemBuilder: (_) => const [
@@ -170,6 +205,24 @@ class HomeScreen extends StatelessWidget {
                   child: ListTile(
                     leading: Icon(Icons.psychology),
                     title: Text('Mental Challenges'),
+                    contentPadding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'photos',
+                  child: ListTile(
+                    leading: Icon(Icons.photo_library),
+                    title: Text('Progress Photos'),
+                    contentPadding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'diary',
+                  child: ListTile(
+                    leading: Icon(Icons.auto_stories),
+                    title: Text('Diary'),
                     contentPadding: EdgeInsets.zero,
                     visualDensity: VisualDensity.compact,
                   ),

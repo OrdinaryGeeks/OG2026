@@ -9,8 +9,14 @@ using OrdinaryGeeks.PriceProof.Startup;
 using OrdinaryGeeks.Shared.Startup;
 using OrdinaryGeeks.TLife.Startup;
 using OrdinaryGeeks.Wardrobe.Startup;
-using OrdinaryGeeks.Transform.Startup;
 using OrdinaryGeeks.ImportantDocs.Startup;
+using OrdinaryGeeks.VersusConnect.Startup;
+using OrdinaryGeeks.Budget.Startup;
+using OrdinaryGeeks.GrillCook.Startup;
+using OrdinaryGeeks.GroupNoteTake.Startup;
+using OrdinaryGeeks.Casino.Startup;
+using OrdinaryGeeks.ShuffleUp.Startup;
+using OrdinaryGeeks.ShuffleUp.Hubs;
 using OrdinaryGeeks.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,8 +60,13 @@ builder.Services.AddPriceProofModule(builder.Configuration);
 builder.Services.AddAtelierModule(builder.Configuration);
 builder.Services.AddCanvasVoicesModule(builder.Configuration);
 builder.Services.AddWardrobeModule(builder.Configuration);
-builder.Services.AddTransformModule(builder.Configuration);
 builder.Services.AddImportantDocsModule(builder.Configuration);
+builder.Services.AddVersusConnectModule(builder.Configuration);
+builder.Services.AddBudgetModule(builder.Configuration);
+builder.Services.AddGrillCookModule(builder.Configuration);
+builder.Services.AddGroupNoteTakeModule(builder.Configuration);
+builder.Services.AddCasinoModule(builder.Configuration);
+builder.Services.AddShuffleUpModule(builder.Configuration);
 
 builder.Services.AddScoped<SectionProfileService>();
 
@@ -98,6 +109,11 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<ChatHub>("/hubs/arcade/chat");
 app.MapHub<GroupChatHub>("/hubs/tlife/group-chat");
+app.MapHub<BlackjackHub>("/hubs/shuffleup/blackjack");
+app.MapHub<SpadesHub>("/hubs/shuffleup/spades");
+app.MapHub<HeartsHub>("/hubs/shuffleup/hearts");
+app.MapHub<GinRummyHub>("/hubs/shuffleup/ginrummy");
+app.MapHub<PokerHub>("/hubs/shuffleup/poker");
 
 // Any unmatched non-API request hands back index.html so React Router
 // can resolve the path on the client. API/hub routes are matched above

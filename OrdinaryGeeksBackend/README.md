@@ -1,6 +1,6 @@
 # OrdinaryGeeksBackend
 
-One ASP.NET Core 9 web host that consolidates five previously-independent backends:
+One ASP.NET Core 9 web host that consolidates what began as six independent backends and has since grown to **13 section modules**:
 
 - **ArcadeForge** — game-content authoring + multiplayer
 - **TransformativeWorkoutLife (TLife)** — the four-pillar transformative-life app
@@ -11,13 +11,23 @@ One ASP.NET Core 9 web host that consolidates five previously-independent backen
 - **PriceProof** — crowdsourced fake-sale detection
 - **Atelier** — vendor booking platform
 - **CanvasVoices** — canvas-location tracking + group event proposals
+- **ImportantDocs** — encrypted document vault (per-doc AES-GCM DEK, optional user-supplied password wraps the DEK)
+- **Wardrobe** — clothing catalog + outfit backup blob
+- **VersusConnect** — find nearby events to play with/against people (events, friends, ratings, geocode)
+- **Budget** — income/bills/expenses, stored as one client-encrypted snapshot blob (server can't read it)
+- **GrillCook** — grill/smoker knowledge cards + cook sessions
+- **GroupNoteTake** — class study groups (notes, Q&A, quiz alerts, assignment updates)
+- **Casino** — casino spending sessions + table events + win/loss stats
+- **ShuffleUp** — real-time card games (Blackjack, Spades, Hearts, Gin Rummy, Poker) over SignalR
+
+Plus a cross-cutting **Platform Admin** controller for user management — see [Platform Admin](#platform-admin) below.
 
 ## Solution layout
 
 ```
 src/
   OrdinaryGeeks.Api/                 # the single web host
-    Controllers/{Shared,Arcade,Atelier,TLife,PriceProof,CanvasVoices}/
+    Controllers/<Section>/           # one folder per section (Shared, Arcade, Atelier, TLife, …)
     Program.cs                       # registers all hubs + modules + CORS + auth
   OrdinaryGeeks.Shared/              # one Identity user, JWT issuer, AppDbContext, IStartupTask
   OrdinaryGeeks.Arcade/              # 18 entities + ArcadeDbContext + ChatHub + event bus
@@ -28,6 +38,16 @@ src/
     Services/                        # generators (WordSearch, WordScramble, Crossword) + seeders
   OrdinaryGeeks.PriceProof/          # items/prices + PriceProofDbContext + 4 hosted jobs
   OrdinaryGeeks.CanvasVoices/        # groups/locations/events/check-ins + CanvasVoicesDbContext
+  OrdinaryGeeks.ImportantDocs/       # encrypted documents + ImportantDocsDbContext + DocumentCipher
+  OrdinaryGeeks.Wardrobe/            # garment photos + wardrobe backup blob + WardrobeDbContext
+  OrdinaryGeeks.VersusConnect/       # events/friends/ratings + VersusConnectDbContext
+  OrdinaryGeeks.Budget/              # client-encrypted snapshot blob + BudgetDbContext
+  OrdinaryGeeks.GrillCook/           # knowledge cards + cook sessions + GrillCookDbContext
+  OrdinaryGeeks.GroupNoteTake/       # notes/Q&A/quiz/assignments + GroupNoteTakeDbContext
+  OrdinaryGeeks.Casino/              # sessions + events + stats + CasinoDbContext
+  OrdinaryGeeks.ShuffleUp/           # card-game engines + 5 hubs + ShuffleUpDbContext
+tests/
+  OrdinaryGeeks.ShuffleUp.Tests/     # card-game engine tests (the only backend test project)
 tools/
   OrdinaryGeeks.DbMigrator/          # migration + Atelier user import runner
 ```
@@ -41,9 +61,9 @@ tools/
 | Spirit | `SteepleTradition`, `SteepleTrack`, `SteepleLesson`, `SteepleEnrollment`, `SteepleLessonProgress` |
 | Mind | `MindWordList`, `MindBrainTeaser`, `MindCompletion`, `CrosswordPuzzle`, `CrosswordEntry`, `CrosswordCompletion`, `CrosswordDraft` |
 
-Each section project has its own `*DbContext` (extends `DbContext`, not `IdentityDbContext`) and writes to its own SQL schema (`arcade`, `atelier`, `tlife`, `priceproof`, `canvasvoices`). Identity tables (`AspNetUsers`, `AspNetRoles`, etc.) are owned by the **Shared** `AppDbContext` in the default `dbo` schema.
+Each section project has its own `*DbContext` (extends `DbContext`, not `IdentityDbContext`) and writes to its own SQL schema (`arcade`, `atelier`, `tlife`, `priceproof`, `canvasvoices`, `importantdocs`, `wardrobe`, `versusconnect`, `budget`, `grillcook`, `groupnotetake`, `casino`, `shuffleup`). Identity tables (`AspNetUsers`, `AspNetRoles`, etc.) are owned by the **Shared** `AppDbContext` in the default `dbo` schema.
 
-All six DbContexts share one SQL Server connection string, `ConnectionStrings:Default`.
+All 14 DbContexts (13 section contexts + the Shared `AppDbContext`) share one SQL Server connection string, `ConnectionStrings:Default`.
 
 ## Section deep-dive
 
@@ -342,11 +362,103 @@ Canvas-location tracking: groups own one or more locations, members can propose 
 - `CheckInsController` — `GET /checkins/mine` (your history), `GET /checkins/group/{groupId}` (group-wide; admin-gated), `POST /checkins` (with lat/lng/locationId — server validates against the stored radius), `DELETE /checkins/{id}` (self only)
 - `DevicesController` — `POST /devices`, `DELETE /devices` — FCM token register/unregister, same shape as Atelier/PriceProof
 
-**Services** — none (the section has no separate `Services/` folder); business logic lives directly in controllers, and the geo-proximity check is inlined in `CheckInsController.Create`.
+**Services** — `CanvasVoicesUserDataPurger` is the only one (under `Services/`); business logic for controllers lives directly in the controllers, with the geo-proximity check inlined in `CheckInsController.Create`.
 
 **Module wiring** (`Startup/CanvasVoicesServiceCollectionExtensions.AddCanvasVoicesModule`):
 - `CanvasVoicesDbContext` (history table `__EFMigrationsHistory_CanvasVoices`)
-- No other services registered
+- `IUserDataPurger` → `CanvasVoicesUserDataPurger` (scoped) — see [Platform Admin & User-data Purger](#platform-admin--user-data-purger) below
+
+---
+
+### Wardrobe (`OrdinaryGeeks.Wardrobe`)
+
+Garment photos (private R2 objects) plus a whole-wardrobe JSON blob the mobile app uploads and the React Zustand store hydrates from. Owns the `wardrobe` schema.
+
+**Entities**:
+
+| Entity | File | Purpose |
+|---|---|---|
+| `GarmentPhoto` | `Domain/GarmentPhoto.cs` | One R2-backed photo per row; `ContentType`, optional caption/category/colour-hex, `UploadConfirmed` (false until the client posts back to `/confirm` after the presigned PUT) |
+| `WardrobeBackup` | `Domain/WardrobeBackup.cs` | One row per user (`UserId` unique index) holding a JSON blob of the mobile app's clothing + outfits + tags + custom-types export; `nvarchar(max)` so the blob can grow without a row-size cap |
+
+**Controllers** (in `Api/Controllers/Wardrobe/`):
+- `WardrobePhotosController` — presigned-PUT photo upload (`POST /api/wardrobe/photos/upload-url`), `POST /{id}/confirm`, `GET /api/wardrobe/photos`, `GET/PATCH/DELETE /{id}`. Each list/get hands back a fresh 15-min signed view URL.
+- `WardrobeBackupController` — `GET /api/wardrobe/backup` returns the latest blob (or 204), `POST /api/wardrobe/backup` replaces it, `DELETE /api/wardrobe/backup/clear` drops it.
+  - **POST (not PUT) on purpose** — WinHost's IIS WebDAV module intercepts PUT/DELETE on bare resource paths and returns 405 before ASP.NET sees the request. Every other PUT endpoint in this codebase has a path segment after the resource (e.g. `/{id:guid}`); bare PUT on `/api/wardrobe/backup` would 405 in prod even though it works locally. The DELETE endpoint similarly has the `/clear` suffix to slip past WebDAV. See [Hosting / IIS notes](#hosting--iis-notes) for the project-root `web.config` that also removes WebDAV server-side.
+
+**Module wiring** (`Startup/WardrobeServiceCollectionExtensions.AddWardrobeModule`):
+- `WardrobeDbContext` (history table `__EFMigrationsHistory_Wardrobe`)
+- `AddR2ObjectStorage(cfg)` — shared R2 client (idempotent registration)
+- `IUserDataPurger` → `WardrobeUserDataPurger` (scoped)
+
+---
+
+### ImportantDocs (`OrdinaryGeeks.ImportantDocs`)
+
+Encrypted personal document vault. Each document is encrypted server-side with a per-document AES-GCM data-encryption key (DEK); the DEK is itself wrapped either by a master server key or by a key derived from the user's per-document password (PBKDF2 over the salt persisted with the row). Plaintext only exists transiently in process memory during upload and download. Owns the `importantdocs` schema.
+
+**Entities**:
+
+| Entity | File | Purpose |
+|---|---|---|
+| `ImportantDocument` | `Domain/ImportantDocument.cs` | Metadata for one encrypted document — R2 `ObjectKey`, `ContentType`, `FileName`, `Description`, `HasPassword` flag, and the crypto envelope: `KdfSalt`, `KdfIterations`, `WrappedDek`, `WrapNonce`, `ContentNonce`, `PasswordVerifier` (when password-protected). Plaintext bytes are never persisted; the row plus the ciphertext blob in R2 are the only durable artifacts. |
+
+**Controllers** (in `Api/Controllers/ImportantDocs/`):
+- `DocumentsController` — `GET /api/important-docs` (list metadata), `GET /{id}` (one), `POST /api/important-docs` (multipart upload — server encrypts and writes to R2), `POST /{id}/unlock` (verify password without returning bytes), `POST /{id}/content` (download decrypted bytes; body carries password if `HasPassword`), `PATCH /{id}` (description), `DELETE /{id}` (best-effort R2 delete + row remove). 50 MiB per-upload cap.
+- **Strict ownership** — every endpoint scopes by `userId == row.UserId`. Admins cannot read another user's documents through this controller; the deletion path also strips the ciphertext from R2.
+
+**Services**:
+- `Crypto/DocumentCipher` (singleton) — AES-GCM encrypt/decrypt, PBKDF2 password verification, DEK wrapping. Configured via `ImportantDocs:MasterKey` + `ImportantDocs:KdfIterations` (defaults shipped).
+
+**Module wiring** (`Startup/ImportantDocsServiceCollectionExtensions.AddImportantDocsModule`):
+- `ImportantDocsDbContext` (history table `__EFMigrationsHistory_ImportantDocs`)
+- `DocumentCipher` (singleton) + `DocumentCipherOptions` (bound from `ImportantDocs:*`)
+- `AddR2ObjectStorage(cfg)` — shared R2 client
+- `IUserDataPurger` → `ImportantDocsUserDataPurger` (scoped) — also nukes the R2 ciphertext on user delete
+
+---
+
+## Platform Admin & User-data Purger
+
+A cross-cutting admin surface for managing user accounts, plus a per-section purger pattern that cascades deletion across every section's schema and R2-backed storage. The admin can promote/demote the Admin role and delete accounts — but **cannot view another user's photos, encrypted documents, or any content bytes**. The per-section controllers already gate content on `User.GetUserId() == row.UserId`, and the admin endpoints intentionally add no surface that bypasses those checks.
+
+### `Api/Controllers/Admin/UsersController.cs`
+
+| Verb | Route | Notes |
+|---|---|---|
+| GET | `/api/admin/users` | Lists every user with email, displayName, joined/last-seen dates, role-flags, and the list of section names they have data in. No content, no URLs, no counts that would leak content shape. |
+| GET | `/api/admin/users/{id}` | Single-user detail (same fields). |
+| POST | `/api/admin/users/{id}/promote` | Add the Admin role. Idempotent. |
+| POST | `/api/admin/users/{id}/demote` | Remove the Admin role. Refuses to demote yourself or the last remaining admin. |
+| DELETE | `/api/admin/users/{id}` | Runs every registered `IUserDataPurger` first, then `UserManager.DeleteAsync`. Refuses to delete yourself or the last admin. Returns a `DeleteUserResult` with per-section row counts, R2-object counts, and warnings. |
+
+All routes gated by `[Authorize(Roles = IdentitySeeder.AdminRole)]`.
+
+### `IUserDataPurger` (in `OrdinaryGeeks.Shared.Identity`)
+
+Section modules implement this interface to wipe a user's footprint when the admin deletes them. The admin controller resolves `IEnumerable<IUserDataPurger>` from DI and runs each in turn; a purger that crashes is logged + surfaced as a warning, never blocks the rest.
+
+```csharp
+public interface IUserDataPurger {
+    string SectionName { get; }
+    Task<UserDataPurgeReport> PurgeAsync(string userId, CancellationToken ct);
+}
+```
+
+Each purger must be idempotent, must survive an unknown user-id (return zeros), and must NOT throw on per-table failures — surface them as warnings on the report.
+
+| Section | Implementation | Covers |
+|---|---|---|
+| TLife | `TLifeUserDataPurger` | 25 tables: foods, sessions, exercises, live workouts, meals, meal plans, grocery lists, device regs, accountability groups (owned + memberships + posts + comments + cheers + chat + reports + blocks + join requests), Steeple enrollment/progress, Mind completions, crossword completions/drafts, diary. **R2:** progress photos. |
+| Wardrobe | `WardrobeUserDataPurger` | `GarmentPhotos`, `WardrobeBackups`. **R2:** garment photos. |
+| PriceProof | `PriceProofUserDataPurger` | Watchlists, notification devices/events, reports filed, reputation row, submitted price entries. Items the user created (public crowdsourced records) are intentionally kept. |
+| Atelier | `AtelierUserDataPurger` | Reviews authored, bookings, subscriptions, refresh tokens, device regs, calendar secrets, **vendors they own** (cascades to services + schedule + time-off via FK). |
+| CanvasVoices | `CanvasVoicesUserDataPurger` | Check-ins, memberships, device regs, **groups they own** (cascades to other members). |
+| ImportantDocs | `ImportantDocsUserDataPurger` | `Documents`. **R2:** encrypted ciphertext blobs. |
+
+Each section's `Add{Section}Module` registers its purger as `IUserDataPurger` (scoped lifetime).
+
+**Open follow-up:** Arcade. Its DbContext has ~20 user-keyed tables plus a soft-delete pattern (`ApplyAuditAndSoftDelete` on `ArcadeDbContext`); writing the purger without breaking its invariants needs more care than the other sections required. Deleting a user with Arcade data today leaves those rows orphaned (the existing platform behavior before purgers existed).
 
 ---
 
@@ -355,6 +467,7 @@ Canvas-location tracking: groups own one or more locations, members can propose 
 | Section | Prefix |
 |---|---|
 | Shared (auth, me, health) | `/api/auth/*`, `/api/me`, `/api/health/*` |
+| Platform Admin | `/api/admin/users[/{id}{/promote,/demote}]` |
 | Arcade | `/api/arcade/v1/*` |
 | Atelier | `/api/atelier/*` |
 | TLife — Body | `/api/tlife/{foods,meals,meal-plans,workouts,grocery-lists,backup,devices,admin/*}` |
@@ -363,14 +476,23 @@ Canvas-location tracking: groups own one or more locations, members can propose 
 | TLife — Mind | `/api/tlife/mind/*` (word lists, brain teasers), `/api/tlife/crosswords/*` (play + draft + hints + admin builder) |
 | PriceProof | `/api/priceproof/*` |
 | CanvasVoices | `/api/canvasvoices/*` |
+| Wardrobe | `/api/wardrobe/photos/*` (presigned-PUT photos), `/api/wardrobe/backup` (per-user JSON blob — GET / POST; DELETE at `/clear`) |
+| ImportantDocs | `/api/important-docs/*` (encrypted multipart upload + signed-bytes download) |
+| VersusConnect | `/api/versusconnect/{profile,avatars,events,events/{id}/signups,ratings,friends,devices,geocode}/*` |
+| Budget | `/api/budget/data` (GET / PUT the client-encrypted snapshot with optimistic-concurrency `expectedRevision`) |
+| GrillCook | `/api/grillcook/{knowledge,sessions}/*` (sessions end via `/sessions/{id}/end`) |
+| GroupNoteTake | `/api/groupnotetake/groups/{id}/{notes,questions,quiz-alerts,assignment-updates}` (mutations are POST + sub-segment) |
+| Casino | `/api/casino/{sessions,sessions/{id}/events,stats}` |
+| ShuffleUp | `/api/shuffleup/{wallet,tables}` (blackjack) + `/api/shuffleup/{spades,hearts,ginrummy,poker}/tables` |
 | SignalR — Arcade chat | `/hubs/arcade/chat` |
 | SignalR — TLife group chat | `/hubs/tlife/group-chat` (per-group rooms; clients invoke `JoinGroup`/`SendMessage`/`SetTyping`) |
+| SignalR — ShuffleUp tables | `/hubs/shuffleup/{blackjack,spades,hearts,ginrummy,poker}` (clients `JoinTable`/`LeaveTable` + per-game actions) |
 
 ## Env vars / appsettings keys
 
 | Key | Notes |
 |---|---|
-| `ConnectionStrings:Default` | SQL Server connection — one DB hosts all 4 schemas + Identity. |
+| `ConnectionStrings:Default` | SQL Server connection — one DB hosts all 13 section schemas + Identity (`dbo`). |
 | `Jwt:SigningKey` | Required, ≥32 chars (256 bits). |
 | `Jwt:Issuer`, `Jwt:Audience`, `Jwt:AccessTokenLifetimeMinutes` | Defaults shipped. |
 | `Arcade:Auth:SigningKey` | Separate signing key for room tokens (legacy ArcadeForge feature). |
@@ -382,6 +504,10 @@ Canvas-location tracking: groups own one or more locations, members can propose 
 | `Cors:AllowedOrigins` | Array of origins for the default CORS policy. Falls back to `http://localhost:5173` when omitted. |
 | `AtelierUserImport:ConnectionString` | Optional. Separate source DB for the legacy Atelier `Users` table. Falls back to `ConnectionStrings:Default` when unset. |
 | `AtelierUserImport:Schema`, `AtelierUserImport:Table` | Source schema/table names for the legacy `Users` table. Defaults: `atelier_legacy.Users`. |
+| `R2:AccountId`, `R2:AccessKeyId`, `R2:SecretAccessKey`, `R2:BucketName`, `R2:PublicBaseUrl` | Cloudflare R2 credentials. Backs `IObjectStorage` shared by TLife progress photos, Wardrobe garment photos, ImportantDocs encrypted blobs, and the per-section presigned-PUT flows. |
+| `ImportantDocs:MasterKey` | Required server-held key used to wrap per-document DEKs when no per-doc password is set. Must be ≥32 bytes (base64). Without it, `DocumentCipher` throws on first use. |
+| `ImportantDocs:KdfIterations` | PBKDF2 iteration count for password-derived keys. Defaults shipped. |
+| `AdminUser:Email`, `AdminUser:Password` | Optional one-time seed: on first boot, if the email isn't already in `AspNetUsers`, `IdentitySeeder` creates the account and grants the Admin role. Subsequent boots no-op if the user exists. |
 
 ## Seeders
 
@@ -430,8 +556,9 @@ Each section has its **own history table** — not the default `__EFMigrationsHi
 | TLife | `__EFMigrationsHistory_TLife` |
 | PriceProof | `__EFMigrationsHistory_PriceProof` |
 | CanvasVoices | `__EFMigrationsHistory_CanvasVoices` |
-| Transform | `__EFMigrationsHistory_Transform` |
 | Wardrobe | `__EFMigrationsHistory_Wardrobe` |
+| ImportantDocs | `__EFMigrationsHistory_ImportantDocs` |
+| VersusConnect | `__EFMigrationsHistory_VersusConnect` |
 
 **Always pass `--context` to `dotnet ef`** so it touches the right history table. Targeting the wrong context will produce wrong-looking pending lists and corrupt the wrong history table.
 
@@ -533,6 +660,25 @@ $cs = (dotnet user-secrets list --project src/OrdinaryGeeks.Api |
        Select-String 'ConnectionStrings:Default').Line.Split('=',2)[1].Trim()
 ```
 
+## Hosting / IIS notes
+
+The production deploy target is WinHost shared IIS (`www.ordinarygeeks.com` — see `Properties/PublishProfiles/winhost.pubxml`). Two hosting gotchas worth keeping front-of-mind:
+
+### WebDAV intercepts bare PUT / DELETE — use POST or add a path segment
+
+WinHost (and most off-the-shelf IIS deployments) keeps **WebDAV in the global handler chain**. WebDAV intercepts PUT and DELETE on resource-level paths and returns **405 Method Not Allowed** before ASP.NET Core's routing can match the action. The handful of working PUT endpoints in this codebase (`TLife.AdminController`, `TLife.CrosswordsController`, `Atelier.ReviewsController`) all have a path segment after the resource — e.g. `[HttpPut("{id:guid}")]` or `[HttpPut("{id:guid}/draft")]`. That extra segment slips past WebDAV's matcher; bare `[HttpPut]` on the controller's route does not.
+
+There are two mitigations layered on top of each other:
+
+1. **Project-root `src/OrdinaryGeeks.Api/web.config`** removes `WebDAVModule` + the `WebDAV` handler from the IIS pipeline. The publish process keeps this file's `<system.webServer>` settings and adds the ASP.NET Core handler on top of it. Belt-and-suspenders — effective after a publish/redeploy.
+2. **Prefer POST for write-the-whole-resource endpoints** that don't fit naturally under a path segment. The Wardrobe backup is the canonical example: `POST /api/wardrobe/backup` replaces the user's blob, `DELETE /api/wardrobe/backup/clear` (path-segmented) drops it. This matches the `BackupController.Import` pattern in TLife (`POST /api/tlife/backup/import`).
+
+**Symptom to watch for:** a route that works under `dotnet run` locally but returns 405 in production for a verb other than GET. If the route exists, isn't auth-guarded, and isn't a POST, suspect WebDAV first — confirm the route shows up under `/swagger` on the deployed host before chasing client-side URL bugs.
+
+### Publish overrides the bin/`web.config`
+
+The Microsoft.NET.Sdk.Web publish process generates a `web.config` in the publish output that wires the ASP.NET Core handler. The project-root `web.config` is **merged** with that auto-generated file's `<aspNetCore>` element — the publish process preserves the rest of `<system.webServer>` (our handlers/modules removals). If a publish ever drops the WebDAV remove lines, check that the project-root `web.config` is being included in the publish output and isn't being excluded by a `<DefaultItemExcludes>` pattern.
+
 ## Known follow-ups
 
 1. ~~**Atelier controllers**: only `VendorsController` (list/detail) and `BookingsController` (list/create) are wired. The full suite — Subscriptions, Reviews, VendorSchedule, Availability, Calendar, Devices — was deleted during the custom-auth → Identity migration and needs to be re-implemented against the new `CurrentUserAccessor` + `UserManager<ApplicationUser>` pattern.~~ **Re-scaffolded.** Six controllers now exist under `Controllers/Atelier/`: `SubscriptionsController` (list/create/decide/delete), `ReviewsController` (list/create/update/delete + vendor-rating summary, auto-recomputes `Vendor.Rating`/`ReviewCount`), `VendorScheduleController` (CRUD on weekly rules + time-off, vendor-owner gated), `AvailabilityController` (public read via `AvailabilityService`), `CalendarController` (RFC 5545 `.ics` feeds for client + vendor via `IcsWriter`), `DevicesController` (FCM token register/unregister, idempotent on the unique index). Caveats: not compiled in this session; calendar feeds are JWT-protected — true subscribable URLs need a per-user opaque token entity (listed as new follow-up #6).
@@ -541,3 +687,6 @@ $cs = (dotnet user-secrets list --project src/OrdinaryGeeks.Api |
 4. ~~**CORS**: only `http://localhost:5173` is allowlisted in `Program.cs`.~~ **Configurable**. Set `Cors:AllowedOrigins` in appsettings (or env var) to a JSON array of allowed origins; falls back to `http://localhost:5173` when not set. Production deployments add their origin to the array — no code change.
 5. ~~**Compile warnings**: one in `Arcade.FriendsController.Request` (shadowing `ControllerBase.Request`), one in `PriceProof.AuthController` (null displayName). Pre-existing from source.~~ **Both fixed.** `FriendsController.Request` renamed to `SendRequest` (route literal `request` preserved, no wire-contract change); `AuthController` falls back to `user.UserName` when `DisplayName` is null.
 6. ~~**Atelier calendar feed tokens**: `CalendarController` is JWT-protected…~~ **Implemented.** New `CalendarSecret` entity (`UserId`, `TokenHash`, `CreatedAt`, `RevokedAt`) with a unique index on `TokenHash`. `POST /api/atelier/calendar/secret` mints a fresh 256-bit URL-safe token (revoking the prior — single-secret-per-user model), returns the cleartext exactly once plus a ready-to-paste `client.ics` URL. `DELETE /api/atelier/calendar/secret` revokes. Two new anonymous endpoints — `GET /api/atelier/calendar/feed/{secret}/client.ics` and `.../vendor/{id}.ics` — resolve the secret via SHA-256 hash lookup (cleartext never stored) and return the same feeds the JWT-gated endpoints do. Unknown/revoked secrets get 404, never a distinguishable error, so feed URLs can't be used as a probe. **Migration** `20260519120000_AddCalendarSecrets` ships in `src/OrdinaryGeeks.Atelier/Persistence/Migrations/` (hand-written); apply via `dotnet run --project tools/OrdinaryGeeks.DbMigrator -- migrate`.
+7. **Arcade `IUserDataPurger`.** Every other section module registers a purger so the platform admin's delete sweeps that section's user-keyed rows + R2 blobs (see [Platform Admin & User-data Purger](#platform-admin--user-data-purger)). Arcade is the only section without one — its DbContext has ~20 user-keyed tables (`PlayerProfile`, `PlayerGame`, `Save`, `LeaderboardEntry`, `MatchResult`, `RoomMember`, `MatchmakingQueueEntry`, `ChallengeProgress`, `Friendship`, `Guild`, `GuildMember`, `PartyGroup`, `PartyGroupMember`, `ChatMessage`, `CampaignProgress`, `QuestProgress`, `RefreshToken`, `AdminAction`, `TelemetryEvent`) plus the `ApplyAuditAndSoftDelete` override on `ArcadeDbContext`. Writing the purger without breaking those invariants (e.g. friendships are bidirectional and key on `min(A,B)`/`max(A,B)`; chat channels embed user-ids in the channel name) needs more care than the other sections required. Deleting a user with Arcade data today leaves those rows orphaned.
+8. **R2 orphan sweeper.** All four R2-backed purgers (TLife progress photos, Wardrobe garment photos, ImportantDocs encrypted blobs, plus any user-uploaded R2 keys for failed/never-confirmed photo uploads) delete on a best-effort basis — if the R2 call fails, the DB row still goes away and the report records a warning. There is no background job today that sweeps unreachable R2 keys. Worth adding as a nightly/weekly hosted service in `OrdinaryGeeks.Shared` once we see real warning volume.
+9. **Audit log for admin actions.** `UsersController.Delete` logs warnings/errors via `ILogger`, and the response includes per-section row counts, but there's no persisted audit trail — a future operator looking at "who deleted user X" has only the application logs. A small `AdminAuditEntry` table in the Shared schema (`Actor`, `Action`, `TargetUserId`, `Detail`, `Timestamp`) plus a feed in the admin UI would close this.

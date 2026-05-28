@@ -8,4 +8,5 @@ public static class SchemaConstants
     public const string PriceProof = "priceproof";
     public const string CanvasVoices = "canvasvoices";
     public const string ImportantDocs = "importantdocs";
+    public const string VersusConnect = "versusconnect";
 }

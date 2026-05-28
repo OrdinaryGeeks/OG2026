@@ -1,9 +1,11 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart' hide ApiClient;
 import 'api_client.dart';
 import 'api_models.dart';
 import 'auth_screen.dart';
 import 'push_notifications.dart';
+import 'services/atelier_upload_driver.dart';
 import 'theme.dart';
 import 'token_store.dart';
 import 'widgets.dart';
@@ -170,6 +172,9 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
         actions: [
+          UploadButton(
+            driversBuilder: () => [AtelierUploadDriver(api: widget.api)],
+          ),
           PopupMenuButton<String>(
             tooltip: widget.user.displayName,
             offset: const Offset(0, 48),
