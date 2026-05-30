@@ -14,6 +14,7 @@ export default defineConfig({
       '@groupnotetake': resolve(__dirname, 'src/sections/groupnotetake'),
       '@casino': resolve(__dirname, 'src/sections/casino'),
       '@shuffleup': resolve(__dirname, 'src/sections/shuffleup'),
+      '@goals': resolve(__dirname, 'src/sections/goals'),
       '@shared': resolve(__dirname, 'src/shared'),
       '@': resolve(__dirname, 'src'),
     },

@@ -22,6 +22,7 @@
       "@groupnotetake/*": ["./src/sections/groupnotetake/*"],
       "@casino/*": ["./src/sections/casino/*"],
       "@shuffleup/*": ["./src/sections/shuffleup/*"],
+      "@goals/*": ["./src/sections/goals/*"],
       "@shared/*": ["./src/shared/*"],
       "@/*": ["./src/*"]
     },

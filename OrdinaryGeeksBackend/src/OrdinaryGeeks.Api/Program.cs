@@ -17,6 +17,7 @@ using OrdinaryGeeks.GroupNoteTake.Startup;
 using OrdinaryGeeks.Casino.Startup;
 using OrdinaryGeeks.ShuffleUp.Startup;
 using OrdinaryGeeks.ShuffleUp.Hubs;
+using OrdinaryGeeks.Goals.Startup;
 using OrdinaryGeeks.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -67,6 +68,7 @@ builder.Services.AddGrillCookModule(builder.Configuration);
 builder.Services.AddGroupNoteTakeModule(builder.Configuration);
 builder.Services.AddCasinoModule(builder.Configuration);
 builder.Services.AddShuffleUpModule(builder.Configuration);
+builder.Services.AddGoalsModule(builder.Configuration);
 
 builder.Services.AddScoped<SectionProfileService>();
 

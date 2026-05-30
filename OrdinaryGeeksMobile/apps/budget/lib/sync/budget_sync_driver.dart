@@ -7,13 +7,10 @@
 //                replacing the cloud copy (guarded by a revision check).
 //   download() — GET /api/budget/data, decrypt it, and replace local data.
 //
-// upload() is the `SyncDriver` contract method the shared `UploadButton` runs
-// through the `SyncEngine`. download() is Budget-specific (the shared interface
-// is upload-only) and is invoked directly by the shell's download action.
-//
-// The user's encryption password is NOT stored in secure storage — per the
+// Both run through the shared `UploadButton` sheet via `SyncEngine`. The
+// user's encryption password is NOT stored in secure storage — per the
 // architecture decision, the UI prompts for it on every transfer. Since the
-// shared `SyncDriver.upload` signature has no BuildContext, the host injects a
+// `SyncDriver` method signatures have no BuildContext, the host injects a
 // [promptPassword] callback (see `BudgetShell`) that shows the dialog.
 
 import 'dart:typed_data';
@@ -24,7 +21,7 @@ import '../store/budget_store.dart';
 import 'crypto.dart';
 import 'state_transfer.dart';
 
-class BudgetSyncDriver implements SyncDriver {
+class BudgetSyncDriver extends SyncDriver {
   BudgetSyncDriver({
     required this.store,
     required this.api,
@@ -103,10 +100,20 @@ class BudgetSyncDriver implements SyncDriver {
     return DriverReport(itemsUploaded: 1, summary: 'Saved to cloud');
   }
 
-  /// Pull the cloud snapshot, decrypt it with the user's password, and replace
-  /// local data. Returns a result describing what happened (including the
-  /// "nothing in the cloud yet" case, which is not an error).
-  Future<BudgetDownloadResult> download(SyncProgress onProgress) async {
+  @override
+  bool get supportsDownload => true;
+
+  /// Pull the cloud snapshot, decrypt it with the user's password, and
+  /// replace local data. Returns a [DriverReport] for the shared sync
+  /// sheet, including the "nothing in the cloud yet" outcome (which is
+  /// not an error — local data is left untouched).
+  @override
+  Future<DriverReport> download(
+      Set<String> selectedSectionIds, SyncProgress onProgress) async {
+    if (!selectedSectionIds.contains(_sectionId)) {
+      return DriverReport(itemsUploaded: 0, summary: 'Nothing selected');
+    }
+
     onProgress('waiting for password');
     final password = await promptPassword();
     if (password == null || password.isEmpty) {
@@ -124,7 +131,9 @@ class BudgetSyncDriver implements SyncDriver {
     }
 
     if (loaded == null) {
-      return const BudgetDownloadResult(loaded: false, message: 'No cloud data saved for this account yet.');
+      return DriverReport(
+          itemsUploaded: 0,
+          summary: 'No cloud data saved for this account yet.');
     }
 
     onProgress('decrypting');
@@ -146,9 +155,9 @@ class BudgetSyncDriver implements SyncDriver {
     await store.applySnapshot(snap);
     await store.setCloudRevision(loaded.revision);
 
-    return BudgetDownloadResult(
-      loaded: true,
-      message: 'Loaded from cloud (saved ${_friendly(loaded.updatedAt)}).',
+    return DriverReport(
+      itemsUploaded: 1,
+      summary: 'Loaded from cloud (saved ${_friendly(loaded.updatedAt)}).',
     );
   }
 
@@ -157,16 +166,6 @@ class BudgetSyncDriver implements SyncDriver {
     String two(int n) => n.toString().padLeft(2, '0');
     return '${l.year}-${two(l.month)}-${two(l.day)} ${two(l.hour)}:${two(l.minute)}';
   }
-}
-
-/// Outcome of [BudgetSyncDriver.download].
-class BudgetDownloadResult {
-  const BudgetDownloadResult({required this.loaded, required this.message});
-
-  /// True when a cloud snapshot was found and applied; false when the account
-  /// had nothing stored yet (local data left untouched).
-  final bool loaded;
-  final String message;
 }
 
 /// Default password dialog. Replace by setting [passwordDialogBuilder] before

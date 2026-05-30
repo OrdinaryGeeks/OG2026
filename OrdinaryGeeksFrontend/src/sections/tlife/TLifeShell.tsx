@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { ThemeProvider, createTheme, CssBaseline, StyledEngineProvider, Box, CircularProgress } from '@mui/material';
+import { ThemeProvider, CssBaseline, StyledEngineProvider, Box, CircularProgress } from '@mui/material';
+import { createSectionTheme } from '@shared/theme/sectionTheme';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { Layout } from './components/Layout';
 import { DashboardPage } from './pages/DashboardPage';
@@ -31,12 +32,9 @@ import { DiaryPage } from './pages/DiaryPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
 import { AdminUserDetailPage } from './pages/AdminUserDetailPage';
 
-const tlifeTheme = createTheme({
-  palette: {
-    primary: { main: '#00897B' },
-    secondary: { main: '#FFA726' },
-  },
-  shape: { borderRadius: 10 },
+const tlifeTheme = createSectionTheme({
+  primary: '#14b8a6',
+  secondary: '#fbbf24',
 });
 
 function TLifeRoutes() {

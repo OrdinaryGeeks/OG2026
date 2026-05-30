@@ -192,6 +192,18 @@ class ApiService {
     return CheckIn.fromJson(jsonDecode(res.body) as Map<String, dynamic>);
   }
 
+  /// GET /api/canvasvoices/backup — every check-in for the signed-in
+  /// user, as one JSON envelope. Used by the "Download from cloud" flow
+  /// to save a personal copy to disk.
+  Future<Map<String, dynamic>> exportBackup() async {
+    final res = await http.get(
+      Uri.parse('$_base/api/canvasvoices/backup'),
+      headers: _headers,
+    );
+    _ensureOk(res);
+    return jsonDecode(res.body) as Map<String, dynamic>;
+  }
+
   void _ensureOk(http.Response res) {
     if (res.statusCode >= 400) {
       // Surface the server's JSON message when one is present — easier

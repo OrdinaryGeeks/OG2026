@@ -1,48 +1,191 @@
+:root {
+  --og-navbar-height: 64px;
+  --og-subnav-gap: 24px;
+}
+
 .og-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 12px 24px;
-  background: #1a1a1a;
-  color: #fafafa;
-  border-bottom: 1px solid #333;
+  gap: 16px;
+  padding: 10px 24px;
+  min-height: var(--og-navbar-height);
+  background: rgba(11, 13, 18, 0.78);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  color: var(--og-text);
+  border-bottom: 1px solid var(--og-border-strong);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
 }
 
 .og-navbar-brand {
-  font-weight: 700;
-  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   color: inherit;
   text-decoration: none;
+  flex-shrink: 0;
+}
+
+.og-navbar-logo {
+  height: 38px;
+  width: auto;
+  display: block;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.55));
+}
+
+.og-navbar-brand-text {
+  font-weight: 700;
+  font-size: 1.04rem;
+  letter-spacing: -0.01em;
+  background: linear-gradient(135deg, #fff 0%, #93c5fd 60%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap;
 }
 
 .og-navbar-links {
   display: flex;
-  gap: 16px;
+  flex-wrap: nowrap;
+  gap: 4px;
   flex: 1;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
 }
+.og-navbar-links::-webkit-scrollbar { display: none; }
 
 .og-navbar-auth {
   display: flex;
-  gap: 12px;
+  gap: 8px;
+  flex-shrink: 0;
+  align-items: center;
 }
 
 .og-navbar-link {
-  color: #ccc;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--og-text-dim);
   text-decoration: none;
-  padding: 4px 8px;
-  border-radius: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .og-navbar-link:hover {
-  color: #fff;
-  background: #2a2a2a;
+  color: var(--og-text);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .og-navbar-link.active {
   color: #fff;
-  background: #333;
+  background: linear-gradient(135deg, var(--og-accent) 0%, #6366f1 100%);
+  box-shadow: 0 4px 14px var(--og-accent-glow);
 }
 
+.og-navbar-link:active { transform: translateY(1px); }
+
+.og-navbar-link-icon {
+  height: 24px;
+  width: 24px;
+  object-fit: contain;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.og-navbar-link-icon--text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--og-accent-hover);
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.og-navbar-link-svg {
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.og-navbar-link-label { display: inline; }
+
 .og-shell-main {
-  padding: 24px;
+  padding: 0;
+  min-height: calc(100vh - var(--og-navbar-height));
+}
+
+.og-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--og-accent) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--og-accent-glow);
+}
+
+/* Sections rendering MUI AppBars use this utility class on their wrapping
+   <Box> to add breathing room between the main nav and the section nav. */
+.og-section-frame {
+  padding-top: var(--og-subnav-gap);
+}
+
+/* Landing page */
+.og-landing {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 24px 96px;
+}
+.og-landing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 640px) {
+  .og-landing { padding: 32px 14px 56px; }
+  .og-landing-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Hide brand wordmark on tighter screens so the link rail has more room. */
+@media (max-width: 1280px) {
+  .og-navbar-brand-text { display: none; }
+}
+
+/* Tablet — collapse link labels, keep icons. */
+@media (max-width: 1024px) {
+  .og-navbar { padding: 8px 16px; gap: 12px; }
+  .og-navbar-link-label { display: none; }
+  .og-navbar-link { padding: 8px; gap: 0; }
+  .og-navbar-link-icon { height: 28px; width: 28px; }
+}
+
+/* Phone */
+@media (max-width: 640px) {
+  :root { --og-navbar-height: 56px; --og-subnav-gap: 16px; }
+  .og-navbar { padding: 6px 10px; gap: 8px; }
+  .og-navbar-logo { height: 30px; }
+  .og-navbar-link { padding: 6px; }
+  .og-navbar-link-icon { height: 26px; width: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .og-navbar-link { transition: none; }
+  .og-navbar-links { scroll-behavior: auto; }
 }

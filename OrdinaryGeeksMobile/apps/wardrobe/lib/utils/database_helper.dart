@@ -125,4 +125,51 @@ class DatabaseHelper {
         .map((r) => CustomClothingType.fromMap(jsonDecode(r['data'] as String)))
         .toList();
   }
+
+  /// Wipe-and-load the local SQLite from a downloaded cloud backup. Each
+  /// category is independent: passing `includeX: false` leaves that
+  /// category untouched so the user can restore (say) tags without losing
+  /// locally-edited outfits. Runs inside a transaction so a mid-load
+  /// failure can't half-replace a category.
+  Future<void> replaceFromBackup({
+    required bool includeClothing,
+    required bool includeOutfits,
+    required bool includeTags,
+    required bool includeCustomTypes,
+    required List<ClothingItem> clothing,
+    required List<SavedOutfit> outfits,
+    required List<String> tags,
+    required List<CustomClothingType> customTypes,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      if (includeClothing) {
+        await txn.delete('clothing');
+        for (final c in clothing) {
+          await txn.insert('clothing', {'id': c.id, 'data': c.toJson()},
+              conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+      }
+      if (includeOutfits) {
+        await txn.delete('outfits');
+        for (final o in outfits) {
+          await txn.insert('outfits', {'id': o.id, 'data': o.toJson()},
+              conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+      }
+      if (includeTags) {
+        await txn.delete('tags');
+        for (final t in tags) {
+          await txn.insert('tags', {'name': t},
+              conflictAlgorithm: ConflictAlgorithm.ignore);
+        }
+      }
+      if (includeCustomTypes) {
+        await txn.delete('custom_types');
+        for (final ct in customTypes) {
+          await txn.insert('custom_types', {'data': jsonEncode(ct.toMap())});
+        }
+      }
+    });
+  }
 }

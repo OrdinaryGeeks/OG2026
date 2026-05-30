@@ -67,20 +67,20 @@ export function GroupNoteTakeShell() {
   return (
     <ThemeProvider theme={groupNoteTakeTheme}>
       <CssBaseline />
-      <Box sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
-        <AppBar position="static">
-          <Toolbar sx={{ gap: 2 }}>
-            <img
-              src="/images/groupnotetake.png"
-              alt="GroupNoteTake"
-              style={{ height: 32, width: 'auto', display: 'block' }}
-            />
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>GroupNoteTake</Typography>
-          </Toolbar>
-          <Container maxWidth="xl" disableGutters>
+      <Box className="og-section-frame" sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
+        <Container maxWidth="xl" disableGutters sx={{ px: { xs: 2, md: 3 } }}>
+          <AppBar position="static">
+            <Toolbar sx={{ gap: 1.5 }}>
+              <img
+                src="/images/groupnotetake.png"
+                alt="GroupNoteTake"
+                style={{ height: 34, width: 'auto', display: 'block', borderRadius: 6 }}
+              />
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>GroupNoteTake</Typography>
+            </Toolbar>
             <TabBar />
-          </Container>
-        </AppBar>
+          </AppBar>
+        </Container>
 
         <Container maxWidth="xl" sx={{ py: 3 }}>
           <Suspense fallback={<PageFallback />}>

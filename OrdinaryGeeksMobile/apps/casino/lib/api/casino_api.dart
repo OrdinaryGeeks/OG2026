@@ -55,6 +55,16 @@ class CasinoApi {
     _throw(res);
   }
 
+  // ── Backup / data takeout ────────────────────────────────────────────────
+
+  /// GET /api/casino/backup — every session + event for the signed-in
+  /// user, as a single JSON envelope. Used by the mobile "Download from
+  /// cloud" flow to persist a personal copy to disk.
+  Future<Map<String, dynamic>> exportBackup() async {
+    final res = await http.get(_u('/api/casino/backup'), headers: await _headers());
+    return _ok(res) as Map<String, dynamic>;
+  }
+
   // ── Sessions ──────────────────────────────────────────────────────────────
 
   Future<SessionSummary> startSession({

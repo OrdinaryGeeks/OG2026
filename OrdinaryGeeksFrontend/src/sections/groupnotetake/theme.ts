@@ -1,16 +1,10 @@
-import { createTheme } from '@mui/material/styles';
+import { createSectionTheme } from '@shared/theme/sectionTheme';
 
-// Section-local MUI theme. Mounted INSIDE the shell (not at the app root)
-// per ARCHITECTURE §2.2 so the plain-CSS sections don't inherit MUI's
-// body resets.
-export const groupNoteTakeTheme = createTheme({
-  palette: {
-    mode: 'light',
-    primary:   { main: '#3949ab' }, // indigo — notebook-feel
-    secondary: { main: '#ef6c00' }, // amber-orange for alerts
-  },
-  typography: {
-    fontFamily:
-      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-  },
+/**
+ * GroupNoteTake section theme — shared dark OG aesthetic with an
+ * indigo-notebook primary accent.
+ */
+export const groupNoteTakeTheme = createSectionTheme({
+  primary: '#6366f1',
+  secondary: '#f59e0b',
 });

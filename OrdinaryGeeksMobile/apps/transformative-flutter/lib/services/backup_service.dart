@@ -152,6 +152,34 @@ class BackupService {
     return UploadSummary.fromJson(j);
   }
 
+  /// GET /api/tlife/backup/export and feed it straight into [importFromMap].
+  /// Mirrors [uploadToServer] in the other direction.
+  ///
+  /// [replaceAll] wipes every local table first — appropriate for the
+  /// "restore after re-install" flow. Leave false to merge cloud rows into
+  /// the local DB.
+  Future<ImportSummary> downloadFromServer({
+    required String baseUrl,
+    required String token,
+    bool overwriteExisting = true,
+    bool replaceAll = false,
+  }) async {
+    final base = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+    final uri = Uri.parse('$base/api/tlife/backup/export');
+    final res = await http.get(uri, headers: {
+      'Accept': 'application/json',
+      'Authorization': 'Bearer $token',
+    });
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('Download failed (${res.statusCode}): ${res.body}');
+    }
+    return importFromJson(
+      res.body,
+      overwriteExisting: overwriteExisting,
+      replaceAll: replaceAll,
+    );
+  }
+
   // ── Import ──────────────────────────────────────────────────────────────
 
   /// Imports a backup JSON string into the local database.

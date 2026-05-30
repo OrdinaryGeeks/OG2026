@@ -30,3 +30,7 @@ dotnet ef database update --connection $cs `
     --context ShuffleUpDbContext `
     --project src/OrdinaryGeeks.ShuffleUp `
     --startup-project src/OrdinaryGeeks.Api
+dotnet ef database update --connection $cs `
+    --context GoalsDbContext `
+    --project src/OrdinaryGeeks.Goals `
+    --startup-project src/OrdinaryGeeks.Api

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart' show ApiException;
 import 'package:provider/provider.dart';
 
 import '../api/shuffleup_api.dart';
@@ -24,8 +25,25 @@ class _LobbyScreenState extends State<LobbyScreen> {
   void initState() {
     super.initState();
     final auth = context.read<AuthProvider>();
-    _api = ShuffleUpApi(tokenProvider: () => auth.token ?? '');
+    _api = ShuffleUpApi(
+      tokenProvider: () => auth.token ?? '',
+      onUnauthorized: _handleUnauthorized,
+    );
     _refresh();
+  }
+
+  /// The server rejected our token (expired or issued by another environment).
+  /// Clear the session and return to the gate, which shows the login screen.
+  Future<void> _handleUnauthorized() async {
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await context.read<AuthProvider>().logout();
+    if (!mounted) return;
+    navigator.popUntil((r) => r.isFirst);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Your session expired. Please sign in again.')),
+    );
   }
 
   Future<void> _refresh() async {
@@ -38,8 +56,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
         _tables = tables;
         _error = null;
       });
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Could not load the lobby.');
+    } on ApiException catch (e) {
+      if (e.statusCode == 401) return; // handled by _handleUnauthorized
+      if (mounted) setState(() => _error = 'Could not load the lobby (HTTP ${e.statusCode}).');
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Could not load the lobby: $e');
     }
   }
 
@@ -56,8 +77,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
       );
       if (!mounted) return;
       await _openTable(id);
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Could not create a table.');
+    } on ApiException catch (e) {
+      if (e.statusCode == 401) return; // handled by _handleUnauthorized
+      if (mounted) setState(() => _error = 'Could not create a table (HTTP ${e.statusCode}).');
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Could not create a table: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -108,6 +108,47 @@ All authed via `Authorization: Bearer <jwt>` from the shared auth provider.
 6. Engine correctness (deal, scoring, bot decisions) is covered by
    `dotnet test` on `OrdinaryGeeks.ShuffleUp.Tests`.
 
+## Troubleshooting
+
+### "Could not load the lobby" / "Could not create a table"
+
+Almost always a **stale auth token**, not a bug in the game code. The lobby's
+REST calls (`/api/shuffleup/*`) are getting **401**, so the wallet load *and*
+table-create fail together. Server-side `CreateTable` is pure in-memory — with a
+valid token it can't fail, so if create fails the token is being rejected.
+
+Two ways a token goes stale:
+
+- **Expired.** Prod access tokens live 60 min (`Jwt:AccessTokenLifetimeMinutes`
+  in `appsettings.Production.json`) and there is **no refresh flow**, so any
+  session older than an hour is dead.
+- **Wrong environment.** All OG apps share one secure-storage key
+  (`ordinarygeeks.auth`), and each backend signs JWTs with its own
+  `Jwt:SigningKey`. A token minted against **local dev** gets silently reused
+  when you point the app at **prod**; prod rejects the signature → 401. (This
+  bites right after testing locally, then switching `OG_API_BASE` to prod.)
+
+**Fix:** log out and sign in again against the backend you're actually pointing
+at (`OG_API_BASE`). That mints a fresh, correctly-signed token.
+
+The app now self-heals: `AuthClient.restore()` drops expired tokens (the gate
+shows login instead of a dead lobby), and a 401 from `ShuffleUpApi` clears the
+session and bounces back to login. The operational causes above still apply.
+
+### Is it the token, or is the section just not deployed?
+
+Probe the endpoint unauthenticated:
+
+```powershell
+curl -i https://ordinarygeeks.com/api/shuffleup/tables
+```
+
+- **401** → the section *is* deployed and routed; your problem is the token.
+- **200 + `<!doctype html>`** (on GET) or **405** (on POST) → the route isn't
+  matched, so it fell through to the React SPA fallback — the ShuffleUp build
+  isn't deployed to that backend yet (and the prod DB may still need its
+  `__EFMigrationsHistory_ShuffleUp` migrations applied).
+
 ## Not in MVP
 
 - No offline queue / "Upload to Web" — gameplay is inherently online.

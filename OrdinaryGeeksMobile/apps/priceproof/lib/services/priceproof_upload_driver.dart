@@ -1,6 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
 import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart' hide ApiClient;
+import 'package:path_provider/path_provider.dart';
 
 import 'api_client.dart';
+import 'api_config.dart';
 import 'auth_service.dart';
 import 'pending_submission_queue.dart';
 
@@ -9,7 +15,7 @@ import 'pending_submission_queue.dart';
 /// driver only has work when that immediate push failed (offline, server
 /// down, expired token). Drains the [PendingSubmissionQueue] one entry at
 /// a time and reports per-submission outcomes.
-class PriceProofUploadDriver implements SyncDriver {
+class PriceProofUploadDriver extends SyncDriver {
   PriceProofUploadDriver({required this.auth});
 
   final AuthService auth;
@@ -62,6 +68,50 @@ class PriceProofUploadDriver implements SyncDriver {
       itemsUploaded: r.submitted,
       summary: summary,
       warnings: r.failures,
+    );
+  }
+
+  @override
+  bool get supportsDownload => true;
+
+  /// "Data takeout": GET /api/priceproof/backup and save the envelope
+  /// (every price submission for the signed-in user) to
+  /// `<app docs>/priceproof_backup.json`. PriceProof has no in-app
+  /// history view of past submissions, so this is for personal
+  /// record-keeping and cross-device migration.
+  @override
+  Future<DriverReport> download(
+      Set<String> selectedSectionIds, SyncProgress onProgress) async {
+    final token = auth.token;
+    if (token == null) {
+      throw StateError('Sign in before downloading from the cloud.');
+    }
+
+    onProgress('fetching from server');
+    final res = await http.get(
+      Uri.parse('${ApiConfig.baseUrl}/api/priceproof/backup'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      },
+    );
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw StateError('Download failed: HTTP ${res.statusCode}');
+    }
+    final envelope = jsonDecode(res.body) as Map<String, dynamic>;
+    final subs = envelope['submissions'] as List? ?? const [];
+
+    onProgress('saving to disk');
+    final dir = await getApplicationDocumentsDirectory();
+    final out = File(
+        '${dir.path}${Platform.pathSeparator}priceproof_backup.json');
+    await out.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(envelope),
+        flush: true);
+
+    return DriverReport(
+      itemsUploaded: subs.length,
+      summary: 'Submissions: ${subs.length} · Saved to ${out.path}',
     );
   }
 }

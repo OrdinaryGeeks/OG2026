@@ -8,6 +8,7 @@ import 'mirror_screen.dart';
 import 'outfit_screen.dart';
 import 'sign_in_screen.dart';
 import '../providers/auth_provider.dart';
+import '../providers/wardrobe_provider.dart';
 import '../services/wardrobe_backup_driver.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -39,12 +40,14 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: (_currentIndex == 3 || _currentIndex == 5)
           ? null
           : UploadButton(
-              label: 'Upload',
-              icon: Icons.cloud_upload,
+              label: 'Sync',
+              icon: Icons.cloud_sync,
               driversBuilder: () => [
                 WardrobeBackupDriver(
                   sessionProvider: () =>
                       context.read<AuthProvider>().session,
+                  onAfterDownload: () =>
+                      context.read<WardrobeProvider>().loadAll(),
                 ),
               ],
             ),

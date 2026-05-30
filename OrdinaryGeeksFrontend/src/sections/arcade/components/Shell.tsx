@@ -25,11 +25,11 @@ export function Shell() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <img
             src="/images/OrdinaryGeeksArcade.png"
             alt="OrdinaryGeeks Arcade"
-            style={{ height: 32, width: 'auto', display: 'block' }}
+            style={{ height: 34, width: 'auto', display: 'block', borderRadius: 6 }}
           />
           <span>ArcadeForge</span>
         </div>

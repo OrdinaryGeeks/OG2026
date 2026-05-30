@@ -469,20 +469,20 @@ Each section's `Add{Section}Module` registers its purger as `IUserDataPurger` (s
 | Shared (auth, me, health) | `/api/auth/*`, `/api/me`, `/api/health/*` |
 | Platform Admin | `/api/admin/users[/{id}{/promote,/demote}]` |
 | Arcade | `/api/arcade/v1/*` |
-| Atelier | `/api/atelier/*` |
+| Atelier | `/api/atelier/*`, including `/api/atelier/backup` (GET — client data-takeout: every booking + review for the signed-in user) |
 | TLife — Body | `/api/tlife/{foods,meals,meal-plans,workouts,grocery-lists,backup,devices,admin/*}` |
 | TLife — Community | `/api/tlife/groups/*`, `/api/tlife/blocks/*` |
 | TLife — Spirit | `/api/tlife/steeple/*` |
 | TLife — Mind | `/api/tlife/mind/*` (word lists, brain teasers), `/api/tlife/crosswords/*` (play + draft + hints + admin builder) |
-| PriceProof | `/api/priceproof/*` |
-| CanvasVoices | `/api/canvasvoices/*` |
+| PriceProof | `/api/priceproof/*`, including `/api/priceproof/backup` (GET — data-takeout: every submission for the signed-in user) |
+| CanvasVoices | `/api/canvasvoices/*`, including `/api/canvasvoices/backup` (GET — data-takeout: every check-in for the signed-in user) |
 | Wardrobe | `/api/wardrobe/photos/*` (presigned-PUT photos), `/api/wardrobe/backup` (per-user JSON blob — GET / POST; DELETE at `/clear`) |
-| ImportantDocs | `/api/important-docs/*` (encrypted multipart upload + signed-bytes download) |
+| ImportantDocs | `/api/important-docs/*` (encrypted multipart upload + signed-bytes download), including `/api/important-docs/backup` (GET — metadata-only takeout; crypto material intentionally not exposed) |
 | VersusConnect | `/api/versusconnect/{profile,avatars,events,events/{id}/signups,ratings,friends,devices,geocode}/*` |
 | Budget | `/api/budget/data` (GET / PUT the client-encrypted snapshot with optimistic-concurrency `expectedRevision`) |
 | GrillCook | `/api/grillcook/{knowledge,sessions}/*` (sessions end via `/sessions/{id}/end`) |
 | GroupNoteTake | `/api/groupnotetake/groups/{id}/{notes,questions,quiz-alerts,assignment-updates}` (mutations are POST + sub-segment) |
-| Casino | `/api/casino/{sessions,sessions/{id}/events,stats}` |
+| Casino | `/api/casino/{sessions,sessions/{id}/events,stats,backup}` (`/backup` is GET — data-takeout: every session + nested events for the signed-in user) |
 | ShuffleUp | `/api/shuffleup/{wallet,tables}` (blackjack) + `/api/shuffleup/{spades,hearts,ginrummy,poker}/tables` |
 | SignalR — Arcade chat | `/hubs/arcade/chat` |
 | SignalR — TLife group chat | `/hubs/tlife/group-chat` (per-group rooms; clients invoke `JoinGroup`/`SendMessage`/`SetTyping`) |
@@ -671,7 +671,21 @@ WinHost (and most off-the-shelf IIS deployments) keeps **WebDAV in the global ha
 There are two mitigations layered on top of each other:
 
 1. **Project-root `src/OrdinaryGeeks.Api/web.config`** removes `WebDAVModule` + the `WebDAV` handler from the IIS pipeline. The publish process keeps this file's `<system.webServer>` settings and adds the ASP.NET Core handler on top of it. Belt-and-suspenders — effective after a publish/redeploy.
-2. **Prefer POST for write-the-whole-resource endpoints** that don't fit naturally under a path segment. The Wardrobe backup is the canonical example: `POST /api/wardrobe/backup` replaces the user's blob, `DELETE /api/wardrobe/backup/clear` (path-segmented) drops it. This matches the `BackupController.Import` pattern in TLife (`POST /api/tlife/backup/import`).
+2. **Prefer POST for write-the-whole-resource endpoints** that don't fit naturally under a path segment. The Wardrobe backup is the canonical example: `POST /api/wardrobe/backup` replaces the user's blob, `DELETE /api/wardrobe/backup/clear` (path-segmented) drops it. This matches the `BackupController.Import` pattern in TLife (`POST /api/tlife/backup/import`). Bare **GET** on a resource path is safe (WebDAV only intercepts PUT/DELETE), which is why the cross-section data-takeout endpoints below all live at `GET /api/<section>/backup` with no trailing segment.
+
+### Backup endpoint convention (mobile "Download from cloud")
+
+Every section whose mobile app opts into `SyncDriver.supportsDownload` has a paired `BackupController` at `GET /api/<section>/backup`. Examples shipped: [Atelier](src/OrdinaryGeeks.Api/Controllers/Atelier/BackupController.cs), [CanvasVoices](src/OrdinaryGeeks.Api/Controllers/CanvasVoices/BackupController.cs), [Casino](src/OrdinaryGeeks.Api/Controllers/Casino/BackupController.cs), [ImportantDocs](src/OrdinaryGeeks.Api/Controllers/ImportantDocs/BackupController.cs), [PriceProof](src/OrdinaryGeeks.Api/Controllers/PriceProof/BackupController.cs); the pre-existing snapshot endpoints in [TLife](src/OrdinaryGeeks.Api/Controllers/TLife/BackupController.cs), [Wardrobe](src/OrdinaryGeeks.Api/Controllers/Wardrobe/WardrobeBackupController.cs), and [Budget](src/OrdinaryGeeks.Api/Controllers/Budget/BudgetDataController.cs) play the same role for their snapshot-shaped sections.
+
+Hard conventions for a new `BackupController`:
+
+- `[ApiController]` + `[Authorize]` + `[Route("api/<section>/backup")]`. **Always scope to `User.GetUserId()`** — never accept a `userId` query param.
+- Return a versioned envelope record: `{ Version: 1, ExportedAt, UserId, <payload-list(s)> }`. Reuse existing per-row DTOs in the payload — don't invent new shapes just for backup.
+- **Bare `GET` is safe** under WinHost IIS WebDAV, so no trailing path segment is needed (and none of the existing controllers add one).
+- **No POST counterpart for queue-style sections** (Atelier client, CanvasVoices, Casino, PriceProof). Their capture-time events have soft links to server-managed state (vendor availability, location resolution, etc.) — bulk reimport would create stale duplicates with no way to verify authenticity. Snapshot sections that already have an `import`/`POST` path (TLife, Wardrobe, Budget) keep both directions.
+- **Never expose crypto material** (KDF salts, wrapped DEKs, password verifiers, content nonces). See `ImportantDocs/BackupController.cs` for the right shape — it returns the same `DocumentSummary` the list endpoint already exposes, and decryption stays behind the existing `/{id}/content` endpoint.
+
+For the mobile-side conventions (driver `extends SyncDriver`, `supportsDownload`/`download()` overrides, `onAfterDownload` callbacks, where each app saves its downloaded JSON), see [OrdinaryGeeksMobile/README.md § Phone ↔ Web sync](../OrdinaryGeeksMobile/README.md#phone--web-sync-uploadbutton--offline-queues) and [ARCHITECTURE.md §3](../ARCHITECTURE.md).
 
 **Symptom to watch for:** a route that works under `dotnet run` locally but returns 405 in production for a verb other than GET. If the route exists, isn't auth-guarded, and isn't a POST, suspect WebDAV first — confirm the route shows up under `/swagger` on the deployed host before chasing client-side URL bugs.
 

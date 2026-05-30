@@ -8,7 +8,7 @@ A monorepo housing one consolidated backend, one web frontend, and a suite of mo
 |---|---|---|
 | [OrdinaryGeeksBackend/](OrdinaryGeeksBackend/) | One ASP.NET Core 9 host for 13 section modules (Arcade, Atelier, TLife, PriceProof, CanvasVoices, Wardrobe, ImportantDocs, VersusConnect, Budget, GrillCook, GroupNoteTake, Casino, ShuffleUp) plus shared auth and a cross-cutting `/api/admin/users` controller | [README](OrdinaryGeeksBackend/README.md) |
 | [OrdinaryGeeksFrontend/](OrdinaryGeeksFrontend/) | Vite + React 18 SPA fronting the backend; 14 sections under `src/sections/` (13 product sections + a role-gated `admin/`) reachable from a shared shell | [README](OrdinaryGeeksFrontend/README.md) |
-| [OrdinaryGeeksMobile/](OrdinaryGeeksMobile/) | Melos workspace with 12 Flutter app folders (13 installables — Atelier ships a client + a vendor app) + a shared `ordinarygeeks_auth` package (auth client, R2 uploader, `SyncDriver`/`UploadButton` for the phone → web sync flow) | [README](OrdinaryGeeksMobile/README.md) |
+| [OrdinaryGeeksMobile/](OrdinaryGeeksMobile/) | Melos workspace with 12 Flutter app folders (13 installables — Atelier ships a client + a vendor app) + a shared `ordinarygeeks_auth` package (auth client, R2 uploader, `SyncDriver`/`UploadButton` for the bidirectional phone ↔ web sync flow — upload + opt-in download) | [README](OrdinaryGeeksMobile/README.md) |
 | [ArcadeForge/](ArcadeForge/) | The legacy ArcadeForge project (game-content authoring + multiplayer); kept for the Unity SDK and the multiplayer game-server | [README](ArcadeForge/README.md) · [RUNNING](ArcadeForge/RUNNING.md) |
 
 ## The TLife product
@@ -24,9 +24,9 @@ A monorepo housing one consolidated backend, one web frontend, and a suite of mo
 
 Two flows span every section and live in shared infrastructure rather than any one product. Details for each are in the per-folder READMEs.
 
-### Phone → Web sync
+### Phone ↔ Web sync
 
-Every mobile app surfaces an **"Upload to Web"** button (`UploadButton` widget in `packages/ordinarygeeks_auth`) that pushes the user's local data — captured offline or live — up to the backend so the React SPA can render it. Different apps use the same pattern around different payloads: TLife and Wardrobe push a whole-snapshot JSON blob in one shot; PriceProof, CanvasVoices, ImportantDocs, and Atelier (client) drain a persistent on-disk queue of capture-time-failed writes. See [OrdinaryGeeksMobile/README.md § Phone → Web sync](OrdinaryGeeksMobile/README.md#phone--web-sync-uploadbutton--offline-queues).
+Every mobile app surfaces a unified **"Cloud sync"** button (`UploadButton` widget in `packages/ordinarygeeks_auth`) that runs both directions: push the device's local data so the React SPA can render it, or pull the cloud copy down so a reinstalled app can restore. Different apps use the same pattern around different payloads — TLife/Wardrobe/Budget push and restore a whole-snapshot JSON blob; PriceProof/CanvasVoices/ImportantDocs/Atelier/Casino drain a persistent on-disk queue on the upload side and either restore the local metadata cache (ImportantDocs) or save a data-takeout JSON to app docs on the download side. Every downloadable section has a matching `GET /api/<section>/backup` controller on the backend. See [OrdinaryGeeksMobile/README.md § Phone ↔ Web sync](OrdinaryGeeksMobile/README.md#phone--web-sync-uploadbutton--offline-queues) and [ARCHITECTURE.md §3](ARCHITECTURE.md).
 
 ### Platform admin + user-data purger
 

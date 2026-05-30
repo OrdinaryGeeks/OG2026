@@ -1,18 +1,16 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import {
-  AppBar, Box, Container, CssBaseline, StyledEngineProvider,
-  ThemeProvider, Toolbar, Typography, createTheme,
+  AppBar, Box, Container, CssBaseline, StyledEngineProvider, ThemeProvider,
+  Toolbar, Typography,
 } from '@mui/material';
 import ShieldIcon from '@mui/icons-material/Shield';
 import { useAuthStore } from '@/auth/authStore';
+import { createSectionTheme } from '@shared/theme/sectionTheme';
 import { AdminUsersPage } from './AdminUsersPage';
 
-const adminTheme = createTheme({
-  palette: {
-    primary: { main: '#1f2937' },
-    secondary: { main: '#dc2626' },
-  },
-  shape: { borderRadius: 8 },
+const adminTheme = createSectionTheme({
+  primary: '#94a3b8',
+  secondary: '#ef4444',
 });
 
 /**
@@ -28,31 +26,31 @@ export function AdminShell() {
     <StyledEngineProvider injectFirst>
       <ThemeProvider theme={adminTheme}>
         <CssBaseline />
-        <AppBar position="static" color="default" elevation={0}>
-          <Toolbar variant="dense">
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Container maxWidth="lg" className="og-section-frame" sx={{ pb: 6 }}>
+          <AppBar>
+            <Toolbar variant="dense" sx={{ gap: 1.25 }}>
               <ShieldIcon fontSize="small" />
-              <Typography variant="h6">Platform Admin</Typography>
-            </Box>
-          </Toolbar>
-        </AppBar>
-        <Container maxWidth="lg" sx={{ pt: 0, pb: 6 }}>
-          {!isAdmin ? (
-            <Box sx={{ p: 6, textAlign: 'center' }}>
-              <Typography variant="h5" gutterBottom>
-                Admins only
-              </Typography>
-              <Typography color="text.secondary">
-                Your account doesn't have the Admin role.
-              </Typography>
-            </Box>
-          ) : (
-            <Routes>
-              <Route index element={<Navigate to="users" replace />} />
-              <Route path="users" element={<AdminUsersPage />} />
-              <Route path="*" element={<Navigate to="users" replace />} />
-            </Routes>
-          )}
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>Platform Admin</Typography>
+            </Toolbar>
+          </AppBar>
+          <Box sx={{ pt: 3 }}>
+            {!isAdmin ? (
+              <Box sx={{ p: 6, textAlign: 'center' }}>
+                <Typography variant="h5" gutterBottom>
+                  Admins only
+                </Typography>
+                <Typography color="text.secondary">
+                  Your account doesn't have the Admin role.
+                </Typography>
+              </Box>
+            ) : (
+              <Routes>
+                <Route index element={<Navigate to="users" replace />} />
+                <Route path="users" element={<AdminUsersPage />} />
+                <Route path="*" element={<Navigate to="users" replace />} />
+              </Routes>
+            )}
+          </Box>
         </Container>
       </ThemeProvider>
     </StyledEngineProvider>

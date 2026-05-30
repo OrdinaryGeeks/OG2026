@@ -1,48 +1,80 @@
 .priceproof-shell {
-  max-width: 960px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 0 16px 32px;
+  padding: var(--og-subnav-gap, 24px) 16px 48px;
 }
 
 .pp-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 0 8px;
+  padding: 16px 18px;
+  margin-bottom: 0;
+  background: rgba(17, 20, 27, 0.72);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border: 1px solid var(--og-border);
+  border-bottom: none;
+  border-top-left-radius: var(--og-radius);
+  border-top-right-radius: var(--og-radius);
+}
+
+.pp-header img {
+  height: 34px !important;
+  width: auto !important;
+  border-radius: 6px;
 }
 
 .pp-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--og-text);
+  letter-spacing: -0.01em;
 }
 
 .pp-subnav {
   display: flex;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid #eee;
-  margin-bottom: 24px;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: rgba(17, 20, 27, 0.72);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border: 1px solid var(--og-border);
+  border-top: none;
+  border-bottom-left-radius: var(--og-radius);
+  border-bottom-right-radius: var(--og-radius);
+  margin-bottom: 28px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.pp-subnav::-webkit-scrollbar { display: none; }
 
 .pp-subnav a {
-  color: #555;
+  color: var(--og-text-dim);
   text-decoration: none;
-  padding: 4px 8px;
-  border-radius: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
 .pp-subnav a:hover {
-  color: #111;
-  background: #f5f5f5;
+  color: var(--og-text);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .pp-card {
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  padding: 16px;
-  background: #fff;
-  margin-bottom: 12px;
+  border: 1px solid var(--og-border);
+  border-radius: var(--og-radius);
+  padding: 18px;
+  background: var(--og-surface);
+  color: var(--og-text);
+  margin-bottom: 14px;
+  box-shadow: var(--og-shadow-sm);
 }
 
 .pp-row {
@@ -52,39 +84,66 @@
 }
 
 .pp-muted {
-  color: #777;
+  color: var(--og-text-dim);
   font-size: 0.9em;
 }
 
 .pp-input {
   width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  padding: 10px 12px;
+  background: var(--og-bg-elev);
+  border: 1px solid var(--og-border-strong);
+  border-radius: var(--og-radius-sm);
   font-size: 1em;
+  color: var(--og-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pp-input:focus {
+  outline: none;
+  border-color: var(--og-accent);
+  box-shadow: 0 0 0 3px var(--og-accent-glow);
 }
 
 .pp-button {
-  padding: 8px 16px;
-  border: 1px solid #333;
-  background: #333;
+  padding: 10px 18px;
+  border: 1px solid var(--og-accent);
+  background: var(--og-accent);
   color: #fff;
-  border-radius: 6px;
+  border-radius: var(--og-radius-sm);
   cursor: pointer;
+  font-weight: 600;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pp-button:hover {
-  background: #555;
+  background: var(--og-accent-hover);
+  border-color: var(--og-accent-hover);
+  box-shadow: 0 6px 20px var(--og-accent-glow);
 }
 
 .pp-button.secondary {
   background: transparent;
-  color: #333;
+  color: var(--og-text);
+  border-color: var(--og-border-strong);
+}
+
+.pp-button.secondary:hover {
+  background: var(--og-surface-hover);
+  border-color: var(--og-accent);
+  box-shadow: none;
 }
 
 .pp-error {
-  color: #c33;
-  padding: 8px 12px;
-  background: #fee;
-  border-radius: 4px;
+  color: #fecaca;
+  padding: 10px 14px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: var(--og-radius-sm);
+}
+
+@media (max-width: 640px) {
+  .priceproof-shell { padding: var(--og-subnav-gap, 16px) 12px 32px; }
+  .pp-header { padding: 12px 14px; }
+  .pp-subnav { padding: 8px; }
 }

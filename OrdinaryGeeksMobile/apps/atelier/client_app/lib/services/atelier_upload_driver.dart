@@ -1,4 +1,8 @@
-import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart' hide ApiException;
+import 'package:path_provider/path_provider.dart';
 
 import '../api_client.dart';
 import 'pending_action_queue.dart';
@@ -7,7 +11,7 @@ import 'pending_action_queue.dart';
 /// Bookings and reviews each become their own tickable sub-section so a
 /// user can drain only one kind (e.g. retry the failed booking but leave
 /// the still-being-drafted review alone).
-class AtelierUploadDriver implements SyncDriver {
+class AtelierUploadDriver extends SyncDriver {
   AtelierUploadDriver({required this.api});
 
   final AtelierApi api;
@@ -77,6 +81,43 @@ class AtelierUploadDriver implements SyncDriver {
       itemsUploaded: r.submitted,
       summary: summary,
       warnings: r.failures,
+    );
+  }
+
+  @override
+  bool get supportsDownload => true;
+
+  /// "Data takeout": GET /api/atelier/backup (all bookings + reviews for
+  /// the signed-in user) and save the envelope to
+  /// `<app docs>/atelier_backup.json`. The bookings screen already
+  /// fetches live data, so there's no in-app cache to repopulate — this
+  /// is for the user's own records / device migration.
+  @override
+  Future<DriverReport> download(
+      Set<String> selectedSectionIds, SyncProgress onProgress) async {
+    onProgress('fetching from server');
+    Map<String, dynamic> envelope;
+    try {
+      envelope = await api.exportBackup();
+    } on ApiException catch (e) {
+      throw StateError('Download failed: ${e.message}');
+    }
+
+    final bookings = (envelope['bookings'] as List? ?? const []);
+    final reviews = (envelope['reviews'] as List? ?? const []);
+
+    onProgress('saving to disk');
+    final dir = await getApplicationDocumentsDirectory();
+    final out = File('${dir.path}${Platform.pathSeparator}atelier_backup.json');
+    await out.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(envelope),
+        flush: true);
+
+    return DriverReport(
+      itemsUploaded: bookings.length + reviews.length,
+      summary:
+          'Bookings: ${bookings.length} · Reviews: ${reviews.length} · '
+          'Saved to ${out.path}',
     );
   }
 }

@@ -63,7 +63,11 @@ class HomeScreen extends StatelessWidget {
           centerTitle: true,
           actions: [
             UploadButton(
-              driversBuilder: () => [TLifeBackupDriver()],
+              driversBuilder: () => [
+                TLifeBackupDriver(
+                  onAfterDownload: () => provider.reload(),
+                ),
+              ],
               extraActions: [
                 SheetAction(
                   label: 'Re-categorize foods from server',

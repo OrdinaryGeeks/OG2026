@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Routes, Route } from 'react-router-dom';
 import { Shell } from './shell/Shell';
 import { ProtectedRoute } from './shell/ProtectedRoute';
 import { LoginPage } from './auth/LoginPage';
@@ -25,34 +25,171 @@ const VersusConnectShell = lazy(() => import('./sections/versusconnect/VersusCon
 const AdminShell = lazy(() => import('./sections/admin/AdminShell').then((m) => ({ default: m.AdminShell })));
 const CasinoShell = lazy(() => import('./sections/casino/CasinoShell').then((m) => ({ default: m.CasinoShell })));
 const ShuffleUpShell = lazy(() => import('./sections/shuffleup/ShuffleUpShell').then((m) => ({ default: m.ShuffleUpShell })));
+const GoalsShell = lazy(() => import('./sections/goals/GoalsShell').then((m) => ({ default: m.GoalsShell })));
+
+const SECTIONS: { to: string; name: string; tagline: string; image?: string }[] = [
+  { to: '/arcade', name: 'Arcade', tagline: 'Build & play browser games', image: '/images/OrdinaryGeeksArcade.png' },
+  { to: '/atelier', name: 'Atelier', tagline: 'A workshop for makers', image: '/images/atelier.png' },
+  { to: '/tlife', name: 'Transform Life', tagline: 'Body, mind, spirit & community', image: '/images/transformationworkoutlife.png' },
+  { to: '/priceproof', name: 'Price Steal', tagline: 'Catch the best deals', image: '/images/pricesteal.png' },
+  { to: '/wardrobe', name: 'Wardrobe', tagline: 'Style yourself', image: '/images/wardrobestyleyourself.png' },
+  { to: '/canvasvoices', name: 'Canvas Voices', tagline: 'Collaborative creativity', image: '/images/canvasvoice.png' },
+  { to: '/importantdocs', name: 'Documents', tagline: 'The papers that matter', image: '/images/importantDocTracker.png' },
+  { to: '/versusconnect', name: 'Versus Connect', tagline: 'Friendly competition', image: '/images/versusconnect.png' },
+  { to: '/grillcook', name: 'Grill Cook', tagline: 'Cook smarter on the grill', image: '/images/grillcookoptimizer.png' },
+  { to: '/budget', name: 'Budget To The Max', tagline: 'Spend with intent', image: '/images/budgettothemax.png' },
+  { to: '/groupnotetake', name: 'Group Note Take', tagline: 'Notes for the whole room', image: '/images/groupnotetake.png' },
+  { to: '/goals', name: 'Goal Tracker', tagline: 'Steady progress, every day', image: '/images/goaltracker.png' },
+];
 
 function LandingPage() {
   return (
-    <div>
-      <section
-        style={{
-          position: 'relative',
-          width: '100%',
-          minHeight: 'clamp(280px, 45vh, 520px)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
-          padding: '48px 24px',
-          color: '#fff',
-          backgroundImage:
-            'linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url(/images/ordinarygeekslandingimage.png)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        <h1 style={{ margin: 0, fontSize: 'clamp(2rem, 5vw, 3.5rem)', textShadow: '0 2px 12px rgba(0,0,0,0.5)' }}>
+    <div className="og-landing">
+      <section style={{ textAlign: 'center', marginBottom: 48 }}>
+        <span
+          style={{
+            display: 'inline-block',
+            padding: '6px 14px',
+            borderRadius: 999,
+            background: 'rgba(59, 130, 246, 0.12)',
+            color: 'var(--og-accent-hover)',
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            letterSpacing: '0.04em',
+            border: '1px solid rgba(59, 130, 246, 0.25)',
+            marginBottom: 24,
+          }}
+        >
+          APPS · GAMES · WEBSITES
+        </span>
+        <h1
+          style={{
+            margin: 0,
+            fontSize: 'clamp(2.25rem, 6vw, 4.5rem)',
+            background: 'linear-gradient(135deg, #fff 0%, #93c5fd 60%, #818cf8 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
+          }}
+        >
           Welcome to OrdinaryGeeks
         </h1>
-        <p style={{ margin: '16px 0 0', maxWidth: 640, fontSize: 'clamp(1rem, 2vw, 1.25rem)', textShadow: '0 1px 8px rgba(0,0,0,0.5)' }}>
-          One account for ArcadeForge, Atelier, Transformative Life, and PriceProof.
+        <p
+          style={{
+            margin: '20px auto 0',
+            maxWidth: 680,
+            fontSize: 'clamp(1rem, 2vw, 1.25rem)',
+            color: 'var(--og-text-dim)',
+          }}
+        >
+          One account, every project. ArcadeForge, Atelier, Transformative Life, PriceProof —
+          and a growing collection of tools we build for the things we love.
         </p>
+      </section>
+
+      <section
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          marginBottom: 72,
+          perspective: '1400px',
+        }}
+      >
+        <div
+          style={{
+            position: 'relative',
+            maxWidth: 520,
+            width: '100%',
+            borderRadius: 'var(--og-radius)',
+            overflow: 'hidden',
+            border: '1px solid var(--og-border-strong)',
+            background: 'var(--og-surface)',
+            boxShadow: 'var(--og-shadow-lg)',
+            transform: 'rotateX(2deg)',
+            transformStyle: 'preserve-3d',
+          }}
+        >
+          <img
+            src="/ordinarygeeksicon.png"
+            alt="OrdinaryGeeks"
+            style={{
+              display: 'block',
+              width: '100%',
+              height: 'auto',
+              objectFit: 'contain',
+              padding: '24px',
+              background:
+                'radial-gradient(circle at center, rgba(59,130,246,0.15) 0%, transparent 70%)',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              background:
+                'linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 30%, transparent 80%, rgba(0,0,0,0.25) 100%)',
+            }}
+          />
+        </div>
+      </section>
+
+      <section>
+        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+          <h2 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', margin: 0 }}>Explore the collection</h2>
+          <p style={{ margin: '8px 0 0', color: 'var(--og-text-muted)' }}>
+            Pick a project to jump in.
+          </p>
+        </div>
+        <div className="og-landing-grid">
+          {SECTIONS.map((s) => (
+            <Link
+              key={s.to}
+              to={s.to}
+              className="og-card"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                background: 'var(--og-surface)',
+                border: '1px solid var(--og-border)',
+                borderRadius: 'var(--og-radius)',
+                overflow: 'hidden',
+                textDecoration: 'none',
+                color: 'var(--og-text)',
+                transition: 'transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease',
+              }}
+            >
+              {s.image && (
+                <div
+                  style={{
+                    aspectRatio: '16 / 10',
+                    background: '#0b0d12',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <img
+                    src={s.image}
+                    alt={s.name}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'contain',
+                    }}
+                  />
+                </div>
+              )}
+              <div style={{ padding: '16px 18px' }}>
+                <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>{s.name}</div>
+                <div style={{ color: 'var(--og-text-dim)', fontSize: '0.9rem', marginTop: 4 }}>
+                  {s.tagline}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );
@@ -176,6 +313,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Suspense fallback={<SectionLoading />}><ShuffleUpShell /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="goals/*"
+            element={
+              <ProtectedRoute>
+                <Suspense fallback={<SectionLoading />}><GoalsShell /></Suspense>
               </ProtectedRoute>
             }
           />

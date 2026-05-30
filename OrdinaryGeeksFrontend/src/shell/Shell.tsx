@@ -6,8 +6,6 @@ export function Shell() {
     <>
       <NavBar />
       <main className="og-shell-main">
-
-
         <Outlet />
       </main>
     </>

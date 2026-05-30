@@ -9,4 +9,5 @@ public static class SchemaConstants
     public const string CanvasVoices = "canvasvoices";
     public const string ImportantDocs = "importantdocs";
     public const string VersusConnect = "versusconnect";
+    public const string Goals = "goals";
 }

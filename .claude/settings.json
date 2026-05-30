@@ -66,10 +66,36 @@
       "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}  type=%{content_type}  bytes=%{size_download}\\\\n\" \"https://www.ordinarygeeks.com/images/ordinarygeekslandingimage.png\")",
       "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}  type=%{content_type}  bytes=%{size_download}\\\\n\" \"https://www.ordinarygeeks.com/images/atelier.png\")",
       "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}  type=%{content_type}  bytes=%{size_download}\\\\n\" \"https://www.ordinarygeeks.com/images/versusconnect.png\")",
-      "Bash([ -f \"$d/README.md\" ])"
+      "Bash([ -f \"$d/README.md\" ])",
+      "Bash(curl -s -o /dev/null -w \"GET wallet: %{http_code}\\\\n\" -X GET http://localhost:5080/api/shuffleup/wallet)",
+      "Bash(curl -s -o /dev/null -w \"GET tables: %{http_code}\\\\n\" -X GET http://localhost:5080/api/shuffleup/tables)",
+      "Bash(curl -s -o /dev/null -w \"POST tables \\(no auth\\): %{http_code}\\\\n\" -X POST http://localhost:5080/api/shuffleup/tables -H \"Content-Type: application/json\" -d \"{}\")",
+      "Bash(curl -s -o /dev/null -w \"\" http://localhost:5080/api/shuffleup/tables)",
+      "Bash(curl -s -o /dev/null -w \"status: %{http_code}\\\\n\" http://localhost:5080/api/shuffleup/tables)",
+      "Bash(curl -s -o /dev/null -w \"status: %{http_code}\\\\n\" http://localhost:5080/api/shuffleup/wallet)",
+      "Bash(curl -s -o /dev/null -w \"status: %{http_code}\\\\n\" -X POST http://localhost:5080/api/shuffleup/tables -H \"Content-Type: application/json\" -d \"{}\")",
+      "Bash(taskkill /PID 15068 /T /F)",
+      "PowerShell(& \"C:\\\\Users\\\\alect\\\\.gradle\\\\wrapper\\\\dists\\\\gradle-8.14-all\\\\c2qonpi39x1mddn7hk5gh9iqj\\\\gradle-8.14\\\\bin\\\\gradle.bat\" -p \"C:\\\\MayProjects\\\\OrdinaryGeeksWatch\" wrapper --gradle-version 8.10.2 --distribution-type bin --console=plain)",
+      "Bash(python -c \"import zipfile; zipfile.ZipFile\\('gradle/wrapper/gradle-wrapper.jar'\\).testzip\\(\\); print\\('OK valid zip'\\)\")",
+      "PowerShell(& \"C:\\\\MayProjects\\\\OrdinaryGeeksWatch\\\\gradlew.bat\" :app:assembleDebug --console=plain --warning-mode=summary)",
+      "Bash(Get-ChildItem -Path \"C:\\\\MayProjects\\\\OrdinaryGeeksMobile\\\\apps\" -Directory)",
+      "Bash(xargs basename -a)",
+      "Bash(curl -s http://127.0.0.1:5188/)",
+      "Bash(curl -s -o /dev/null -w \"main.tsx: %{http_code}\\\\n\" http://127.0.0.1:5188/src/main.tsx)",
+      "Bash(curl -s -o /dev/null -w \"App.tsx: %{http_code}\\\\n\" http://127.0.0.1:5188/src/App.tsx)",
+      "Bash(curl -s -o /dev/null -w \"NavBar.tsx: %{http_code}\\\\n\" http://127.0.0.1:5188/src/shell/NavBar.tsx)",
+      "Bash(curl -s -o /dev/null -w \"shell.css: %{http_code}\\\\n\" http://127.0.0.1:5188/src/shell/shell.css)",
+      "Bash(curl -s -o /dev/null -w \"sectionTheme: %{http_code}\\\\n\" http://127.0.0.1:5188/src/shared/theme/sectionTheme.ts)",
+      "Bash(curl -s -o /dev/null -w \"Atelier: %{http_code}\\\\n\" http://127.0.0.1:5188/src/sections/atelier/AtelierShell.tsx)",
+      "Bash(curl -s -o /dev/null -w \"Wardrobe: %{http_code}\\\\n\" http://127.0.0.1:5188/src/sections/wardrobe/WardrobeShell.tsx)",
+      "Bash(curl -s -o /dev/null -w \"TLifeLayout: %{http_code}\\\\n\" http://127.0.0.1:5188/src/sections/tlife/components/Layout.tsx)",
+      "Bash(curl -s -o /dev/null -w \"BudgetShell: %{http_code}\\\\n\" http://127.0.0.1:5188/src/sections/budget/BudgetShell.tsx)",
+      "Bash(curl -s -o /dev/null -w \"ArcadeGlobal: %{http_code}\\\\n\" http://127.0.0.1:5188/src/sections/arcade/styles/global.css)",
+      "PowerShell(Get-NetTCPConnection -LocalPort 5188 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess | Sort-Object -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }; Write-Output \"done\")"
     ],
     "additionalDirectories": [
-      "C:\\MayProjects\\OrdinaryGeeksBackend\\src\\OrdinaryGeeks.Api\\Controllers\\Atelier"
+      "C:\\MayProjects\\OrdinaryGeeksBackend\\src\\OrdinaryGeeks.Api\\Controllers\\Atelier",
+      "C:\\Users\\alect\\.gradle\\wrapper\\dists\\gradle-8.10.2-bin\\a04bxjujx95o3nb99gddekhwo"
     ]
   }
 }

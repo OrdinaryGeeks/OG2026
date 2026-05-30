@@ -72,8 +72,12 @@ class _ListScreenState extends State<ListScreen> {
         title: const Text('Important Documents'),
         actions: [
           UploadButton(
-            driversBuilder: () =>
-                [ImportantDocsUploadDriver(api: _api)],
+            driversBuilder: () => [
+              ImportantDocsUploadDriver(
+                api: _api,
+                onAfterDownload: () async => _refresh(),
+              ),
+            ],
           ),
           IconButton(icon: const Icon(Icons.refresh), onPressed: _refresh),
           IconButton(icon: const Icon(Icons.settings_outlined), onPressed: _openSettings),

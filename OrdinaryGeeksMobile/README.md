@@ -20,9 +20,9 @@ installables — a client app and a vendor app — so **13 installables** total)
 
 All apps point at the consolidated `OrdinaryGeeksBackend` and share a unified Identity user via the local Dart package `packages/ordinarygeeks_auth` — a login on one app is picked up by the next launch of any other.
 
-## Phone → Web sync (UploadButton + offline queues)
+## Phone ↔ Web sync (UploadButton + offline queues)
 
-Every app now ships a unified **"Upload to Web"** entry point that pushes the user's local data to the backend so the React SPA can render it. The pattern is the same across the apps, just wrapping different per-app payloads.
+Every app ships a unified **"Cloud sync"** entry point that runs both directions: push the device's local data to the backend (so the React SPA can render it), or pull the cloud copy down (so a reinstalled app can restore itself). The pattern is the same across the apps, just wrapping different per-app payloads.
 
 ### Shared primitives — `packages/ordinarygeeks_auth`
 
@@ -30,26 +30,29 @@ The shared package owns four pieces of sync infrastructure that every app's driv
 
 | File | What |
 |---|---|
-| `lib/src/sync_engine.dart` | `SyncDriver` interface (`label`, `sections()`, `upload(selected, onProgress)`), `SyncSection` (tickable sub-options), `SyncEngine.runAll(drivers, selections)` aggregator, `DriverReport` / `SyncResult` records, plus a `lastSyncedAt()` timestamp persisted in `flutter_secure_storage`. |
-| `lib/src/upload_button.dart` | Material widget (icon-style for AppBars, label-style for FABs) that renders a modal bottom sheet listing every driver's sections as checkboxes plus per-driver `extraActions` for one-off operations (e.g. TLife's "Re-categorize foods from server"). Shows live progress + per-section result panel after run. |
-| `lib/src/r2_uploader.dart` | Pre-existing 3-step R2 helper (request presigned URL → PUT bytes → confirm). The new sync layer wraps this for sections that need photo bytes uploaded. |
+| `lib/src/sync_engine.dart` | `SyncDriver` abstract class — required: `label`, `sections()`, `upload(selected, onProgress)`. Opt-in download: `supportsDownload` (default `false`) and `download(selected, onProgress)` (default throws). Plus `SyncSection` (tickable sub-options), `SyncEngine.runAll` / `SyncEngine.downloadAll` (download-aware aggregator that skips drivers with `supportsDownload == false`), `DriverReport` / `SyncResult` records, and a `lastSyncedAt()` timestamp persisted in `flutter_secure_storage`. Per-app drivers should `extends SyncDriver` (not `implements`) so the download defaults apply automatically. |
+| `lib/src/upload_button.dart` | Material widget (icon-style for AppBars, label-style for FABs) that renders a modal bottom sheet listing every driver's sections as checkboxes plus per-driver `extraActions` for one-off operations (e.g. TLife's "Re-categorize foods from server"). If any driver opts into download, the sheet shows two buttons side by side — "Upload" + "Download" — and confirms before downloading (downloads typically replace local data). Header text auto-switches between "Upload to Web" and "Cloud sync" based on whether download is available. Shows live progress + per-section result panel after run; success line reports "Uploaded N items" vs "Downloaded N items". |
+| `lib/src/r2_uploader.dart` | Pre-existing 3-step R2 helper (request presigned URL → PUT bytes → confirm). The sync layer wraps this for sections that need photo bytes uploaded. |
 | `lib/src/api_client.dart` | Pre-existing authed JSON client. |
 
-A driver is the small per-app glue that implements `SyncDriver` and decides what counts as "the user's data" for that app. Drivers are constructed by each app's home screen lazily on tap so they pick up live auth state.
+A driver is the small per-app glue that extends `SyncDriver` and decides what counts as "the user's data" for that app. Drivers are constructed by each app's home screen lazily on tap so they pick up live auth state.
+
+If a download needs to refresh in-memory state (e.g. a `ChangeNotifier` provider backing the UI), the driver takes an `onAfterDownload` callback in its constructor and the host wires it to the right reload method. See `WardrobeBackupDriver`/`TLifeBackupDriver`/`ImportantDocsUploadDriver` for the pattern.
 
 ### Per-app drivers
 
-| App | Driver | What it pushes | Trigger style |
+| App | Driver | Upload | Download |
 |---|---|---|---|
-| TLife | `TLifeBackupDriver` | POSTs the entire local SQLite (foods + sessions + exercises + meals) to `/api/tlife/backup/import?overwriteExisting=true`. Six tickable sections: `foods.local`, `foods.cloud`, `foods.global`, `workouts`, `exercises`, `meals`. Default selection excludes `cloud` and `global` foods so a sync doesn't re-upload the 20k-row downloaded global library. |  One-shot — all data is already local, just push the whole snapshot. |
-| Wardrobe | `WardrobeBackupDriver` | POSTs a single JSON blob (clothing + outfits + tags + custom-types) to `/api/wardrobe/backup`. Four tickable sections. | One-shot. |
-| PriceProof | `PriceProofUploadDriver` | Drains a persistent `PendingSubmissionQueue` of price submissions captured offline. Each entry replays the three-step submit (search/create item → optional photo R2 upload → POST price entry). | **Capture-time enqueue + retry drain.** `SubmitPriceScreen` writes to disk before attempting the live POST; on failure the entry stays in the queue for the Upload button. |
-| ImportantDocs | `ImportantDocsUploadDriver` | Drains `UploadQueue` of captured documents the server hasn't accepted yet. | Capture-time enqueue + retry drain. Atomic write-then-rename on disk; per-doc passwords stored in `flutter_secure_storage` keyed by queue id (never in plaintext on the filesystem). |
-| CanvasVoices | `CanvasVoicesUploadDriver` | Drains `PendingCheckInQueue` of check-ins (lat/lng + group + notes). | Capture-time enqueue + retry drain. |
-| Atelier (client) | `AtelierUploadDriver` | Drains `PendingActionQueue` — a single queue with three action kinds: `booking`, `reviewCreate`, `reviewUpdate`. The driver exposes them as two tickable sections (bookings / reviews) so the user can retry one without the other. | Capture-time enqueue + retry drain on both flows. |
+| TLife | `TLifeBackupDriver` | POSTs the entire local SQLite (foods + sessions + exercises + meals) to `/api/tlife/backup/import?overwriteExisting=true`. Six tickable sections: `foods.local`, `foods.cloud`, `foods.global`, `workouts`, `exercises`, `meals`. Default selection excludes `cloud` and `global` foods so a sync doesn't re-upload the 20k-row downloaded global library. | **Snapshot restore.** GETs `/api/tlife/backup/export`, feeds the JSON through the existing `BackupService.importFromMap`, calls `AppProvider.reload()` so the UI repaints. |
+| Wardrobe | `WardrobeBackupDriver` | POSTs a single JSON blob (clothing + outfits + tags + custom-types) to `/api/wardrobe/backup`. Four tickable sections. | **Snapshot restore.** GETs `/api/wardrobe/backup`, replaces the selected categories in local SQLite inside a transaction (independent toggle per category), refreshes `WardrobeProvider`. |
+| PriceProof | `PriceProofUploadDriver` | Drains a persistent `PendingSubmissionQueue` of price submissions captured offline. Each entry replays the three-step submit (search/create item → optional photo R2 upload → POST price entry). **Capture-time enqueue + retry drain** — `SubmitPriceScreen` writes to disk before attempting the live POST; on failure the entry stays in the queue. | **Data takeout.** GETs `/api/priceproof/backup`, saves to `<app docs>/priceproof_backup.json`. The app has no in-app history view, so the download is for personal records / device migration. |
+| ImportantDocs | `ImportantDocsUploadDriver` | Drains `UploadQueue` of captured documents the server hasn't accepted yet. Atomic write-then-rename on disk; per-doc passwords stored in `flutter_secure_storage` keyed by queue id (never in plaintext on the filesystem). | **Metadata restore.** GETs `/api/important-docs/backup`, saves to `<app docs>/important_docs_backup.json`, refreshes the list screen. Encrypted bytes stay in R2 and are fetched on-demand by the existing `/{id}/content` endpoint. Crypto material (KDF salts, wrapped keys) is intentionally not in the export. |
+| CanvasVoices | `CanvasVoicesUploadDriver` | Drains `PendingCheckInQueue` of check-ins (lat/lng + group + notes). Capture-time enqueue + retry drain. | **Data takeout.** GETs `/api/canvasvoices/backup`, saves to `<app docs>/canvasvoices_backup.json`. |
+| Atelier (client) | `AtelierUploadDriver` | Drains `PendingActionQueue` — a single queue with three action kinds: `booking`, `reviewCreate`, `reviewUpdate`. The driver exposes them as two tickable sections (bookings / reviews) so the user can retry one without the other. | **Data takeout.** GETs `/api/atelier/backup` (bookings + reviews), saves to `<app docs>/atelier_backup.json`. The bookings screen already fetches live, so there's no in-app cache to repopulate. |
 | Atelier (vendor) | _(none)_ | Vendor writes are responses to incoming requests (approve/reject); if a tap fails, the request stays in its server-side state and the vendor just retries. No data loss to recover. | — |
-| Budget | `BudgetSyncDriver` | PUTs one **encrypted** `AppStateSnapshot` (incomes + bills + expenses + goal + accountability) to `/api/budget/data` with optimistic-concurrency `expectedRevision`. Password-gated; also supports a `download()` direction. One tickable section. | One-shot push (no offline queue — an offline upload simply errors). |
-| Casino | `CasinoSyncDriver` | Drains an on-disk `EventQueue` of table events to `/api/casino/sessions/{id}/events`, oldest-first. One tickable section (`Table events`). | Capture-time enqueue + retry drain. |
+| Budget | `BudgetSyncDriver` | PUTs one **encrypted** `AppStateSnapshot` (incomes + bills + expenses + goal + accountability) to `/api/budget/data` with optimistic-concurrency `expectedRevision`. Password-gated. One tickable section. One-shot push (no offline queue — an offline upload simply errors). | **Snapshot restore.** GETs `/api/budget/data`, decrypts with the same prompted password, replaces local state via `BudgetStore.applySnapshot`. Lives in the shared sheet — Budget used to render its own download button on the AppBar; that's been removed in favour of the unified sheet. |
+| Casino | `CasinoSyncDriver` | Drains an on-disk `EventQueue` of table events to `/api/casino/sessions/{id}/events`, oldest-first. One tickable section (`Table events`). Capture-time enqueue + retry drain. | **Data takeout.** GETs `/api/casino/backup` (sessions + nested events), saves to `<app docs>/casino_backup.json`. |
+| Goals, GrillCook, GroupNoteTake, ShuffleUp, VersusConnect | _(none)_ | Server-canonical or real-time apps — no local state to push. | — — no local state to restore. |
 
 ### Queue convention
 
@@ -62,6 +65,16 @@ The apps that have a per-action queue all follow the same on-disk shape:
 ```
 
 Plus the same drain semantics: oldest first, **stop on the first network-looking failure** (`SocketException`, host lookup, handshake) so a flat connection doesn't burn through the queue spamming retries. Each drain returns a `DrainResult { submitted/uploaded, failed, failures[] }` the driver translates into a `DriverReport` for the upload sheet.
+
+### Backend backup-endpoint convention
+
+Every app whose driver opts into `supportsDownload` has a matching backend controller at `GET /api/<section>/backup`:
+
+- `[Authorize]`, scoped to `User.GetUserId()` — never accept a `userId` query param.
+- Returns a versioned envelope: `{ version: 1, exportedAt, userId, <payload> }`. Reuse existing per-row DTOs for the payload; don't invent new shapes for backup.
+- **Bare GET** on the resource path is safe under WinHost IIS WebDAV (only `PUT`/`DELETE` get intercepted), so the `/backup` URL doesn't need a trailing segment.
+- **No POST counterpart** for queue-style sections (CanvasVoices, Casino, PriceProof, Atelier client) — capture-time events with soft links to server-managed state (vendor availability, location resolution, etc.) can't be meaningfully bulk-reimported, so bulk reimport endpoints would just create stale duplicates. Snapshot sections that already had an `import` endpoint (TLife, Wardrobe, Budget) keep it.
+- **Don't expose crypto material** (KDF salts, wrapped DEKs, password verifiers). See `Controllers/ImportantDocs/BackupController.cs` for the right shape — it returns metadata only; the decrypted content stays behind the existing `/{id}/content` endpoint.
 
 ### TLife food provenance (DB v8)
 

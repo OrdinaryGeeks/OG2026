@@ -35,6 +35,7 @@
     <ProjectReference Include="..\OrdinaryGeeks.GroupNoteTake\OrdinaryGeeks.GroupNoteTake.csproj" />
     <ProjectReference Include="..\OrdinaryGeeks.ShuffleUp\OrdinaryGeeks.ShuffleUp.csproj" />
     <ProjectReference Include="..\OrdinaryGeeks.Casino\OrdinaryGeeks.Casino.csproj" />
+    <ProjectReference Include="..\OrdinaryGeeks.Goals\OrdinaryGeeks.Goals.csproj" />
   </ItemGroup>
 
   <ItemGroup>

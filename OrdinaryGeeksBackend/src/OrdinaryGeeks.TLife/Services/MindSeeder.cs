@@ -92,6 +92,60 @@ public class MindSeeder : IStartupTask
                 SortOrder = 6,
                 Words = "BRAVE,STRONG,GROW,RISE,BEGIN,RETURN,FORGIVE,PATIENT,TRUST,HOPE,PROUD,WORTHY,CARE,LIGHT",
             },
+            new MindWordList
+            {
+                Slug = "rest-and-recovery",
+                Name = "Rest & Recovery",
+                Description = "The other half of training — sleep, repair, and the days you take it easy.",
+                Category = "fitness",
+                SortOrder = 7,
+                Words = "SLEEP,DREAM,REST,RECOVER,STRETCH,RELAX,UNWIND,NAP,CALM,REPAIR,RENEW,SETTLE,MOBILITY",
+            },
+            new MindWordList
+            {
+                Slug = "hydration",
+                Name = "Stay Hydrated",
+                Description = "Water, tea, and everything you sip through the day.",
+                Category = "nutrition",
+                SortOrder = 8,
+                Words = "WATER,HYDRATE,GREEN,HERBAL,BROTH,INFUSE,SIP,REFILL,FLASK,THIRST,LEMON,GINGER",
+            },
+            new MindWordList
+            {
+                Slug = "yoga-and-stretching",
+                Name = "Yoga & Stretching",
+                Description = "Poses and shapes from the mat — breath, balance, and the long stretch.",
+                Category = "mindfulness",
+                SortOrder = 9,
+                Words = "YOGA,POSE,FLOW,WARRIOR,COBRA,PLANK,BRIDGE,CHILD,TWIST,FOLD,BALANCE,BREATHE",
+            },
+            new MindWordList
+            {
+                Slug = "gratitude",
+                Name = "Words of Gratitude",
+                Description = "Vocabulary for noticing and naming what's already good.",
+                Category = "mindfulness",
+                SortOrder = 10,
+                Words = "THANKS,GRATEFUL,BLESSING,PRESENT,ENOUGH,SAVOR,NOTICE,GIVE,SHARE,WARMTH,GRACE,JOY",
+            },
+            new MindWordList
+            {
+                Slug = "herbs-and-spices",
+                Name = "Herbs & Spices",
+                Description = "What turns a plain plate into a real meal.",
+                Category = "nutrition",
+                SortOrder = 11,
+                Words = "BASIL,THYME,GINGER,GARLIC,PEPPER,CUMIN,PAPRIKA,OREGANO,MINT,SAGE,CHILI,TURMERIC",
+            },
+            new MindWordList
+            {
+                Slug = "setting-goals",
+                Name = "Setting Goals",
+                Description = "The language of getting somewhere — plan, commit, and keep the streak alive.",
+                Category = "community",
+                SortOrder = 12,
+                Words = "GOAL,PLAN,FOCUS,HABIT,STREAK,COMMIT,REVIEW,ADJUST,TRACK,REWARD,STEADY,FINISH",
+            },
         };
 
         db.MindWordLists.AddRange(wordLists);
@@ -216,6 +270,126 @@ public class MindSeeder : IStartupTask
                 Question = "A man pushes a wheelbarrow filled with red bricks past a guard at a factory gate. The guard suspects him of stealing something but searches the bricks every day and finds nothing. What is the man stealing?",
                 Answer = "Wheelbarrows.",
                 Hint = "Look at the whole picture — what is being checked, and what isn't?",
+                Difficulty = 2,
+            },
+            new MindBrainTeaser
+            {
+                Category = "riddle",
+                Question = "What has to be broken before you can use it?",
+                Answer = "An egg.",
+                Hint = "You'll find it at breakfast.",
+                Difficulty = 1,
+            },
+            new MindBrainTeaser
+            {
+                Category = "riddle",
+                Question = "What has a head and a tail but no body?",
+                Answer = "A coin.",
+                Hint = "You might flip it to decide something.",
+                Difficulty = 1,
+            },
+            new MindBrainTeaser
+            {
+                Category = "riddle",
+                Question = "What has hands but cannot clap?",
+                Answer = "A clock.",
+                Hint = "It also has a face.",
+                Difficulty = 1,
+            },
+            new MindBrainTeaser
+            {
+                Category = "riddle",
+                Question = "What can travel all around the world while staying in one corner?",
+                Answer = "A postage stamp.",
+                Hint = "It rides in the corner of an envelope.",
+                Difficulty = 2,
+            },
+            new MindBrainTeaser
+            {
+                Category = "riddle",
+                Question = "What has a neck but no head?",
+                Answer = "A bottle.",
+                Hint = "You might drink from it.",
+                Difficulty = 1,
+            },
+            new MindBrainTeaser
+            {
+                Category = "logic",
+                Question = "How many months of the year have 28 days?",
+                Answer = "All twelve — every month has at least 28 days.",
+                Hint = "Don't stop at February.",
+                Difficulty = 1,
+            },
+            new MindBrainTeaser
+            {
+                Category = "logic",
+                Question = "A farmer has 17 sheep. All but 9 run away. How many sheep does he have left?",
+                Answer = "Nine.",
+                Hint = "Read \"all but nine\" carefully.",
+                Difficulty = 1,
+            },
+            new MindBrainTeaser
+            {
+                Category = "math",
+                Question = "I am an odd number. Remove one letter and I become even. What number am I?",
+                Answer = "Seven — remove the \"s\" and you get \"even.\"",
+                Hint = "Think about the spelling, not the value.",
+                Difficulty = 2,
+            },
+            new MindBrainTeaser
+            {
+                Category = "math",
+                Question = "Using only addition, can you add eight 8s to make exactly 1,000?",
+                Answer = "Yes: 888 + 88 + 8 + 8 + 8 = 1,000.",
+                Hint = "Group some of the 8s into larger numbers.",
+                Difficulty = 3,
+            },
+            new MindBrainTeaser
+            {
+                Category = "math",
+                Question = "A clock takes 6 seconds to strike 6 o'clock. How long does it take to strike 12 o'clock?",
+                Answer = "13.2 seconds. Six strikes have 5 gaps between them (6 seconds = 1.2 seconds per gap); twelve strikes have 11 gaps, so 11 × 1.2 = 13.2 seconds.",
+                Hint = "Count the gaps between the strikes, not the strikes themselves.",
+                Difficulty = 4,
+            },
+            new MindBrainTeaser
+            {
+                Category = "lateral",
+                Question = "Two fathers and two sons go fishing. Each catches one fish, but they bring home only three fish. None was lost or eaten. How?",
+                Answer = "There were only three people: a grandfather, his son, and his grandson — two fathers and two sons.",
+                Hint = "One person is counted twice.",
+                Difficulty = 2,
+            },
+            new MindBrainTeaser
+            {
+                Category = "lateral",
+                Question = "Forward I'm heavy, but backward I'm not. What am I?",
+                Answer = "The word \"ton\" — spelled backward it reads \"not.\"",
+                Hint = "It's a word, and you should read it in reverse.",
+                Difficulty = 3,
+            },
+            new MindBrainTeaser
+            {
+                Category = "logic",
+                Question = "A man builds a rectangular house with all four walls facing south. A bear wanders past. What color is the bear?",
+                Answer = "White — the only place all four walls can face south is the North Pole, so it's a polar bear.",
+                Hint = "Where on Earth can every wall face the same direction?",
+                Difficulty = 3,
+            },
+            new MindBrainTeaser
+            {
+                Category = "trivia",
+                Question = "What is the largest organ of the human body?",
+                Answer = "The skin.",
+                Hint = "You can see all of it.",
+                Difficulty = 1,
+            },
+            new MindBrainTeaser
+            {
+                Category = "trivia",
+                Question = "What is the only food that, stored properly, never spoils?",
+                Answer = "Honey — sealed jars have been found still edible after thousands of years.",
+                Hint = "Bees make it.",
                 Difficulty = 2,
             },
         };

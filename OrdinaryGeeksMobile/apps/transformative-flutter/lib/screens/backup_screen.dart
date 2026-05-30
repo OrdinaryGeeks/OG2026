@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/app_provider.dart';
 import '../services/api_service.dart';
 import '../services/backup_service.dart';
 
@@ -152,6 +154,8 @@ class _BackupScreenState extends State<BackupScreen>
         overwriteExisting: _overwriteExisting,
         replaceAll: _replaceAll,
       );
+      if (mounted) await context.read<AppProvider>().reload();
+      if (!mounted) return;
       setState(() {
         _success =
             'Imported ${summary.foodItems} foods, ${summary.workoutSessions} '
@@ -173,6 +177,47 @@ class _BackupScreenState extends State<BackupScreen>
   }
 
   // ── Cloud actions ────────────────────────────────────────────────────────
+
+  /// Pulls the signed-in user's cloud backup and loads it straight into the
+  /// import preview, so a restore takes one tap instead of save-file +
+  /// copy-paste. The user still picks the conflict options and confirms.
+  Future<void> _downloadCloudForRestore() async {
+    final api = ApiService.instance;
+    if (!api.isLoggedIn) {
+      setState(() => _error = 'Sign in on the Cloud Sync screen first.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _stage = 'Downloading from cloud…';
+      _error = null;
+      _success = null;
+      _previewBackup = null;
+    });
+    try {
+      final res = await api.exportBackup();
+      if (!res.success || res.data == null) {
+        throw Exception(res.error ?? 'Download failed');
+      }
+      final raw = jsonDecode(res.data!);
+      if (raw is! Map<String, dynamic> || raw['foodItems'] is! List) {
+        throw const FormatException('Cloud returned an unexpected format');
+      }
+      setState(() {
+        _importJsonCtrl.text = res.data!;
+        _previewBackup = raw;
+      });
+    } catch (e) {
+      setState(() => _error = 'Cloud download failed: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _stage = null;
+        });
+      }
+    }
+  }
 
   Future<void> _exportCloud() async {
     final api = ApiService.instance;
@@ -314,9 +359,31 @@ class _BackupScreenState extends State<BackupScreen>
       padding: const EdgeInsets.all(16),
       children: [
         _intro(
-          'Paste the contents of a backup JSON file (from this app, the '
-          'web app, or another phone). You can preview it before importing '
-          'and choose how conflicts are handled.',
+          'Restore your data from the cloud, or paste a backup JSON file '
+          '(from this app, the web app, or another phone). You can preview '
+          'it before importing and choose how conflicts are handled.',
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: _busy ? null : _downloadCloudForRestore,
+          icon: const Icon(Icons.cloud_download),
+          label: const Text('Download from Cloud'),
+          style: FilledButton.styleFrom(
+              minimumSize: const Size(double.infinity, 48)),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            const Expanded(child: Divider()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text('or paste a backup',
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ),
+            const Expanded(child: Divider()),
+          ],
         ),
         const SizedBox(height: 12),
         TextField(

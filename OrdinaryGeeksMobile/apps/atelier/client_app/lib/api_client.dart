@@ -427,6 +427,15 @@ class AtelierApi {
         .toList();
   }
 
+  // ─── Backup / data takeout ────────────────────────────────
+  /// GET /api/atelier/backup — every booking + review the signed-in user
+  /// has, as a single JSON envelope. Stored to disk by the mobile sync
+  /// driver so the user has a personal copy / can migrate devices.
+  Future<Map<String, dynamic>> exportBackup() async {
+    final j = await _get('/api/atelier/backup');
+    return j as Map<String, dynamic>;
+  }
+
   Future<Review> createReview({
     required String bookingId,
     required int rating,

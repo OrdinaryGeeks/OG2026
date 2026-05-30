@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'api_service.dart';
 import 'pending_checkin_queue.dart';
@@ -8,7 +12,7 @@ import 'pending_checkin_queue.dart';
 /// driver only has work when that immediate push failed (offline in the
 /// field, server hiccup). Drains the [PendingCheckInQueue] one entry at a
 /// time.
-class CanvasVoicesUploadDriver implements SyncDriver {
+class CanvasVoicesUploadDriver extends SyncDriver {
   CanvasVoicesUploadDriver({required this.api});
 
   final ApiService api;
@@ -56,6 +60,39 @@ class CanvasVoicesUploadDriver implements SyncDriver {
       itemsUploaded: r.submitted,
       summary: summary,
       warnings: r.failures,
+    );
+  }
+
+  @override
+  bool get supportsDownload => true;
+
+  /// "Data takeout": GET /api/canvasvoices/backup and save the envelope
+  /// (every check-in for the signed-in user) to
+  /// `<app docs>/canvasvoices_backup.json`. CanvasVoices has no in-app
+  /// history view, so the download flow is for personal record-keeping
+  /// and cross-device migration.
+  @override
+  Future<DriverReport> download(
+      Set<String> selectedSectionIds, SyncProgress onProgress) async {
+    if (api.auth.current == null) {
+      throw StateError('Sign in before downloading from the cloud.');
+    }
+
+    onProgress('fetching from server');
+    final envelope = await api.exportBackup();
+    final checkIns = envelope['checkIns'] as List? ?? const [];
+
+    onProgress('saving to disk');
+    final dir = await getApplicationDocumentsDirectory();
+    final out = File(
+        '${dir.path}${Platform.pathSeparator}canvasvoices_backup.json');
+    await out.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(envelope),
+        flush: true);
+
+    return DriverReport(
+      itemsUploaded: checkIns.length,
+      summary: 'Check-ins: ${checkIns.length} · Saved to ${out.path}',
     );
   }
 }

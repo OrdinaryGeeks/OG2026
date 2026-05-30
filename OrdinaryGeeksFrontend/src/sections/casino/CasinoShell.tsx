@@ -65,17 +65,17 @@ export function CasinoShell() {
   return (
     <ThemeProvider theme={casinoTheme}>
       <CssBaseline />
-      <Box sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
-        <AppBar position="static">
-          <Toolbar sx={{ gap: 2 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800 }}>
-              Casino<Box component="span" sx={{ color: 'primary.main', ml: 0.5 }}>Tracker</Box>
-            </Typography>
-          </Toolbar>
-          <Container maxWidth="lg" disableGutters>
+      <Box className="og-section-frame" sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
+        <Container maxWidth="lg" disableGutters sx={{ px: { xs: 2, md: 3 } }}>
+          <AppBar position="static">
+            <Toolbar sx={{ gap: 1.5 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                Casino<Box component="span" sx={{ color: 'primary.main', ml: 0.5 }}>Tracker</Box>
+              </Typography>
+            </Toolbar>
             <TabBar />
-          </Container>
-        </AppBar>
+          </AppBar>
+        </Container>
 
         <Container maxWidth="lg" sx={{ py: 3 }}>
           <Suspense fallback={<PageFallback />}>

@@ -20,8 +20,13 @@ class TLifeSyncSections {
 /// local data into tickable sections so the user can choose what to push —
 /// in particular, the 20k+ globally-downloaded foods stay unchecked by
 /// default.
-class TLifeBackupDriver implements SyncDriver {
-  TLifeBackupDriver();
+class TLifeBackupDriver extends SyncDriver {
+  TLifeBackupDriver({this.onAfterDownload});
+
+  /// Called after a successful download so the host can refresh in-memory
+  /// state (e.g. AppProvider.reload()). Skipped on "nothing in the cloud
+  /// yet" outcomes.
+  final Future<void> Function()? onAfterDownload;
 
   final _db = DatabaseService();
 
@@ -137,6 +142,50 @@ class TLifeBackupDriver implements SyncDriver {
     return DriverReport(
       itemsUploaded: s.totalImported,
       summary: parts.join(' · '),
+      warnings: s.warnings,
+    );
+  }
+
+  @override
+  bool get supportsDownload => true;
+
+  /// Pull the server's snapshot (every food / workout / exercise / meal
+  /// for the signed-in user) and merge it into the local DB. Existing rows
+  /// with the same `clientId` are overwritten; new rows are inserted. The
+  /// shared sheet's section checkboxes are advisory only here — the export
+  /// endpoint returns the whole user, and we feed every section in.
+  @override
+  Future<DriverReport> download(
+      Set<String> selectedSectionIds, SyncProgress onProgress) async {
+    final api = ApiService.instance;
+    if (!api.isLoggedIn) {
+      throw StateError(
+          'Sign in (Cloud Sync → Sign In) before downloading from the web.');
+    }
+    final auth = api.auth!;
+
+    onProgress('fetching from cloud');
+    final s = await BackupService.instance.downloadFromServer(
+      baseUrl: api.baseUrl,
+      token: auth.token,
+      overwriteExisting: true,
+    );
+
+    onProgress('reloading');
+    if (onAfterDownload != null) await onAfterDownload!();
+
+    final parts = <String>[];
+    if (s.foodItems > 0) parts.add('Foods: ${s.foodItems}');
+    if (s.workoutSessions > 0) parts.add('Workouts: ${s.workoutSessions}');
+    if (s.exercises > 0) parts.add('Exercises: ${s.exercises}');
+    if (s.meals > 0) parts.add('Meals: ${s.meals}');
+    if (s.skipped > 0) parts.add('Skipped: ${s.skipped}');
+
+    return DriverReport(
+      itemsUploaded:
+          s.foodItems + s.workoutSessions + s.exercises + s.meals,
+      summary:
+          parts.isEmpty ? 'Cloud snapshot was empty.' : parts.join(' · '),
       warnings: s.warnings,
     );
   }

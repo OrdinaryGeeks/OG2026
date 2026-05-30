@@ -65,8 +65,15 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
       <AppBar
-        position="fixed"
-        sx={{ zIndex: (t) => t.zIndex.drawer + 1 }}
+        position="sticky"
+        sx={{
+          top: 'var(--og-navbar-height, 64px)',
+          mt: 'var(--og-subnav-gap, 24px)',
+          mx: 2,
+          width: 'auto',
+          borderRadius: 3.5,
+          zIndex: (t) => t.zIndex.drawer + 1,
+        }}
       >
         <Toolbar>
           <IconButton
@@ -184,12 +191,17 @@ export function Layout({ children }: { children: ReactNode }) {
           width: drawerOpen ? drawerWidth : 0,
           flexShrink: 0,
           '& .MuiDrawer-paper': {
+            top: 'var(--og-navbar-height, 64px)',
+            height: 'calc(100% - var(--og-navbar-height, 64px))',
             width: drawerWidth,
             boxSizing: 'border-box',
+            background: 'rgba(17, 20, 27, 0.78)',
+            backdropFilter: 'saturate(160%) blur(14px)',
+            WebkitBackdropFilter: 'saturate(160%) blur(14px)',
+            borderRight: '1px solid rgba(255,255,255,0.08)',
           },
         }}
       >
-        <Toolbar />
         <List>
           {visibleItems.map((it) => (
             <ListItemButton
@@ -214,7 +226,6 @@ export function Layout({ children }: { children: ReactNode }) {
           transition: 'margin 0.2s',
         }}
       >
-        <Toolbar />
         {children}
       </Box>
     </Box>

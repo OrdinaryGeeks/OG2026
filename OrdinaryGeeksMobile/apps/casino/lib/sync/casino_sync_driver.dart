@@ -10,13 +10,15 @@
 // its session was closed or deleted), so it's dropped with a warning rather
 // than retried forever.
 
+import 'dart:convert';
 import 'dart:io';
 import 'package:ordinarygeeks_auth/ordinarygeeks_auth.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../api/casino_api.dart';
 import 'event_queue.dart';
 
-class CasinoSyncDriver implements SyncDriver {
+class CasinoSyncDriver extends SyncDriver {
   CasinoSyncDriver({required this.api, required this.queue});
 
   final CasinoApi api;
@@ -97,6 +99,45 @@ class CasinoSyncDriver implements SyncDriver {
       itemsUploaded: uploaded,
       summary: dropped > 0 ? '$uploaded uploaded · $dropped dropped' : '$uploaded uploaded',
       warnings: warnings,
+    );
+  }
+
+  @override
+  bool get supportsDownload => true;
+
+  /// "Data takeout": GET /api/casino/backup and save the envelope (every
+  /// session + event for the signed-in user) to
+  /// `<app docs>/casino_backup.json`. The Casino app reads its session
+  /// list live from the server, so the download flow's job is to give
+  /// the user a personal copy / a device-migration artefact.
+  @override
+  Future<DriverReport> download(
+      Set<String> selectedSectionIds, SyncProgress onProgress) async {
+    onProgress('fetching from server');
+    Map<String, dynamic> envelope;
+    try {
+      envelope = await api.exportBackup();
+    } on CasinoApiException catch (e) {
+      throw StateError('Download failed: ${e.message}');
+    }
+
+    final sessions = envelope['sessions'] as List? ?? const [];
+    final eventCount = sessions.fold<int>(
+        0,
+        (n, s) =>
+            n + ((s as Map)['events'] as List? ?? const []).length);
+
+    onProgress('saving to disk');
+    final dir = await getApplicationDocumentsDirectory();
+    final out = File('${dir.path}${Platform.pathSeparator}casino_backup.json');
+    await out.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(envelope),
+        flush: true);
+
+    return DriverReport(
+      itemsUploaded: sessions.length + eventCount,
+      summary: 'Sessions: ${sessions.length} · Events: $eventCount · '
+          'Saved to ${out.path}',
     );
   }
 }

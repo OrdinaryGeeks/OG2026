@@ -184,6 +184,120 @@ public class SteepleSeeder : IStartupTask
             },
         };
         trad.Tracks.Add(t);
+
+        var psalms = new SteepleTrack
+        {
+            Slug = "psalms-for-hard-days",
+            Name = "Five Psalms for Hard Days",
+            Description = "The Psalms are the prayer book of the Bible — 150 poems of praise, lament, and trust " +
+                "that believers have prayed in every season of life. We sit with five of the best-loved: a " +
+                "shepherd's comfort, eyes lifted to the hills, a refuge when the ground shakes, the tree by " +
+                "the water, and a presence you cannot outrun.",
+            Level = "beginner",
+            DurationDays = 5,
+            SourceAttribution = "King James Version (1611), public domain.",
+            SortOrder = 2,
+            Lessons = new List<SteepleLesson>
+            {
+                new()
+                {
+                    DayNumber = 1,
+                    Title = "The Lord Is My Shepherd",
+                    SourceReference = "Psalm 23",
+                    SourceText =
+                        "The LORD is my shepherd; I shall not want. " +
+                        "He maketh me to lie down in green pastures: he leadeth me beside the still waters. " +
+                        "He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake. " +
+                        "Yea, though I walk through the valley of the shadow of death, I will fear no evil: " +
+                        "for thou art with me; thy rod and thy staff they comfort me. " +
+                        "Thou preparest a table before me in the presence of mine enemies: thou anointest my " +
+                        "head with oil; my cup runneth over. " +
+                        "Surely goodness and mercy shall follow me all the days of my life: and I will dwell " +
+                        "in the house of the LORD for ever.",
+                    Context = "Perhaps the most beloved of all 150 psalms, traditionally ascribed to David, who " +
+                        "had been a shepherd before he was a king. It is read at bedsides and funerals the world " +
+                        "over — a picture of being led, fed, and accompanied even through the darkest valley.",
+                    ReflectionPrompt = "Where in your life right now do you most need to hear \"I shall not want\"? " +
+                        "What would it feel like to trust that you are being led, even through a hard stretch?",
+                },
+                new()
+                {
+                    DayNumber = 2,
+                    Title = "I Will Lift Up Mine Eyes",
+                    SourceReference = "Psalm 121",
+                    SourceText =
+                        "I will lift up mine eyes unto the hills, from whence cometh my help. " +
+                        "My help cometh from the LORD, which made heaven and earth. " +
+                        "He will not suffer thy foot to be moved: he that keepeth thee will not slumber. " +
+                        "Behold, he that keepeth Israel shall neither slumber nor sleep. " +
+                        "The LORD is thy keeper: the LORD is thy shade upon thy right hand. " +
+                        "The sun shall not smite thee by day, nor the moon by night. " +
+                        "The LORD shall preserve thee from all evil: he shall preserve thy soul. " +
+                        "The LORD shall preserve thy going out and thy coming in from this time forth, " +
+                        "and even for evermore.",
+                    Context = "One of the \"Songs of Ascents\" — psalms pilgrims sang as they walked up to " +
+                        "Jerusalem. It is a traveller's psalm: a back-and-forth between the worried question " +
+                        "\"where does my help come from?\" and the steady answer that someone is watching who " +
+                        "never sleeps.",
+                    ReflectionPrompt = "What are you carrying as you \"go out and come in\" this week? If you " +
+                        "imagined it being kept by someone who never slumbers, what could you set down tonight?",
+                    Practice = "Tonight, before sleep, name one worry aloud and deliberately leave it with the night.",
+                },
+                new()
+                {
+                    DayNumber = 3,
+                    Title = "Be Still",
+                    SourceReference = "Psalm 46:1-2, 10",
+                    SourceText =
+                        "God is our refuge and strength, a very present help in trouble. " +
+                        "Therefore will not we fear, though the earth be removed, and though the mountains be " +
+                        "carried into the midst of the sea. " +
+                        "Be still, and know that I am God: I will be exalted among the heathen, " +
+                        "I will be exalted in the earth.",
+                    Context = "A psalm of confidence written for times of upheaval — earthquake, flood, war. Its " +
+                        "most quoted line, \"Be still, and know,\" is an invitation to stop striving in the middle " +
+                        "of chaos and rest in something larger than the crisis.",
+                    ReflectionPrompt = "What feels like it's \"being carried into the midst of the sea\" in your " +
+                        "life? What would change if, for sixty seconds, you simply stopped and were still?",
+                    Practice = "Set a timer for one minute today. Do nothing but breathe — no phone, no fixing. Just be still.",
+                },
+                new()
+                {
+                    DayNumber = 4,
+                    Title = "The Tree by the Water",
+                    SourceReference = "Psalm 1:1-3",
+                    SourceText =
+                        "Blessed is the man that walketh not in the counsel of the ungodly, nor standeth in the " +
+                        "way of sinners, nor sitteth in the seat of the scornful. " +
+                        "But his delight is in the law of the LORD; and in his law doth he meditate day and night. " +
+                        "And he shall be like a tree planted by the rivers of water, that bringeth forth his " +
+                        "fruit in his season; his leaf also shall not wither; and whatsoever he doeth shall prosper.",
+                    Context = "The opening psalm, set as a gateway to the whole collection. It contrasts two ways " +
+                        "of living and lands on a single image: a person whose roots reach water stays green even " +
+                        "in drought, and bears fruit in its own time — not on demand.",
+                    ReflectionPrompt = "What \"waters\" keep you rooted when life gets dry — people, practices, " +
+                        "habits? Are your roots reaching them lately, or have you drifted from the riverbank?",
+                },
+                new()
+                {
+                    DayNumber = 5,
+                    Title = "Whither Shall I Go",
+                    SourceReference = "Psalm 139:7-10",
+                    SourceText =
+                        "Whither shall I go from thy spirit? or whither shall I flee from thy presence? " +
+                        "If I ascend up into heaven, thou art there: if I make my bed in hell, behold, thou art there. " +
+                        "If I take the wings of the morning, and dwell in the uttermost parts of the sea; " +
+                        "Even there shall thy hand lead me, and thy right hand shall hold me.",
+                    Context = "A meditation on being fully known and never abandoned. The psalmist tries to imagine " +
+                        "anywhere God's presence might not reach — the heights, the depths, the far side of the " +
+                        "sea — and concludes there is no such place.",
+                    ReflectionPrompt = "Is the idea of being completely known a comfort to you, a discomfort, or " +
+                        "both? What part of yourself do you most wish were fully seen and still held?",
+                    Practice = "Write one sentence in your journal about a part of yourself you usually hide. Just naming it is enough.",
+                },
+            },
+        };
+        trad.Tracks.Add(psalms);
         return trad;
     }
 
@@ -310,6 +424,115 @@ public class SteepleSeeder : IStartupTask
             },
         };
         trad.Tracks.Add(t);
+
+        var shortSurahs = new SteepleTrack
+        {
+            Slug = "short-surahs",
+            Name = "Five Short Surahs to Carry With You",
+            Description = "Five of the shortest chapters of the Quran — among the first a Muslim child learns by " +
+                "heart and recited daily in prayer. Each is only a few lines, yet tradition holds great weight " +
+                "in them: time, refuge, sincerity of worship, and the kindness owed to the vulnerable.",
+            Level = "beginner",
+            DurationDays = 5,
+            SourceAttribution = "Marmaduke Pickthall, \"The Meaning of the Glorious Koran\" (1930), public domain.",
+            SortOrder = 2,
+            Lessons = new List<SteepleLesson>
+            {
+                new()
+                {
+                    DayNumber = 1,
+                    Title = "Al-Asr — The Declining Day",
+                    SourceReference = "Quran 103:1-3",
+                    SourceText =
+                        "By the declining day, " +
+                        "Lo! man is in a state of loss, " +
+                        "Save those who believe and do good works, and exhort one another to truth and exhort " +
+                        "one another to endurance.",
+                    Context = "Three short verses that the scholar al-Shafi'i said held the whole of guidance — if " +
+                        "people only reflected on them. Against the backdrop of time slipping away, it names what " +
+                        "saves a life from waste: faith, good work, truth, and patient endurance shared with others.",
+                    ReflectionPrompt = "If you took seriously that time is \"declining\" — running out — what is " +
+                        "one thing you'd stop wasting it on, and one thing you'd give it to instead?",
+                },
+                new()
+                {
+                    DayNumber = 2,
+                    Title = "Al-Falaq — The Daybreak",
+                    SourceReference = "Quran 113:1-5",
+                    SourceText =
+                        "Say: I seek refuge in the Lord of the Daybreak " +
+                        "From the evil of that which He created; " +
+                        "From the evil of the darkness when it is intense, " +
+                        "And from the evil of malignant witchcraft, " +
+                        "And from the evil of the envier when he envieth.",
+                    Context = "A prayer of protection, recited at the edges of the day. Notice the last line — it " +
+                        "asks refuge not only from external harm but from envy, including the corrosive envy that " +
+                        "can grow inside the one who prays.",
+                    ReflectionPrompt = "Envy is named here as something to seek refuge from. Where has comparison " +
+                        "or envy crept into your week? What would \"refuge\" from it actually look like for you?",
+                },
+                new()
+                {
+                    DayNumber = 3,
+                    Title = "Al-Kafirun — A Clear Word",
+                    SourceReference = "Quran 109:1-6",
+                    SourceText =
+                        "Say: O disbelievers! " +
+                        "I worship not that which ye worship; " +
+                        "Nor worship ye that which I worship. " +
+                        "And I shall not worship that which ye worship. " +
+                        "Nor will ye worship that which I worship. " +
+                        "Unto you your religion, and unto me my religion.",
+                    Context = "Revealed when Muhammad was pressed to compromise his message, this surah draws a " +
+                        "clear, calm boundary. Its closing line — \"unto you your religion, and unto me my " +
+                        "religion\" — is often cited in discussions of coexistence and freedom of belief.",
+                    ReflectionPrompt = "Where do you need to draw a clear, calm boundary in your own life — without " +
+                        "hostility, simply naming what is yours and what is not? What makes that hard to say plainly?",
+                },
+                new()
+                {
+                    DayNumber = 4,
+                    Title = "Al-Ma'un — Small Kindnesses",
+                    SourceReference = "Quran 107:1-7",
+                    SourceText =
+                        "Hast thou observed him who belieth religion? " +
+                        "That is he who repelleth the orphan, " +
+                        "And urgeth not the feeding of the needy. " +
+                        "Ah, woe unto worshippers " +
+                        "Who are heedless of their prayer; " +
+                        "Who would be seen (at worship) " +
+                        "Yet refuse small kindnesses!",
+                    Context = "A sharp little chapter that ties real faith to how you treat the powerless. It warns " +
+                        "against worship that is for show — prayer performed to be seen, while the orphan is " +
+                        "pushed away and the smallest acts of help are withheld.",
+                    ReflectionPrompt = "\"Refuse small kindnesses\" — which small kindness have you let slip lately " +
+                        "because it felt minor or inconvenient? What is one you could offer today?",
+                    Practice = "Do one small, unseen kindness today — one no one will praise you for.",
+                },
+                new()
+                {
+                    DayNumber = 5,
+                    Title = "Ad-Duha — The Morning Hours",
+                    SourceReference = "Quran 93:1-8",
+                    SourceText =
+                        "By the morning hours " +
+                        "And by the night when it is stillest, " +
+                        "Thy Lord hath not forsaken thee nor doth He hate thee, " +
+                        "And verily the latter portion will be better for thee than the former, " +
+                        "And verily thy Lord will give unto thee so that thou wilt be content. " +
+                        "Did He not find thee an orphan and protect (thee)? " +
+                        "Did He not find thee wandering and direct (thee)? " +
+                        "Did He not find thee destitute and enrich (thee)?",
+                    Context = "Tradition holds this was revealed after a painful pause in revelation, when " +
+                        "Muhammad feared he had been abandoned. It is a gentle reassurance — that the difficult " +
+                        "stretch is not the end of the story, and that past rescues are evidence for present hope.",
+                    ReflectionPrompt = "Look back at a hard season you came through. How were you \"found\" or " +
+                        "helped, even in small ways? What might that memory be telling you about the stretch " +
+                        "you're in now?",
+                },
+            },
+        };
+        trad.Tracks.Add(shortSurahs);
         return trad;
     }
 
@@ -436,6 +659,99 @@ public class SteepleSeeder : IStartupTask
             },
         };
         trad.Tracks.Add(t);
+
+        var upanishads = new SteepleTrack
+        {
+            Slug = "upanishad-verses",
+            Name = "Five Days with the Upanishads",
+            Description = "The Upanishads are the philosophical heart of the Vedas — dialogues and aphorisms, some " +
+                "older than 700 BCE, that ask what the self really is and how it relates to the whole. We read " +
+                "five short, famous passages on seeing oneself in all beings, the Self hidden in the heart, the " +
+                "great prayer from unreal to real, \"that thou art,\" and the two birds on one tree.",
+            Level = "intermediate",
+            DurationDays = 5,
+            SourceAttribution = "F. Max Müller, \"The Upanishads\" (Sacred Books of the East, Vols. I & XV, 1879-1884), public domain.",
+            SortOrder = 2,
+            Lessons = new List<SteepleLesson>
+            {
+                new()
+                {
+                    DayNumber = 1,
+                    Title = "The Self in All Beings",
+                    SourceReference = "Isha Upanishad 6-7",
+                    SourceText =
+                        "And he who sees all beings in the Self, and the Self in all beings, he never turns away " +
+                        "from it. " +
+                        "When to a man who understands, the Self has become all beings, what sorrow, what trouble " +
+                        "can there be to him who once beheld that unity?",
+                    Context = "The Isha Upanishad, whose opening verse closed the Bhagavad Gita track, returns here. " +
+                        "Its claim is that liberation is a shift in seeing — recognising the same underlying " +
+                        "reality in yourself and in everything else, after which fear and grief lose their grip.",
+                    ReflectionPrompt = "Think of someone you find difficult. What would change in how you treat " +
+                        "them if you genuinely saw the same life in them that is in you?",
+                },
+                new()
+                {
+                    DayNumber = 2,
+                    Title = "Smaller Than Small, Greater Than Great",
+                    SourceReference = "Katha Upanishad 1.2.20",
+                    SourceText =
+                        "The Self, smaller than small, greater than great, is hidden in the heart of that creature. " +
+                        "A man who is free from desires and free from grief, sees the majesty of the Self by the " +
+                        "grace of the Creator.",
+                    Context = "From the Katha Upanishad, framed as a teaching given by Death himself to a boy named " +
+                        "Nachiketas. The paradox — smaller than the smallest, larger than the largest — points at " +
+                        "something that can't be measured, only realised when craving and grief quiet down.",
+                    ReflectionPrompt = "The verse links seeing clearly to being \"free from desires and free from " +
+                        "grief.\" What desire or grief is loudest in you right now? What might quiet underneath it?",
+                },
+                new()
+                {
+                    DayNumber = 3,
+                    Title = "From the Unreal to the Real",
+                    SourceReference = "Brihadaranyaka Upanishad 1.3.28",
+                    SourceText =
+                        "From the unreal lead me to the real; from darkness lead me to light; from death lead me " +
+                        "to immortality.",
+                    Context = "One of the oldest and most recited prayers in any living tradition, still chanted " +
+                        "daily. Three movements: from illusion to truth, from ignorance to understanding, from " +
+                        "what dies to what does not. It is a prayer for clear sight more than for escape.",
+                    ReflectionPrompt = "Name your own three: what \"unreal\" thing are you ready to see through, " +
+                        "what \"darkness\" do you want light on, and what dying thing are you clinging to?",
+                    Practice = "Say the three lines slowly to yourself once today, filling in your own specifics for each.",
+                },
+                new()
+                {
+                    DayNumber = 4,
+                    Title = "That Thou Art",
+                    SourceReference = "Chandogya Upanishad 6.8.7",
+                    SourceText =
+                        "That which is the subtle essence, in it all that exists has its self. It is the True. " +
+                        "It is the Self, and thou, O Svetaketu, art it.",
+                    Context = "The famous \"Tat tvam asi\" — \"that thou art\" — spoken by the sage Uddalaka to his " +
+                        "son Svetaketu. It is the high-water mark of Hindu non-dualism: the essence at the root " +
+                        "of everything is not separate from the one seeking it.",
+                    ReflectionPrompt = "Sit for a moment with the possibility that what you're looking for isn't " +
+                        "far away or separate from you. If that were true, what would you stop chasing?",
+                },
+                new()
+                {
+                    DayNumber = 5,
+                    Title = "Two Birds on One Tree",
+                    SourceReference = "Mundaka Upanishad 3.1.1",
+                    SourceText =
+                        "Two birds, inseparable friends, cling to the same tree. One of them eats the sweet " +
+                        "fruit, the other looks on without eating.",
+                    Context = "A celebrated image: two birds on one branch. Traditionally one bird is the self " +
+                        "caught up in tasting life's pleasures and pains, the other a calm witness that simply " +
+                        "watches. The path is to recognise the watching bird as your deeper nature.",
+                    ReflectionPrompt = "Can you feel both birds in yourself — the one grasping at experiences, and " +
+                        "the one quietly watching it all? Spend a minute as the watcher. What do you notice?",
+                    Practice = "For one minute today, just watch your own thoughts go by without chasing any of them.",
+                },
+            },
+        };
+        trad.Tracks.Add(upanishads);
         return trad;
     }
 
@@ -555,6 +871,96 @@ public class SteepleSeeder : IStartupTask
             },
         };
         trad.Tracks.Add(t);
+
+        var moreDhammapada = new SteepleTrack
+        {
+            Slug = "dhammapada-more",
+            Name = "Five More Verses from the Dhammapada",
+            Description = "A second short walk through the Dhammapada, the best-loved verse collection of the " +
+                "Buddhist canon. These five turn from the mind itself to how we act in the world: self-mastery, " +
+                "answering anger with love, taking responsibility for our own purity, the trap of victory, and " +
+                "the effort no one can make for us.",
+            Level = "beginner",
+            DurationDays = 5,
+            SourceAttribution = "F. Max Müller, \"The Dhammapada\" (1881, Sacred Books of the East vol. X), public domain.",
+            SortOrder = 2,
+            Lessons = new List<SteepleLesson>
+            {
+                new()
+                {
+                    DayNumber = 1,
+                    Title = "The Greatest Conqueror",
+                    SourceReference = "Dhammapada 103",
+                    SourceText =
+                        "If one man conquer in battle a thousand times thousand men, and if another conquer " +
+                        "himself, he is the greatest of conquerors.",
+                    Context = "The Dhammapada repeatedly turns the language of warfare inward. Conquering a million " +
+                        "people, it says, is nothing beside the harder, quieter victory of mastering your own " +
+                        "impulses — a battle no one else can see you win.",
+                    ReflectionPrompt = "What is the inner \"battle\" you keep losing — a habit, a reaction, a " +
+                        "craving? What would one small victory over yourself look like this week?",
+                },
+                new()
+                {
+                    DayNumber = 2,
+                    Title = "Overcome Anger by Love",
+                    SourceReference = "Dhammapada 223",
+                    SourceText =
+                        "Let a man overcome anger by love, let him overcome evil by good; let him overcome the " +
+                        "greedy by liberality, the liar by truth.",
+                    Context = "A practical formula: each negative force is answered not with its mirror image but " +
+                        "with its opposite. Anger is met with love, stinginess with generosity. The teaching is " +
+                        "that you defeat these things by refusing to play their game.",
+                    ReflectionPrompt = "Pick one item from the list — anger, ill-will, greed, dishonesty — that " +
+                        "showed up in you recently. What would its opposite have looked like in that moment?",
+                    Practice = "Next time irritation rises today, try answering it (inwardly or outwardly) with one small act of kindness.",
+                },
+                new()
+                {
+                    DayNumber = 3,
+                    Title = "By Oneself",
+                    SourceReference = "Dhammapada 165",
+                    SourceText =
+                        "By oneself the evil is done, by oneself one suffers; by oneself evil is left undone, by " +
+                        "oneself one is purified. Purity and impurity belong to oneself, no one can purify another.",
+                    Context = "A bracing statement of responsibility. Buddhism offers a path and a teacher, but this " +
+                        "verse insists the actual work is yours — no one can walk it for you, and no one else is " +
+                        "to blame for whether you do.",
+                    ReflectionPrompt = "Where have you been waiting for someone else to fix something only you can " +
+                        "do? What is one step that is genuinely \"by oneself\" — yours to take?",
+                },
+                new()
+                {
+                    DayNumber = 4,
+                    Title = "Victory Breeds Hatred",
+                    SourceReference = "Dhammapada 201",
+                    SourceText =
+                        "Victory breeds hatred, for the conquered is unhappy. He who has given up both victory " +
+                        "and defeat, he, the contented, is happy.",
+                    Context = "A warning about winning. Every victory leaves a resentful loser, and the cycle " +
+                        "continues. The verse points past the whole contest — the peace of someone who has " +
+                        "stopped needing to win at all.",
+                    ReflectionPrompt = "Think of a conflict where you wanted to \"win.\" What would it mean to set " +
+                        "down both winning and losing here? What might that free up?",
+                },
+                new()
+                {
+                    DayNumber = 5,
+                    Title = "You Yourself Must Make the Effort",
+                    SourceReference = "Dhammapada 276",
+                    SourceText =
+                        "You yourself must make the effort. The Buddhas are only preachers. The thoughtful who " +
+                        "enter the way are freed from the bondage of Mara (the tempter).",
+                    Context = "A fitting close: the Buddha presents himself not as a savior but as someone pointing " +
+                        "the way. The walking is left to you. \"Mara\" is the personification of temptation and " +
+                        "distraction — the pull away from the path.",
+                    ReflectionPrompt = "If the effort is genuinely yours to make, what is one concrete \"step on " +
+                        "the way\" you could commit to this week — small enough that you'll actually do it?",
+                    Practice = "Choose one tiny practice you can repeat daily this week, and do it once today to begin.",
+                },
+            },
+        };
+        trad.Tracks.Add(moreDhammapada);
         return trad;
     }
 }

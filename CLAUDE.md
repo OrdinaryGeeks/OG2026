@@ -24,6 +24,17 @@ wiring, lazy-loaded React shells, `ordinarygeeks_auth` Dart package,
 URL prefix `/api/<section>/*`, bundle id `com.ordinarygeeks.<section>`,
 etc.) — every existing section follows them and the new one should too.
 
+**Mobile sync is bidirectional by default.** When you scaffold a mobile
+app that holds user data, the driver must `extends SyncDriver` (not
+`implements` — `implements` breaks the opt-in download defaults), and
+unless the data is server-canonical (real-time multiplayer, vendor
+admin tools), you should also override `supportsDownload => true` /
+`download()` AND add the matching `GET /api/<section>/backup`
+controller. The shared `UploadButton` sheet renders a Download button
+beside Upload automatically when any driver opts in. See ARCHITECTURE.md
+§3 "Phone ↔ Web sync" for the snapshot-restore vs. data-takeout-to-disk
+flavours and the backend backup-endpoint convention.
+
 Section READMEs and the architecture notes in this repo MUST identify
 the stack as: **Flutter (mobile), React/Vite (frontend), ASP.NET Core
 Web API + SQL Server (backend)** — do not propose alternatives.

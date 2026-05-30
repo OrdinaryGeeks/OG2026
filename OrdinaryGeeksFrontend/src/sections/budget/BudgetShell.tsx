@@ -93,17 +93,22 @@ export function BudgetShell() {
   return (
     <ThemeProvider theme={budgetTheme}>
       <CssBaseline />
-      <Box sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
-        <AppBar position="static">
-          <Toolbar sx={{ gap: 2 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              Budget<Box component="span" sx={{ opacity: 0.7, ml: 0.5 }}>ToTheMax</Box>
-            </Typography>
-          </Toolbar>
-          <Container maxWidth="xl" disableGutters>
+      <Box className="og-section-frame" sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
+        <Container maxWidth="xl" disableGutters sx={{ px: { xs: 2, md: 3 } }}>
+          <AppBar position="static">
+            <Toolbar sx={{ gap: 1.5 }}>
+              <img
+                src="/images/budgettothemax.png"
+                alt="Budget To The Max"
+                style={{ height: 34, width: 'auto', display: 'block', borderRadius: 6 }}
+              />
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                Budget<Box component="span" sx={{ opacity: 0.7, ml: 0.5 }}>ToTheMax</Box>
+              </Typography>
+            </Toolbar>
             <TabBar />
-          </Container>
-        </AppBar>
+          </AppBar>
+        </Container>
 
         <Container maxWidth="xl" sx={{ py: 3 }}>
           <Suspense fallback={<PageFallback />}>
